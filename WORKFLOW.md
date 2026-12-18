@@ -20,7 +20,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-The last line must say **47 passed**. If it does not, stop and ask in the
+The last line must say **57 passed**. If it does not, stop and ask in the
 group before changing anything — a red suite on a fresh clone is our
 problem, not yours.
 

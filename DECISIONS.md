@@ -475,6 +475,73 @@ from the frozen splits.
 
 ---
 
+## D-020 · URGENT, OPEN · the frozen splits are chemically degenerate
+**Date** 2026-12-18 · **Status** OPEN · **Decided by** needs P1 and P2 together
+
+Fitting the Stage 1 baseline exposed a flaw in the split built under D-013.
+It is in the split construction, not the model.
+
+| | train | calib | test |
+|---|---|---|---|
+| compounds | 852 | 181 | 185 |
+| distinct Murcko scaffolds | 641 | — | **45** |
+| largest single scaffold group | 9 | — | **89** (benzene, `c1ccccc1`) |
+| acyclic compounds (empty scaffold) | **0** | **0** | **40** |
+
+Half the test set is one scaffold, and every acyclic compound in the whole
+dataset is in test, with none in train or calib.
+
+**Why it happened.** `_assign_scaffold_groups` shuffles whole scaffold
+groups and gives each to whichever split is furthest below its target
+share. Groups are atomic, so the two largest — benzene with 89 members and
+the acyclic group with 40 — were enough to fill the 15% test share almost
+by themselves. The 70% train share absorbed the long tail of small groups.
+Nothing in the code noticed, and the existing tests cannot: they check that
+scaffolds never *cross* splits, which is exactly what went right.
+
+**What it costs.**
+1. Train contains no acyclic molecule at all, so 40 test compounds (22%)
+   are pure extrapolation. Baseline clearance R2 on that subset is -0.118 —
+   worse than predicting the training mean.
+2. The test set measures performance on benzene-like and acyclic chemistry,
+   not on the dataset's chemistry. Clearance R2 is 0.073 overall (bootstrap
+   95% CI -0.035 to 0.183) against 0.224 under a scaffold-grouped 5-fold
+   CV *within* train. The split, not the model, accounts for most of that.
+3. The worst consequence is for the project's actual claim. Conformal
+   needs calibration and test drawn from the same pool (trap T-7, T-8).
+   Calib has 0 acyclic compounds and test has 40, so exchangeability is
+   broken by construction. Coverage measured against this test set would
+   be an artefact of how the split was built, not the honest
+   out-of-distribution finding T-8 describes.
+
+**Why this is not a request to regenerate splits on a whim.** I-2 and D-003
+forbid regenerating, and rightly. But D-013 recorded that nothing had yet
+been reported against these splits, and that is still true: the only number
+produced from them is the baseline in this entry, which this entry
+invalidates. The cost of changing now is one afternoon. The cost of
+changing in February is every result in the report.
+
+**Options, for the two leads. Not actioned.**
+1. Rebuild with a size-aware scaffold split: assign any group larger than
+   half a split's capacity to train first, then distribute the rest — the
+   standard "scaffold balanced" approach. Keeps T-8's honest difficulty
+   without the degeneracy.
+2. Keep the split and report its composition openly as a limitation.
+   Honest, but it weakens the headline coverage result, which is the
+   contribution.
+3. Treat acyclic compounds as their own stratum rather than one scaffold
+   group, so they divide across splits.
+
+If a rebuild is agreed it is a NEW split under a new name and seed, with
+this entry and D-013 both left standing, per I-2.
+
+**Also worth fixing whatever is decided.** `murcko_scaffold` returns `""`
+for every acyclic molecule, which silently merges unrelated structures into
+one group. That is documented in the function, but documenting it did not
+stop it causing this.
+
+---
+
 ## Template for new entries
 
 ```

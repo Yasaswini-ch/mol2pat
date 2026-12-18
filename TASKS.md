@@ -46,8 +46,13 @@ Spec and build order are in the docstring of `src/mol2pat/predict.py`.
 Read the expectation setting there before you start: **R² ≈ 0.5 on
 clearance is success.**
 
-- [ ] Morgan fingerprint + random forest baseline — `fit_baseline()`.
-      Two days. Do this first, it gives you a number to beat
+- [x] Morgan fingerprint + random forest baseline — `fit_baseline()`,
+      `scripts/07_fit_baseline.py`. Test R2: clearance 0.073, VDss 0.422 —
+      but see D-020 before reading anything into those numbers
+- [!] **BLOCKED on D-020: the frozen test split is chemically degenerate**
+      (45 scaffolds, 89 of 185 on one scaffold, all 40 acyclic compounds in
+      test and none in train). Needs both leads before any further Track C
+      work is worth doing
 - [ ] Chemprop v2 D-MPNN on the frozen splits — `fit_chemprop_ensemble()`
 - [ ] Ensemble of 5–10 seeds; the spread is what the calibration consumes
 - [ ] Wire up `predict_params()` and delete `_mock_predict`
@@ -111,5 +116,5 @@ clearance is success.**
       P2, P3, P4; README corrected (D-016)
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
-- [ ] Nothing has been reported against the frozen splits yet, so now is the
-      last cheap moment to object to them (D-013)
+- [ ] **D-020: rebuild the splits, or keep and document?** Decide before
+      any result is reported against them. Still cheap today
