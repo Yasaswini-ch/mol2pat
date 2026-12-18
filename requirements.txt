@@ -1,0 +1,17 @@
+# Pin exactly. Verify on a second machine before the handover.
+numpy==2.1.3
+pandas==2.2.3
+scipy==1.14.1
+scikit-learn==1.5.2
+matplotlib==3.9.2
+pytest==8.3.3
+
+# Chemistry and ML - Track A and Track C
+rdkit==2024.3.5
+molvs==0.1.1
+# PyTDC lives in requirements-data.txt: every release caps numpy<2 and
+# rdkit<2024.3.1, so it cannot share this environment (DECISIONS.md D-011).
+chemprop==2.2.0  # 2.1.x caps numpy<2 (DECISIONS.md D-011)
+
+# Track D agent (weeks 5-7); pin when you start
+# anthropic==0.40.0

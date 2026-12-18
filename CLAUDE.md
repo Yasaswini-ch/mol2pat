@@ -1,0 +1,283 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+Read this fully before your first edit in a session. It contains domain
+constraints you cannot infer from the code, and several traps that produce
+silently wrong results rather than errors.
+
+---
+
+## 1. What this project is
+
+We predict a drug's human blood concentration-time curve from its molecular
+structure, and we attach a calibrated confidence band to it.
+
+Four stages:
+
+1. **Predict** log10 clearance (CL) and log10 volume of distribution (VDss)
+   from SMILES, with a Chemprop ensemble.
+2. **Calibrate and simulate** — attach a conformal interval, run a
+   compartmental PK model, sample a virtual patient population.
+3. **Agent** — an LLM tool loop that reads the intervals and declines to rank
+   compounds it cannot be confident about.
+4. **Evaluate** — fold error and, crucially, empirical interval coverage
+   against measured human profiles.
+
+**The contribution is the calibration layer, not the predictor.** Point
+predictions at our accuracy already exist in the literature. What does not
+exist is a calibrated band carried through to the curve with its coverage
+measured. Keep that distinction sharp in anything you write.
+
+The team has a machine-learning background and no pharmacokinetics training.
+When a PK consideration drives a code decision, explain it in one or two
+sentences rather than assuming it is known.
+
+---
+
+## 2. Invariants — never change these silently
+
+If a request would break one of these, say so and ask before proceeding.
+
+### I-1. Conformal calibration attaches to the reported endpoint
+
+This is the project's whole claim. State it precisely, because the loose
+version is wrong:
+
+**Where parameter propagation IS valid.** `AUC(0→∞) = Dose/CL` and
+`Cmax(bolus) = Dose/V`. Each is a monotone function of a single parameter, so
+a conformal interval on that parameter transfers across exactly. Both routes
+must agree here — that agreement is our correctness check.
+
+**Where it FAILS.** `C(t)` at any finite t, `AUC(0→t_last)` (which is what a
+real curve actually gives you), infusion Cmax, and every two-compartment
+endpoint depend on CL *and* V. Two marginally valid intervals do not compose
+into a valid interval for a function of both — errors are correlated and the
+transform is nonlinear.
+
+So: calibrate on the quantity being reported. Never "simplify" this back to
+sampling inside parameter intervals. See `DECISIONS.md` D-001.
+
+### I-2. Frozen splits are never regenerated
+
+`data/splits/` is committed. Regenerating invalidates every result reported
+against it. If more data arrives, that is a new experiment under a new name.
+
+### I-3. Evaluation compounds are removed from training by InChIKey
+
+TDC's clearance and VDss sets derive from Lombardo 2018 — the same source as
+our evaluation drugs. Without deduplication we test on training data.
+`tests/test_leakage.py` asserts this. Never weaken or skip that assertion.
+
+### I-4. The calibration split is disjoint from train and test
+
+Split conformal has no guarantee otherwise. If any code path trains on
+`calib.csv`, every coverage number in the project is void.
+
+### I-5. Units are fixed
+
+| Quantity | Unit | Scale |
+|---|---|---|
+| CL | L/h/kg | log10 |
+| VDss | L/kg | log10 |
+| Concentration | ng/mL | log10 |
+| Time | hours | linear |
+| Infusion | minutes | linear |
+| Dose | mg/kg, normalised to 1.0 | linear |
+
+Standard body weight 70 kg. `NG_PER_ML_FROM_MG_PER_L = 1000.0` in `types.py`
+is the only conversion constant; do not introduce another.
+
+Sources disagree: Lombardo uses L/h/kg, several tools use mL/min/kg. The
+factor is 0.06 and getting it wrong is invisible and fatal.
+
+### I-6. `data/raw/` is append-only
+
+Never edit a raw download in place.
+
+### I-7. Population variability and conformal intervals are reported separately
+
+They answer different questions and must never be merged into one band. See
+trap T-5.
+
+---
+
+## 3. Domain traps
+
+These produce plausible-looking wrong answers, not exceptions.
+
+**T-1. Circular evaluation.** Do not run non-compartmental analysis on our own
+simulated curve — for a one-compartment model that just recovers Dose/CL. NCA
+goes on the *observed* curve; compare it to the *analytic* prediction.
+
+**T-2. Mismatched integration ranges.** Observed AUC from a real curve is
+usually AUC(0→t_last). Predicted AUC is to infinity. Comparing them directly
+overstates error. Truncate the prediction or extrapolate the observation, and
+say which.
+
+**T-3. One-compartment under-predicts Cmax.** For a bi-exponential drug, true
+initial concentration uses the central volume, which is smaller than VDss. So
+our Cmax runs systematically low. AUC is unaffected — `AUC = Dose/CL` holds
+for any linear model regardless of compartment count.
+
+**T-4. Venous vs peripheral concentrations.** Venous Cmax is systematically
+over-predicted. Use peripheral for comparison, as Li et al. do.
+
+**T-5. Lombardo reports population means.** Conformal residuals against it
+describe error about the *typical patient*, not spread across patients. The
+Monte-Carlo population band is a separate, assumed quantity (30% CV, stated
+not measured). Label them distinctly everywhere.
+
+**T-6. Chemprop's built-in conformal gives constant-width intervals.**
+`RegressionConformalCalibrator` without a quantile model returns the same
+half-width for every molecule, so it cannot widen for unfamiliar chemistry.
+`normalised_conformal_quantile()` is what fixes that. The comparison between
+the two is a result we report, not a bug to hide.
+
+**T-7. Conformal guarantees are marginal, not conditional.** Never write that
+a particular compound has 90% coverage. The guarantee is across the
+population.
+
+**T-8. Scaffold splits break exchangeability.** Conformal assumes calibration
+and test come from the same pool; a scaffold split deliberately violates this.
+Coverage will degrade out-of-distribution. That is the finding, not a defect.
+
+**T-9. Dose linearity is assumed.** False for drugs with saturable clearance.
+Keep it stated as a limitation.
+
+---
+
+## 4. Expectations — read before optimising
+
+Published accuracy on this data:
+
+| Target | Realistic R² | Source |
+|---|---|---|
+| Clearance | 0.48 – 0.55 | Li 2024 (0.546), Jia 2025 (0.48) |
+| VDss | ~0.60 | Jia 2025 |
+| AUC within 2-fold | 60 – 65% | Jia 2025, Li 2024 |
+
+**Hitting R² ≈ 0.5 on clearance is success.** The limit is physical —
+transporters, metabolic enzymes, between-person variability — not
+algorithmic. Do not suggest architecture changes to chase 0.8; it is not
+there. If clearance stalls below 0.4, the prepared fallback is multi-task
+learning with fraction-unbound and Caco-2 permeability as auxiliary tasks,
+where far more data exists.
+
+Expect calibrated intervals to be wide — possibly 3–5 fold at 90%. That is the
+honest result and the point of the project. Never narrow an interval by
+weakening the guarantee.
+
+---
+
+## 5. Layout and ownership
+
+```
+src/mol2pat/
+  types.py        shared types, frozen units            P1   DONE
+  data.py         dataset loading, frozen splits        P1   stub
+  standardize.py  InChIKey standardisation, leakage     P1   stub
+  predict.py      structure → CL, VDss                  P2   stub
+  conformal.py    split conformal at the endpoint       P2   DONE
+  simulate.py     one-compartment IV simulator          P3   DONE
+  evaluate.py     fold error, GMFE, coverage            P4   DONE
+  pipeline.py     end-to-end integration                all
+  agent.py        tool-calling agent                    P4   stub
+```
+
+| Person | Role | Owns |
+|---|---|---|
+| P1 | Project lead | Stage 1 predictor, data pipeline, leakage control, integration **until 15 Jan** |
+| P2 | Second lead | Uncertainty and metrics. Takes integration and becomes driver **from 15 Jan** |
+| P3 | Member | Stage 2 simulator and virtual patients |
+| P4 | Member | Stage 3 agent, Stage 4 harness, profile curation, docs |
+
+If you are helping someone on a track, stay inside their module and the
+contracts in §6. Do not refactor another track's file to make yours tidier —
+four people are working in parallel against frozen interfaces.
+
+---
+
+## 6. Interface contracts — do not change without both leads agreeing
+
+```python
+# Track C (P2) provides
+predict_params(smiles: list[str]) -> dict[str, ParamPrediction]
+    # keys "cl" and "vdss"; .point and .ensemble, both log10
+
+# Track D (P3/P4) provides
+conformal_quantile(cal_residuals, alpha) -> float
+simulate(cl, vdss, dose_mg_per_kg, times_h, infusion_min=0.0) -> np.ndarray
+auc_iv(cl, dose_mg_per_kg) -> float
+cmax_iv(vdss, dose_mg_per_kg, cl=None, infusion_min=0.0) -> float
+
+# Track B (P4) provides
+fold_error / gmfe / within_fold / coverage
+```
+
+File contracts:
+
+```
+data/splits/{train,calib,test}.csv
+    inchikey, smiles, cl_log10, vdss_log10, source
+
+data/profiles/profiles.csv
+    inchikey, name, time_h, conc_ng_ml, dose_mg_kg, infusion_min, source
+```
+
+---
+
+## 7. Commands
+
+```bash
+make test      # 26 tests, no data required. Must be green on main at all times.
+make data      # pull, standardise, split  (P1, not yet implemented)
+make pipeline  # end-to-end demo; runs today against mock predictions
+```
+
+Run `make test` before and after any change to `simulate.py` or
+`conformal.py`. Those two modules are the correctness anchor for everything
+else — every claim in them has a closed form and is tested against it.
+
+---
+
+## 8. Working rules
+
+- Python 3.11+. Pinned versions in `requirements.txt`; do not bump silently.
+- Every reported number is committed with the hash of the code that produced
+  it. A number without a hash is not a result.
+- Prefer small, tested functions over notebooks. Notebooks are for
+  exploration; anything that produces a reported number lives in `src/`.
+- Log every data exclusion — a dropped compound, a removed outlier — with its
+  reason, in the same commit.
+- When adding a decision that would be expensive to reverse, append an entry
+  to `DECISIONS.md` using the template at its end.
+
+---
+
+## 9. When you are unsure
+
+- A PK question you cannot answer from this file: say so rather than guessing.
+  Wrong pharmacology here looks exactly like right pharmacology.
+- A request that conflicts with §2: name the invariant and ask.
+- A request to make intervals narrower, drop the calibration split, merge the
+  population and conformal bands, or regenerate the splits: stop and ask.
+  These all look like reasonable simplifications and all destroy the result.
+
+---
+
+## 10. Glossary
+
+- **CL** clearance, volume of blood cleared per hour. Sets how fast the curve falls.
+- **VDss** volume of distribution. Sets the curve's starting height.
+- **AUC** area under the concentration-time curve; total exposure. `= Dose/CL` for IV.
+- **Cmax** peak concentration. `= Dose/V` for an IV bolus.
+- **Fold error** ratio of predicted to observed. "Within 2-fold" = between half and double.
+- **GMFE** geometric mean fold error. 2.0 means the typical prediction is out by 2×.
+- **Coverage** fraction of truths falling inside their stated interval. The thing we measure.
+- **Marginal vs conditional** across the whole population vs for a particular subgroup. We guarantee the first only.
+- **Exchangeability** calibration and test drawn from the same pool. Conformal needs it; scaffold splits break it.
+- **Scaffold split** test molecules have unseen core structures. A harder, more honest test.
+- **InChIKey** fixed-length structural identifier. The only safe compound key.
+- **NCA** non-compartmental analysis — reading AUC and Cmax off a curve without a model.
+- **Applicability domain** the chemical space where predictions can be trusted.
