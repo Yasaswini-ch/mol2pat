@@ -40,7 +40,7 @@ rewriting it is not.
 - [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
       sits in `train.csv` or `calib.csv` (the splits already allow for this)
 
-## Track C · structure to CL and VDss — P2
+## Track C · structure to CL and VDss — P1
 
 Spec and build order are in the docstring of `src/mol2pat/predict.py`.
 Read the expectation setting there before you start: **R² ≈ 0.5 on
@@ -60,7 +60,7 @@ clearance is success.**
       Clearance at 90%: v1 84.9% (under nominal, the claim failing), v2
       91.8%. Intervals are 8.7-fold either side, wider than CLAUDE.md §4's
       3-5 fold. See D-022
-- [~ P2] **D-021: v2 scaffold-balanced split built** in
+- [~ P1] **D-021: v2 scaffold-balanced split built** in
       `data/splits_scaffold_balanced/`, frozen splits untouched. Same
       baseline scores clearance R2 0.336 on it against 0.073 on v1.
       Waiting on P1 to review and on the D-020 decision
@@ -68,8 +68,17 @@ clearance is success.**
       (45 scaffolds, 89 of 185 on one scaffold, all 40 acyclic compounds in
       test and none in train). Needs both leads before any further Track C
       work is worth doing
-- [ ] Chemprop v2 D-MPNN on the frozen splits — `fit_chemprop_ensemble()`
-- [ ] Ensemble of 5–10 seeds; the spread is what the calibration consumes
+- [ ] Chemprop v2 D-MPNN — `fit_chemprop_ensemble()`. **P1** (moved from
+      P2, D-023). Timed on the real training split: one model is 3.3 min on
+      CPU (50 epochs, 3.97 s/epoch, 852 compounds), so a 5-model ensemble is
+      about 17 min. Compute is not the constraint; the wiring and tests are.
+      Hold out part of TRAIN for validation and early stopping — never
+      calib (I-4)
+- [ ] Ensemble of 5–10 seeds; the spread is what the calibration consumes.
+      **P1**. Expect a modest accuracy gain at n=852, if any — graph models
+      need more data to beat a tuned fingerprint forest. The reason to do it
+      here is a better-grounded uncertainty signal for the normalised
+      conformal variant (T-6), which is the contribution
 - [ ] Wire up `predict_params()` and delete `_mock_predict`
 - [ ] Optional: concatenate RDKit descriptors (Li 2024 found it helped)
 - [ ] Report test R² for `cl` and `vdss`, with the commit hash
@@ -129,6 +138,9 @@ clearance is success.**
 
 - [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as
       P2, P3, P4; README corrected (D-016)
+- [x] `predict.py` had two owners: §5's person table gave the Stage 1
+      predictor to P1 while its file table gave `predict.py` to P2. Settled
+      as P1, which is also where the Chemprop work now sits (D-023)
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [ ] **D-020: rebuild the splits, or keep and document?** Decide before

@@ -191,7 +191,7 @@ src/mol2pat/
   types.py        shared types, frozen units            P1   DONE
   data.py         dataset loading, frozen splits        P1   DONE
   standardize.py  InChIKey standardisation, leakage     P1   DONE
-  predict.py      structure → CL, VDss                  P2   baseline DONE
+  predict.py      structure → CL, VDss                  P1   baseline DONE
   conformal.py    split conformal at the endpoint       P2   DONE
   simulate.py     one-compartment IV simulator          P3   DONE
   evaluate.py     fold error, GMFE, coverage            P4   DONE
@@ -201,8 +201,8 @@ src/mol2pat/
 
 | Person | Role | Owns |
 |---|---|---|
-| P1 | Project lead | Stage 1 predictor, data pipeline, leakage control, integration **until 15 Jan** |
-| P2 | Second lead | Uncertainty and metrics. Takes integration and becomes driver **from 15 Jan** |
+| P1 | Project lead | Stage 1 predictor (`predict.py`, baseline and Chemprop), data pipeline, leakage control, integration **until 15 Jan** |
+| P2 | Second lead | Uncertainty and metrics (`conformal.py`). Takes integration and becomes driver **from 15 Jan** |
 | P3 | Member | Stage 2 simulator and virtual patients |
 | P4 | Member | Stage 3 agent, Stage 4 harness, profile curation, docs |
 

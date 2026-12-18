@@ -692,6 +692,41 @@ clearance. Still P1's call.
 
 ---
 
+## D-023 · Track C and `predict.py` are P1's, Chemprop included
+**Date** 2026-12-19 · **Status** settled · **Decided by** P1
+
+The Chemprop ensemble moves from P2 to P1, and with it the rest of Track C
+and the `predict.py` file.
+
+**This resolves a contradiction rather than creating one.** CLAUDE.md
+section 5 has two tables. Its person table already gave P1 the "Stage 1
+predictor", and section 1 defines Stage 1 as predicting log10 CL and VDss
+"with a Chemprop ensemble". Its file table gave `predict.py` to P2. Both
+could not be right, and nobody had noticed because no Chemprop work had
+started. The baseline in that file was in fact built at P1's direction,
+which is the person table's reading.
+
+Settled the same way D-016 settled the others: one file, one owner, and the
+owner table in section 5 is the source of truth.
+
+| | before | after |
+|---|---|---|
+| `predict.py` | P2 (file table) / P1 (person table) | **P1** |
+| Track C in TASKS.md | P2 | **P1** |
+| `conformal.py` | P2 | P2, unchanged |
+
+P2 keeps uncertainty and metrics, which is `conformal.py`, and still takes
+integration and becomes driver from 15 Jan. Nothing about that date moves.
+
+**Practical note for whoever picks up the ensemble.** One Chemprop v2
+D-MPNN was timed on the real 852-compound training split: 3.97 s an epoch,
+3.3 minutes for 50 epochs on CPU, so five models is about 17 minutes. That
+run had no validation loader and no early stopping, so it is a floor;
+budget 1.5 to 2 times it for a real run. Any validation split must come out
+of train, never calib (I-4). Compute is not the constraint on this task.
+
+---
+
 ## Template for new entries
 
 ```
