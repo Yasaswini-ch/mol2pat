@@ -400,6 +400,47 @@ see structure only.
 
 ---
 
+## D-018 · Profile format, and a correction to D-017
+**Date** 2026-12-18 · **Status** ACCEPTED · **Decided by** P1, for P4 to apply
+
+The curation format is specified in `PROFILES.md`, with
+`data/profiles/TEMPLATE.csv`, a worked example in
+`data/profiles/example_phenacetin.csv`, and a validator at
+`scripts/06_check_profiles.py`.
+
+**Correction to D-017.** That entry said 2 test compounds have a ready-made
+digitised human IV curve in CvTdb. The real number is **1**. CvTdb's
+acetaminophen series is acetaminophen measured as a *metabolite* after IV
+phenacetin, from the same 1975 study - it is not an IV acetaminophen curve.
+Its concentration rises to a peak at 1 hour, which an IV curve never does.
+The first count matched on CvTdb's *analysed* chemical and ignored the
+*dosed* one. Of the 9 compounds with human IV series, 6 are the parent drug
+by strict name matching and 3 more differ only by salt form; acetaminophen
+is the only true metabolite case, and it was one of our two.
+
+**Conventions decided.**
+
+1. `dose_mg_kg` holds the **actual** administered dose. Profiles are not
+   pre-normalised to 1 mg/kg. D-008 normalises for comparison, which the
+   evaluation does by dividing; raw measurements stay raw, so a later change
+   to how normalisation works cannot corrupt the file.
+2. Individual subjects are averaged per nominal time, because Lombardo
+   reports population means (trap T-5). The subject count goes in `source`.
+3. Points below the limit of quantification are dropped, never recorded as
+   zero, and the drop is noted.
+4. `source` must carry a PMID, DOI or URL. The validator warns otherwise.
+
+**Why a validator rather than a checklist.** The metabolite trap above was
+caught by a shape check - an IV curve falls from its first point - after it
+had already fooled a careful reading. The check is now in code and in
+`tests/test_profiles.py`, so it runs on every profile anybody adds.
+
+**Open, for P4 and P1.** The target compound count (D-017), and whether to
+accept the phenacetin curve as the format pilot before manual curation
+starts.
+
+---
+
 ## Template for new entries
 
 ```

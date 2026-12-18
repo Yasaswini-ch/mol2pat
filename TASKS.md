@@ -73,13 +73,17 @@ clearance is success.**
       approved drugs**. That is the realistic pool. At n=40 the confidence
       interval on a measured 90% coverage is roughly 77–97%, which is weak
       evidence; n=100 gives about 82–95%
-- [ ] Curate `data/profiles/profiles.csv` — **only for compounds in
-      `data/splits/test.csv`**. Picking any other compound breaks I-3.
+- [ ] Curate `data/profiles/profiles.csv` — **read `PROFILES.md` first**.
+      Only compounds in `data/splits/test.csv`; anything else breaks I-3.
       Work from `data/interim/compound_names.csv`, approved drugs first.
       Columns: `inchikey, name, time_h, conc_ng_ml, dose_mg_kg,
       infusion_min, source`
-- [ ] Pilot the format on phenacetin and acetaminophen — the only two test
-      compounds with a ready-made digitised human IV curve (EPA CvTdb)
+- [x] Format, worked example and validator — `PROFILES.md`,
+      `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
+- [ ] Sign off the phenacetin pilot curve in
+      `data/profiles/example_phenacetin.csv`, then start curating. It is the
+      only test compound with a ready-made digitised human IV curve —
+      CvTdb's acetaminophen one is a metabolite curve, not usable (D-018)
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
 - [ ] Agent that declines to rank wide-interval compounds —
       `rank_compounds()`, weeks 5–7

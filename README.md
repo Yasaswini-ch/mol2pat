@@ -29,7 +29,7 @@ the reported exposure, and measures whether the guarantee actually holds.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 40 tests, no data needed
+make test          # 47 tests, no data needed
 make data          # pull, standardise, split
 ```
 
@@ -44,6 +44,7 @@ stubs with contracts.
 **Working on this project?** [WORKFLOW.md](WORKFLOW.md) is the routine — pull
 first, branch, test, push. [TASKS.md](TASKS.md) is what is done and what is
 next. Read both before your first commit.
+Curating evaluation curves? [PROFILES.md](PROFILES.md).
 
 ## Layout
 

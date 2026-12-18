@@ -1,0 +1,158 @@
+# Curating concentration-time profiles
+
+Owner: P4. This is the evaluation set — the measured human curves our
+predictions are scored against. **It is the only thing that turns the
+project's claim into a number**, so it is worth getting slowly right rather
+than quickly finished.
+
+Read this once before curating your first drug.
+
+---
+
+## 1. What you are collecting
+
+For each drug: a published human **intravenous** concentration-time curve,
+with its dose. One row per time point.
+
+```
+data/profiles/profiles.csv
+    inchikey, name, time_h, conc_ng_ml, dose_mg_kg, infusion_min, source
+```
+
+Start from `data/profiles/TEMPLATE.csv`. There is a complete worked example
+in `data/profiles/example_phenacetin.csv`, explained in section 5.
+
+| column | unit | notes |
+|---|---|---|
+| `inchikey` | — | must appear in `data/splits/test.csv`. See section 2 |
+| `name` | — | the drug name, for humans reading the file |
+| `time_h` | hours | since the start of dosing. Increasing, no duplicates |
+| `conc_ng_ml` | ng/mL | see section 4 for converting |
+| `dose_mg_kg` | mg/kg | the **actual** dose given, not normalised |
+| `infusion_min` | minutes | `0` for a bolus |
+| `source` | — | citation with a PMID, DOI or URL. Be specific |
+
+**Record the real dose, not a normalised one.** The comparison divides by
+it later. A file of measurements stays a file of measurements; if we ever
+change how normalisation works, raw numbers survive it and pre-divided ones
+do not.
+
+---
+
+## 2. Which drugs you may use
+
+**Only compounds in `data/splits/test.csv`.** Not train, not calib.
+
+This is invariant I-3 and decision D-013. The model trains on train and is
+calibrated on calib; scoring it against a compound it was fitted on makes
+every coverage number in the project meaningless. The splits are frozen, so
+the test list cannot move to accommodate a drug you like.
+
+`data/interim/compound_names.csv` maps every split compound to a drug name
+and its DrugBank approval status. Filter it to `split == test`, and start
+with the approved drugs — 98 of the 185 — because their literature is far
+easier to reach.
+
+**How many.** Agree the target before starting (TASKS.md, D-017). Coverage
+is a proportion, so the count sets how precise the headline result is: at
+n = 40 a measured 90% coverage carries a 95% confidence interval of roughly
+77–97%, which is weak evidence for "calibrated". At n = 100 it is about
+82–95%.
+
+---
+
+## 3. Where to look
+
+There is no database to download. Both candidates were checked and both
+fail (D-017): EPA CvTdb holds 9 compounds with human IV curves, and PK-DB's
+terms require its maintainer as a coauthor beyond 10 studies.
+
+So: primary literature, one drug at a time, as Jia 2025 and Li 2024 did.
+
+A useful starting point is that **every compound in the splits already has
+a human IV study behind it** — Lombardo 2018 built its database exclusively
+from IV studies. The paper exists. Search PubMed for the drug name with
+`pharmacokinetics intravenous`, and prefer the original PK paper over a
+review.
+
+Digitise the figure with WebPlotDigitizer or similar. Read the axis labels
+every time; do not assume the units from the last paper you did.
+
+---
+
+## 4. The five traps
+
+Each produces a plausible wrong answer rather than an error.
+
+**T-A. The analyte is not the drug.** The commonest trap, and it already
+caught us. CvTdb lists an acetaminophen "IV" curve that is really
+acetaminophen measured as a *metabolite* after IV phenacetin. Its shape
+gives it away: it rises to a peak at 1 h. **An IV curve falls from its first
+point.** If the peak is later than the end of dosing, the study is oral, or
+the analyte is a metabolite, or the dosed form is a prodrug. Check what was
+*dosed* against what was *measured*.
+
+A salt is fine: morphine hydrochloride dosed and morphine measured is still
+morphine. A prodrug is not: propacetamol dosed and acetaminophen measured is
+a different kinetic question.
+
+**T-B. Units.** `µg/mL`, `mg/L` and `ng/mL` all appear. `µg/mL = mg/L =
+1000 ng/mL`. Molar units (`µM`, `nM`) need the molecular weight:
+`ng/mL = µM × MW`. Time is often minutes.
+
+**T-C. Wrong population.** CvTdb's other acetaminophen series has subjects
+weighing 2.5 kg — neonates. Lombardo's parameters are adult population
+values, so neonatal, paediatric, renally impaired or cirrhotic cohorts are
+not comparable. Use healthy adults, and say so in `source` if the cohort is
+unusual.
+
+**T-D. Individual versus mean.** Lombardo reports population means (trap
+T-5 in CLAUDE.md). If a paper gives individual subjects, average them at
+each nominal time, and say how many subjects in `source`. If a point rests
+on fewer subjects than the others because the rest were below the limit of
+quantification, note it — the example file's last point is the mean of 2
+subjects where the others are means of 6.
+
+**T-E. Below the limit of quantification.** Drop those points; never record
+them as zero or as half the limit without saying so.
+
+---
+
+## 5. The worked example
+
+`data/profiles/example_phenacetin.csv`, from Raaflaub 1975 (PMID 1233222),
+via EPA CvTdb series 90–95: six healthy adults, 3.56 mg/kg IV bolus,
+concentrations in µg/mL converted to ng/mL, individuals averaged per time
+point, four non-detects at 4 h dropped.
+
+It checks out against the frozen parameters, which is the kind of sanity
+check worth doing on your first few:
+
+- Terminal half-life from the curve: **1.16 h**.
+  From the split's own parameters, `t½ = ln2 · VDss / CL`
+  = 0.693 × 1.40 / 1.26 = **0.77 h**. Same ballpark — a one-compartment
+  model reading a multi-exponential curve will not match exactly, and does
+  not need to.
+- Observed `AUC(0→4 h)` = 2293 ng·h/mL. Predicted `AUC(0→∞)` = Dose/CL =
+  **2822** ng·h/mL. Comparing those directly gives a 1.23-fold error, and
+  **most of that is not prediction error** — it is comparing an area up to
+  4 h against an area to infinity (trap T-2). Extrapolating the observed
+  tail gives `AUC(0→∞)` = 2527, and the fold error drops to **1.12**.
+
+That is the whole of trap T-2 in one drug: truncate the prediction or
+extrapolate the observation, and say which you did.
+
+---
+
+## 6. Before you commit
+
+```powershell
+python scripts/06_check_profiles.py data/profiles/profiles.csv
+```
+
+Errors must be fixed. Warnings are the traps above — look at each one and
+decide, rather than ignoring it. Run it on the example file first to see
+what passing looks like.
+
+Then commit the profile and your note about the cohort in the same commit,
+as the working rules require, and tick the drug off in `TASKS.md`.
