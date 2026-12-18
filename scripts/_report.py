@@ -170,19 +170,24 @@ def direct_label(axis, x, y, text: str, above: bool) -> None:
     )
 
 
-def provenance(output_dir: Path) -> tuple[str, bool]:
+#: Directories these scripts generate. Excluded from the dirty check: a
+#: generated file being new or changed says nothing about whether the CODE
+#: that produced the numbers is committed, which is what section 8 asks.
+GENERATED = ("results", "studies")
+
+
+def provenance(output_dir: Path | None = None) -> tuple[str, bool]:
     """The commit that produced a result, and whether the code was dirty.
 
-    CLAUDE.md section 8: a number without a hash is not a result. The
-    output directory is excluded, since a script's own output being new
-    does not make its numbers uncitable.
+    CLAUDE.md section 8: a number without a hash is not a result.
     """
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True
     ).stdout.strip() or "UNKNOWN"
     dirty = bool(
         subprocess.run(
-            ["git", "status", "--porcelain", "--", ".", f":(exclude){output_dir}"],
+            ["git", "status", "--porcelain", "--", "."]
+            + [f":(exclude){d}" for d in GENERATED],
             capture_output=True, text=True,
         ).stdout.strip()
     )
