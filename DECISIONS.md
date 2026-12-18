@@ -316,6 +316,90 @@ revisited before it does.
 
 ---
 
+## D-016 · Module ownership follows CLAUDE.md section 5
+**Date** 2026-12-18 · **Status** ACCEPTED · **Decided by** P1
+
+`conformal.py` is P2, `simulate.py` is P3, `evaluate.py` is P4, and
+`data/profiles/` is P4. `README.md` said P4, P4, P3 and P3; it has been
+corrected to match.
+
+**Why CLAUDE.md wins.** Its section 5 table gives each person a role, and
+the module assignments follow from them: P2 is "uncertainty and metrics", so
+the conformal machinery; P3 is "Stage 2 simulator and virtual patients"; P4
+is "Stage 3 agent, Stage 4 harness, profile curation, docs", and the
+evaluation harness is Stage 4. README's version matched none of those roles.
+
+**Still loose.** CLAUDE.md section 6 groups `conformal_quantile` and
+`simulate` together as "Track D (P3/P4)", which does not line up with
+conformal being P2. Track letters in section 6 label *contracts between
+tracks*, not people, and should probably be dropped in favour of names.
+Left alone here: it changes no code and the owner table is now unambiguous.
+
+---
+
+## D-017 · Evaluation profiles: the risk, sized
+**Date** 2026-12-18 · **Status** OPEN · **Decided by** needs P1 and P4
+
+How many of the 185 test compounds can realistically get a measured human
+IV concentration-time curve? Measured, not guessed:
+
+| | compounds |
+|---|---|
+| in `test.csv` | 185 |
+| with a drug name we can search on | 145 |
+| DrugBank-approved drugs | **98** |
+| with a ready-made digitised human IV curve in EPA CvTdb | 2 |
+
+**98 is the working pool**, comfortably above the 40 the project needs. The
+40 unnamed ones are effectively unsearchable without more work, and the 47
+named-but-not-in-DrugBank are mostly old or never-marketed compounds whose
+literature is hard to reach.
+
+**An existence argument that lowers the risk.** Lombardo 2018 built its
+database "exclusively from studies utilizing intravenous administration".
+Every compound in our splits therefore has at least one human IV study
+behind it by construction. The question is never "does a study exist" but
+"does its paper publish a digitisable curve, and can we get the paper".
+That makes this a retrieval and digitisation cost, not a dead end.
+
+**No database solves this for us.** Both candidates were checked:
+- EPA CvTdb v2.0.0 (public domain) holds 1259 chemicals, but it is a
+  toxicology set: 230 human subject records against 17,800 rodent. Exactly
+  11 rows have human IV concentration-time data, 9 distinct compounds, and
+  only 2 of those (phenacetin, acetaminophen) are in our test split. The
+  other 7 are in train or calib, where I-3 forbids using them.
+- PK-DB is human clinical PK, but its v1 API returns zero rows mid-migration
+  and the v2 host was unreachable. Its terms are also a problem: reuse of
+  more than 10 studies counts as "substantial" and requires the maintainer
+  as a coauthor, arranged in advance, with human data possibly subject to a
+  data access committee.
+
+So profiles get digitised from primary literature, one drug at a time, as
+Jia 2025 and Li 2024 did.
+
+**Decide now, in December, not February.**
+1. Target count and the per-drug time budget. At 30 minutes a drug, 40
+   drugs is about 20 hours of P4's time.
+2. Whether 40 is the right target at all. Coverage is a proportion: at
+   n = 40 the 95% confidence interval on a measured 90% coverage is roughly
+   77% to 97%. That is wide enough to make "our interval is calibrated"
+   hard to defend. n = 100 narrows it to about 82% to 95%.
+3. Whether to accept CvTdb's 2 free curves as a format pilot before the
+   manual work starts.
+
+**Support built.** `scripts/05_compound_names.py` writes
+`data/interim/compound_names.csv` (inchikey, split, name, name_source,
+drug_groups), so Track B can search by name. Names come from TDC's
+`VDss_Lombardo` where possible, otherwise DrugBank structure links
+(CC BY-NC 4.0, academic use only, redistributed via PKSmart).
+
+**Consequence.** Names stay out of `data/splits/`, which are frozen and
+contain no name column. The lookup lives beside them. Never join it into a
+training table: a drug name leaks identity to a model that is supposed to
+see structure only.
+
+---
+
 ## Template for new entries
 
 ```

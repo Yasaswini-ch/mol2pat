@@ -68,10 +68,18 @@ clearance is success.**
 
 ## Track B · profiles, metrics, agent — P4
 
+- [ ] **Agree the profile target count — December, not February** (D-017).
+      Of the 185 test compounds, 145 have a searchable name and **98 are
+      approved drugs**. That is the realistic pool. At n=40 the confidence
+      interval on a measured 90% coverage is roughly 77–97%, which is weak
+      evidence; n=100 gives about 82–95%
 - [ ] Curate `data/profiles/profiles.csv` — **only for compounds in
       `data/splits/test.csv`**. Picking any other compound breaks I-3.
-      185 to choose from. Columns: `inchikey, name, time_h, conc_ng_ml,
-      dose_mg_kg, infusion_min, source`
+      Work from `data/interim/compound_names.csv`, approved drugs first.
+      Columns: `inchikey, name, time_h, conc_ng_ml, dose_mg_kg,
+      infusion_min, source`
+- [ ] Pilot the format on phenacetin and acetaminophen — the only two test
+      compounds with a ready-made digitised human IV curve (EPA CvTdb)
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
 - [ ] Agent that declines to rank wide-interval compounds —
       `rank_compounds()`, weeks 5–7
@@ -95,8 +103,9 @@ clearance is success.**
 
 ## Needs a decision from both leads
 
-- [ ] `README.md`'s layout block and `CLAUDE.md` section 5 disagree about
-      who owns `conformal.py`, `simulate.py` and `evaluate.py`. This file
-      follows CLAUDE.md. Settle it and make the two match
+- [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as
+      P2, P3, P4; README corrected (D-016)
+- [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
+      do not match the owner table. Cosmetic, but confusing (D-016)
 - [ ] Nothing has been reported against the frozen splits yet, so now is the
       last cheap moment to object to them (D-013)

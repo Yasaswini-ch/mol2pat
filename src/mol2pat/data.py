@@ -55,6 +55,15 @@ LOMBARDO_URL = (
     "https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/Human_PK_data.csv"
 )
 
+# Drug names and approval status, for Track B's literature search only. Never
+# a model input. DrugBank open data, CC BY-NC 4.0, as redistributed by
+# PKSmart; see DECISIONS.md D-016.
+DRUGBANK_LINKS = "DrugBank_Structure_Links"
+DRUGBANK_LINKS_URL = (
+    "https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/"
+    "structure_links5_1_9.csv"
+)
+
 # Lombardo reports CL in mL/min/kg; invariant I-5 fixes our CL at L/h/kg.
 # 1 mL/min/kg = 60/1000 L/h/kg. Applied once, here at the ingestion
 # boundary, and nowhere else. See DECISIONS.md D-012.
@@ -70,6 +79,8 @@ def raw_path(dataset: str) -> Path:
     """Where a raw download lands."""
     if dataset == LOMBARDO:
         return RAW / "lombardo2018_human_pk.csv"
+    if dataset == DRUGBANK_LINKS:
+        return RAW / "drugbank_structure_links.csv"
     return RAW / f"{dataset.lower()}.tab"
 
 
@@ -98,7 +109,9 @@ def _append_manifest(row: dict[str, str]) -> None:
         writer.writerow(row)
 
 
-def pull_raw(datasets: tuple[str, ...] = (LOMBARDO,) + TDC_DATASETS) -> None:
+def pull_raw(
+    datasets: tuple[str, ...] = (LOMBARDO, DRUGBANK_LINKS) + TDC_DATASETS,
+) -> None:
     """Download the raw datasets into data/raw/. Append-only; never edit in place.
 
     A file that is already present is never re-downloaded or overwritten
@@ -109,7 +122,7 @@ def pull_raw(datasets: tuple[str, ...] = (LOMBARDO,) + TDC_DATASETS) -> None:
     manifest = _read_manifest()
 
     for name in datasets:
-        if name != LOMBARDO and name not in TDC_FILE_IDS:
+        if name not in (LOMBARDO, DRUGBANK_LINKS) and name not in TDC_FILE_IDS:
             raise KeyError(f"no download recorded for {name!r}")
         path = raw_path(name)
 
@@ -125,11 +138,10 @@ def pull_raw(datasets: tuple[str, ...] = (LOMBARDO,) + TDC_DATASETS) -> None:
             print(f"  have {path.name}  sha256={digest[:12]}")
             continue
 
-        url = (
-            LOMBARDO_URL
-            if name == LOMBARDO
-            else f"{DATAVERSE_URL}{TDC_FILE_IDS[name]}"
-        )
+        url = {
+            LOMBARDO: LOMBARDO_URL,
+            DRUGBANK_LINKS: DRUGBANK_LINKS_URL,
+        }.get(name, f"{DATAVERSE_URL}{TDC_FILE_IDS.get(name)}")
         print(f"  pull {name} -> {path.name}")
         # Dataverse answers 403 to the default urllib user agent.
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})

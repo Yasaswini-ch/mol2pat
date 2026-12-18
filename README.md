@@ -53,16 +53,16 @@ src/mol2pat/
   data.py         dataset loading, frozen splits        P1   DONE
   standardize.py  InChIKey standardisation, leakage     P1   DONE
   predict.py      structure -> CL, VDss                 P2   stub
-  conformal.py    split conformal at the endpoint       P4   DONE
-  simulate.py     one-compartment IV simulator          P4   DONE
-  evaluate.py     fold error, GMFE, coverage            P3   DONE
+  conformal.py    split conformal at the endpoint       P2   DONE
+  simulate.py     one-compartment IV simulator          P3   DONE
+  evaluate.py     fold error, GMFE, coverage            P4   DONE
   pipeline.py     end-to-end integration                all
   agent.py        tool-calling agent                    P4   stub
 tests/            run with `make test`
 scripts/          numbered, run in order
 data/raw/         append-only, never edit in place
 data/splits/      FROZEN, committed - never regenerate
-data/profiles/    curated concentration-time curves     P3
+data/profiles/    curated concentration-time curves     P4
 ```
 
 ## The one thing to understand before contributing

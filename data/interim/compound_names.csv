@@ -1,0 +1,1219 @@
+inchikey,split,name,name_source,drug_groups
+AAOVKJBEBIDNHE-UHFFFAOYSA-N,train,Diazepam,tdc_lombardo,approved; illicit; investigational; vet_approved
+ABIZEZNSXJNXJM-FHUWPKBYSA-N,train,,,
+ACCMWZWAEFYUGZ-UHFFFAOYSA-N,train,Bilastine,drugbank,approved; investigational
+ACRHBAYQBXXRTO-OAQYLSRUSA-N,train,Ivabradine,drugbank,approved
+ACTOXUHEUCPTEW-JAYNOARPSA-N,train,,,
+ACWBQPMHZXGDFX-UHFFFAOYSA-N,train,Valsartan,tdc_lombardo,
+AGBQKNBQESQNJD-SSDOTTSWSA-N,train,Lipoic acid,drugbank,approved; investigational; nutraceutical
+AGBQKNBQESQNJD-ZETCQYMHSA-N,train,,,
+AGOYDEPGAOXOCK-WLLSWQJKSA-N,train,,,
+AGRCGQSFFMCBRE-UXMRNZNESA-N,train,,,
+AHOUBRCZNHFOSL-YOEHRIQHSA-N,train,Paroxetine,drugbank,approved; investigational
+AHZBEVXBKNYXPU-UHFFFAOYSA-N,train,Distigmine,tdc_lombardo,
+AIOFTOLPMOTZKD-VYEDLBQJSA-N,train,,,
+AIPSXDXZFKITIG-JNQJZLCISA-N,train,,,
+AKPLHCDWDRPJGD-UHFFFAOYSA-N,train,Desmethyldiazepam,tdc_lombardo,
+ALAXZYHFVBSJKZ-UHFFFAOYSA-N,train,Endralazine,tdc_lombardo,
+AMEROGPZOLAFBN-UHFFFAOYSA-N,train,,,
+AMKVXSZCKVJAGH-UHFFFAOYSA-N,train,Naratriptan,tdc_lombardo,approved; investigational
+AMLYAMJWYAIXIA-UHFFFAOYSA-N,train,Cilengitide,tdc_lombardo,
+ANGKOCUUWGHLCE-UHFFFAOYSA-N,train,Glycopyrrolate bromide,tdc_lombardo,approved; investigational; vet_approved
+AOJJSUZBOXZQNB-TZSSRYMLSA-N,train,Doxorubicin,drugbank,approved; investigational
+AOJJSUZBOXZQNB-VTZDEGQISA-N,train,Epirubicin,drugbank,approved
+APUDBKTWDCXQJA-QIDMFYOTSA-N,train,,,
+AQCHWTWZEMGIFD-UHFFFAOYSA-N,train,Metolazone,tdc_lombardo,approved
+AQIXAKUUQRKLND-UHFFFAOYSA-N,train,Cimetidine,tdc_lombardo,approved; investigational
+AQKCJDFMDAPELP-UHFFFAOYSA-N,train,,,
+AQOKCDNYWBIDND-SQXUUDCTSA-N,train,,,
+ARUGKOZUKWAXDS-SEWALLKFSA-N,train,,,
+ASUTZQLVASHGKV-JDFRZJQESA-N,train,Galantamine,drugbank,approved
+AUIHHZBJBKRDIE-GOSISDBHSA-N,train,,,
+AURFZBICLPNKBZ-UZRAMFKYSA-N,train,,,
+AUWFXUHWMBMPTI-UHFFFAOYSA-N,train,,,
+AVAACINZEOAHHE-MTDCTELZSA-N,train,,,
+AVDUGNCTZRCAHH-BXPDIHNCSA-N,train,,,
+AVKUERGKIZMTKX-FOQMGDCRSA-N,train,,,
+AXUZQJFHDNNPFG-LHAVAQOQSA-N,train,,,
+AYEYSXMZCARQKR-UHFFFAOYSA-N,train,,,
+BARDROPHSZEBKC-OITMNORJSA-N,train,Fosaprepitant,drugbank,approved
+BAWFOUUZISIBNG-UHFFFAOYSA-N,train,,,
+BBPRUNPUJIUXSE-DXKRWKNPSA-N,train,,,
+BCEHBSKCWLPMDN-YRQZNCJOSA-N,train,,,
+BCGWQEUPMDMJNV-UHFFFAOYSA-N,train,Imipramine,tdc_lombardo,approved
+BFSMGDJOXZAERB-UHFFFAOYSA-N,train,Dabrafenib,drugbank,approved; investigational
+BGJHUMNCODFLCH-UHFFFAOYSA-N,train,"UK-240,455",tdc_lombardo,
+BGRJTUBHPOOWDU-LLVKDONJSA-N,train,,,
+BGSZAXLLHYERSY-XQIGCQGXSA-N,train,Vecuronium,drugbank,approved; investigational
+BHELIUBJHYAEDK-DBYBUQMTSA-N,train,,,
+BHZCGCMWEVHUBA-ZLMDOPAYSA-N,train,,,
+BIDUPMYXGFNAEJ-VWERTXCISA-N,train,Astromicin,tdc_lombardo,
+BIIVYFLTOXDAOV-YVEFUNNKSA-N,train,,,
+BKRGVLQUQGGVSM-KBXCAEBGSA-N,train,Lisuride,tdc_lombardo,approved; investigational
+BLGXFZZNTVWLAY-UKQGOTKBSA-N,train,,,
+BLJRIMJGRPQVNF-JTQLQIEISA-N,train,Timolol,drugbank,approved
+BMPDWHIDQYTSHX-UHFFFAOYSA-N,train,Licarbazepine,tdc_lombardo,
+BNRNXUUZRGQAQC-UHFFFAOYSA-N,train,Sildenafil,tdc_lombardo,approved; investigational
+BOFQWVMAQOTZIW-UHFFFAOYSA-N,train,Deferasirox,tdc_lombardo,approved; investigational
+BOMXWTHINLWJIE-BHPIROGQSA-N,train,,,
+BOVGTQGAOIONJV-CHWSQXEVSA-N,train,,,
+BPEGJWRSRHCHSN-UHFFFAOYSA-N,train,Temozolomide,tdc_lombardo,approved; investigational
+BPKAHTKRCLCHEA-UBFJEZKGSA-N,train,Paricalcitol,drugbank,approved; investigational
+BPLBGHOLXOTWMN-ORHYLEIMSA-N,train,,,
+BQJCRHHNABKAKU-KBQPJGBKSA-N,train,Morphine,drugbank,approved; investigational
+BSMCAPRUBJMWDF-KRWDZBQOSA-N,train,Cobimetinib,drugbank,approved; investigational
+BTLNRJMECFTISR-UHFFFAOYSA-N,train,SR 4554,tdc_lombardo,
+BUCORZSTKDOEKQ-UHFFFAOYSA-O,train,,,
+BVCKFLJARNKCSS-FEOOVKDISA-N,train,,,
+BWDQBBCUWLSASG-MDZDMXLPSA-N,train,Dacinostat.,tdc_lombardo,
+BWWVAEOLVKTZFQ-LIYHIKFFSA-N,train,,,
+BXZVVICBKDXVGW-NKWVEPMBSA-N,train,Didanosine,drugbank,approved
+BYBLEWFAAKGYCD-UHFFFAOYSA-N,train,Miconazole,drugbank,approved; investigational; vet_approved
+BYDKEYCXCIVOOV-LBOXEOMUSA-N,train,,,
+BYKYPZBCMBEEGU-MRXNPFEDSA-N,train,,,
+BYPFEZZEUUWMEJ-UHFFFAOYSA-N,train,Pentoxifylline,tdc_lombardo,approved; investigational
+BZKPWHYZMXOIDC-UHFFFAOYSA-N,train,Acetazolamide,tdc_lombardo,approved; vet_approved
+CBQGYUDMJHNJBX-RTBURBONSA-N,train,Reboxetine,drugbank,approved; experimental
+CBVCZFGXHXORBI-IXVTTXLYSA-N,train,,,
+CDHNVTRRQNLWKA-WOJBJXKFSA-N,train,,,
+CDPROXZBMHOBTQ-UHFFFAOYSA-N,train,Inogatran,tdc_lombardo,
+CFBUZOUXXHZCFB-UHFFFAOYSA-N,train,Cilomilast,tdc_lombardo,
+CGBYTKOSZYQOPV-ONEGZZNKSA-N,train,IDX899,tdc_lombardo,
+CGDZXLJGHVKVIE-NYRJJRHWSA-N,train,,,
+CGIGDMFJXJATDK-UHFFFAOYSA-N,train,Indomethacin,tdc_lombardo,approved; investigational
+CGMJQQJSWIRRRL-UHFFFAOYSA-N,train,Phenazepam,tdc_lombardo,
+CHIFCDOIPRCHCF-UHFFFAOYSA-N,train,Delorazepam (Chlordesmethyldiazepam),tdc_lombardo,
+CIDUJQMULVCIBT-MQDUPKMGSA-N,train,Netilmicin,drugbank,approved; investigational
+CKQOOYMMAAPDKH-HQDSTHLYSA-N,train,,,
+CMSMOCZEIVJLDB-UHFFFAOYSA-N,train,Cyclophosphamide,tdc_lombardo,approved; investigational
+CNBGNNVCVSKAQZ-UHFFFAOYSA-N,train,Benzydamine,tdc_lombardo,approved
+COKMIXFXJJXBQG-UHFFFAOYSA-N,train,Tirofiban,tdc_lombardo,
+CPMDPSXJELVGJG-UHFFFAOYSA-N,train,,,
+CQXADFVORZEARL-UHFFFAOYSA-N,train,Rilmenidine,drugbank,approved; investigational
+CREFNIMWTPMWOS-IGFMKSIBSA-N,train,,,
+CSAUBGZZOLHVPD-UHFFFAOYSA-N,train,,,
+CTMCWCONSULRHO-UHQPFXKFSA-N,train,,,
+CUHVIMMYOGQXCV-NSHDSACASA-N,train,Dexmedetomidine,drugbank,approved; vet_approved
+CUIHSIWYWATEQL-UHFFFAOYSA-N,train,Pazopanib,tdc_lombardo,approved
+CXGTZJYQWSUFET-UHFFFAOYSA-N,train,Tesaglitazar,tdc_lombardo,
+CXHKZHZLDMQGFF-LNUXAPHWSA-N,train,,,
+CYDMQBQPVICBEU-XRNKAMNCSA-N,train,Chlortetracycline,drugbank,approved; investigational; vet_approved
+CYHWMBVXXDIZNZ-KRWDZBQOSA-N,train,Remimazolam,drugbank,approved; investigational
+CYPGNVSXMAUSJY-CXUHLZMHSA-N,train,Sardomozide,tdc_lombardo,
+CYQFCXCEBYINGO-IAGOWNOFSA-N,train,Dronabinol,drugbank,approved; illicit
+CZKPOZZJODAYPZ-UHFFFAOYSA-N,train,Eptifibatide,tdc_lombardo,
+CZTQZXZIADLWOZ-KPMSDPLLSA-N,train,,,
+DAFYYTQWSAWIGS-DEOSSOPVSA-N,train,Vilanterol,drugbank,approved
+DBEPLOCGEIEOCV-NAYRGPGOSA-N,train,,,
+DBQMQBCSKXTCIJ-UHFFFAOYSA-N,train,Pancopride,tdc_lombardo,
+DCOPUUMXTXDBNB-UHFFFAOYSA-N,train,Diclofenac,tdc_lombardo,approved; vet_approved
+DCSUBABJRXZOMT-RBBKRZOGSA-N,train,,,
+DDBREPKUVSBGFI-UHFFFAOYSA-N,train,Phenobarbital,tdc_lombardo,approved; investigational
+DDFOUSQFMYRUQK-JDMGRSRBSA-N,train,,,
+DDLIGBOFAVUZHB-UHFFFAOYSA-N,train,Midazolam,tdc_lombardo,approved; illicit
+DDNCQMVWWZOMLN-IRLDBZIGSA-N,train,,,
+DFIFLWAAHXINAZ-ONEGZZNKSA-N,train,,,
+DGBIGWXXNGSACT-UHFFFAOYSA-N,train,Clonazepam,tdc_lombardo,approved; illicit
+DJBNUMBKLMJRSA-UHFFFAOYSA-N,train,Flecainide,tdc_lombardo,approved; withdrawn
+DJSISFGPUUYILV-FBYGNRARSA-N,train,,,
+DKMACHNQISHMDN-BXXZMZEQSA-N,train,,,
+DKNWSYNQZKUICI-UHFFFAOYSA-N,train,Amantadine,tdc_lombardo,approved
+DKOQGJHPHLTOJR-OTOKDRCRSA-N,train,,,
+DKWNMCUOEDMMIN-UHFFFAOYSA-N,train,Melagatran,tdc_lombardo,
+DKYWVDODHFEZIM-UHFFFAOYSA-N,train,Ketoprofen,tdc_lombardo,approved; vet_approved
+DMDGGSIALPNSEE-UHFFFAOYSA-N,train,Hydroflumethiazide,tdc_lombardo,approved; investigational; withdrawn
+DMJNNHOOLUXYBV-KZKQIEMGSA-N,train,,,
+DMNOVGJWPASQDL-OAQYLSRUSA-N,train,Oliceridine,drugbank,approved; investigational
+DNYGXMICFMACRA-KTKITPFVSA-N,train,Micronomicin,tdc_lombardo,
+DOHVAKFYAHLCJP-UHFFFAOYSA-N,train,Pedelsine,tdc_lombardo,
+DOTGPNHGTYJDEP-UHFFFAOYSA-N,train,,,
+DQCKKXVULJGBQN-UWFFTQNDSA-N,train,,,
+DQTQVEGUWIUSSO-CLWZPKSSSA-N,train,,,
+DRHKJLXJIQTDTD-OAHLLOKOSA-N,train,Tamsulosin,drugbank,approved; investigational
+DRLFMBDRBRZALE-UHFFFAOYSA-N,train,Melatonin,tdc_lombardo,approved; nutraceutical; vet_approved
+DUGOZIWVEXMGBE-PZORYLMUSA-N,train,,,
+DUGOZIWVEXMGBE-UHFFFAOYSA-N,train,Dexmethylphenidate,tdc_lombardo,approved; investigational
+DWZAEMINVBZMHQ-UHFFFAOYSA-N,train,PF-05212384,tdc_lombardo,
+DXPOSRCHIDYWHW-UHFFFAOYSA-N,train,Xamoterol,tdc_lombardo,approved
+DYAIAHUQIPBDIP-IJGSQOGDSA-N,train,,,
+DYDCPNMLZGFQTM-UHFFFAOYSA-N,train,Delafloxacin,drugbank,approved; investigational
+DYKFCLLONBREIL-KVUCHLLUSA-N,train,Minocycline,drugbank,approved; investigational
+DZVPGIORVGSQMC-UHFFFAOYSA-N,train,Penclomedine,tdc_lombardo,
+DZZWHBIBMUVIIW-DTORHVGOSA-N,train,Sparfloxacin,drugbank,approved; investigational; withdrawn
+FABPRXSRWADJSP-MEDUHNTESA-N,train,Moxifloxacin,drugbank,approved; investigational
+FABUFPQFXZVHFB-KUCAWJBASA-N,train,,,
+FACRSCOHUPSUMI-IWSPRGBSSA-N,train,,,
+FAEKWTJYAYMJKF-QHCPKHFHSA-N,train,Repaglinide,drugbank,approved; investigational
+FAKRSMQSSFJEIM-UHFFFAOYSA-N,train,Captopril,tdc_lombardo,
+FASDKYOPVNHBLU-ZETCQYMHSA-N,train,Pramipexole,drugbank,approved; investigational
+FBOUYBDGKBSUES-VXKWHMMOSA-N,train,Solifenacin,drugbank,approved
+FBOZXECLQNJBKD-UHFFFAOYSA-N,train,Methotrexate,tdc_lombardo,
+FBYFJOVKHROJSY-UHFFFAOYSA-N,train,,,
+FDKXTQMXEQVLRF-UHFFFAOYSA-N,train,Dacarbazine,tdc_lombardo,
+FDXQKWSTUZCCTM-ZUIJCZDSSA-N,train,,,
+FEBOTPHFXYHVPL-UHFFFAOYSA-N,train,Benperidol,tdc_lombardo,approved; investigational
+FFRFGVHNKJYNOV-ZCIMLLHDSA-N,train,,,
+FGQFOYHRJSUHMR-UHFFFAOYSA-N,train,Lesinurad,drugbank,approved; investigational
+FGXWKSZFVQUSTL-UHFFFAOYSA-N,train,Domperidone,tdc_lombardo,approved; investigational; vet_approved
+FHFYDNQZQSQIAI-UHFFFAOYSA-N,train,Pefloxacin,tdc_lombardo,approved
+FIGNGSHKNAHTSH-JJMFXPFOSA-N,train,,,
+FIHJKUPKCHIPAT-AHIGJZGOSA-N,train,Artesunate,drugbank,approved; investigational
+FJIKWRGCXUCUIG-UHFFFAOYSA-N,train,Lormetazepam,tdc_lombardo,approved
+FJNLCHNQVJVCPY-UHFFFAOYSA-N,train,,,
+FKRSSPOQAMALKA-URRMOVRVSA-N,train,,,
+FLDPBMANMDLQTH-UHFFFAOYSA-N,train,,,
+FLFGNMFWNBOBGE-FNNZEKJRSA-N,train,,,
+FLSLEGPOVLMJMN-UHFFFAOYSA-N,train,Quinaprilat,tdc_lombardo,
+FMTDIUIBLCQGJB-SEYHBJAFSA-N,train,Demeclocycline,drugbank,approved
+FNYLWPVRPXGIIP-UHFFFAOYSA-N,train,Triamterene,tdc_lombardo,approved
+FOCVUCIESVLUNU-UHFFFAOYSA-N,train,Thiotepa,tdc_lombardo,approved; investigational
+FONKWHRXTPJODV-DNQXCXABSA-N,train,,,
+FPCCSQOGAWCVBH-UHFFFAOYSA-N,train,Ketanserin,tdc_lombardo,
+FPPNZSSZRUTDAP-FOQMGDCRSA-N,train,,,
+FPUXKXIZEIDQKW-BWSUNUPASA-N,train,,,
+FPVKHBSQESCIEP-LURQLKTLSA-N,train,,,
+FPZLLRFZJZRHSY-HJYUBDRYSA-N,train,Tigecycline,drugbank,approved
+FTGBVHPWUIHWRH-UHFFFAOYSA-N,train,DP-b99,tdc_lombardo,
+FUXVKZWTXQUGMW-FQEVSTJZSA-N,train,,,
+FVRDYQYEVDDKCR-DBRKOABJSA-N,train,,,
+FVTWTVQXNAJTQP-UHFFFAOYSA-N,train,Umeclidinium,drugbank,approved
+FWIVDMJALNEADT-LBAQZLPGSA-N,train,,,
+FWUQWDCOOWEXRY-UHFFFAOYSA-N,train,,,
+FWYMMXUDTATKLG-JDSDGGSGSA-N,train,,,
+GAKMQHDJQHZUTJ-NROBXUFPSA-N,train,,,
+GAZGHCHCYRSPIV-UHFFFAOYSA-N,train,Morinidazole,tdc_lombardo,
+GBABOYUKABKIAF-IELIFDKJSA-N,train,Vinorelbine,drugbank,approved; investigational
+GBBSUAFBMRNDJC-UHFFFAOYSA-N,train,Zopiclone,tdc_lombardo,approved
+GCFBRXLSHGKWDP-WTOQYCPUSA-N,train,,,
+GCIKSSRWRFVXBI-UHFFFAOYSA-N,train,Tozasertib,tdc_lombardo,
+GDLBFKVLRPITMI-UHFFFAOYSA-N,train,Diazoxide,tdc_lombardo,approved
+GDLIGKIOYRNHDA-UHFFFAOYSA-N,train,Clomipramine,tdc_lombardo,approved; investigational; vet_approved
+GDXBRVCQGGKXJY-UHFFFAOYSA-N,train,Zoniporide,tdc_lombardo,
+GEJDGVNQKABXKG-PSBUXNCMSA-N,train,,,
+GEZHEQNLKAOMCA-UOONSFDBSA-N,train,,,
+GGCSSNBKKAUURC-UHFFFAOYSA-N,train,Sufentanil,tdc_lombardo,approved; investigational
+GHASVSINZRGABV-UHFFFAOYSA-N,train,"Fluorouracil, 5-",tdc_lombardo,approved
+GHJWNRRCRIGGIO-UHFFFAOYSA-N,train,Fosfluconazole,tdc_lombardo,
+GIPLLNWRTXVAHM-FOQMGDCRSA-N,train,,,
+GJFCONYVAUNLKB-CXSFZGCWSA-N,train,,,
+GJFCONYVAUNLKB-DVTGEIKXSA-N,train,,,
+GJPICJJJRGTNOD-UHFFFAOYSA-N,train,Bosentan,tdc_lombardo,approved; investigational
+GJSLOMWRLALDCT-UHFFFAOYSA-N,train,Adinazolam,tdc_lombardo,
+GJSURZIOUXUGAL-UHFFFAOYSA-N,train,Clonidine,tdc_lombardo,approved
+GKTWGGQPFAXNFI-UHFFFAOYSA-N,train,,,
+GLBJJMFZWDBELO-UHFFFAOYSA-N,train,Pimobendan,tdc_lombardo,
+GLLPUTYLZIKEGF-UHFFFAOYSA-N,train,,,
+GLVAUDGFNGKCSF-UHFFFAOYSA-N,train,"Mercaptopurine, 6-",tdc_lombardo,approved
+GMRQFYUYWCNGIN-NKMMMXOESA-N,train,Calcitriol,drugbank,approved; nutraceutical
+GNBHRKFJIUUOQI-UHFFFAOYSA-N,train,Fluorescein,tdc_lombardo,approved
+GNJCUHZOSOYIEC-XWHMVRNHSA-N,train,,,
+GPRBEKHLDVQUJE-LNUXAPHWSA-N,train,,,
+GPXLMGHLHQJAGZ-LADRWXRNSA-N,train,,,
+GSDSWSVVBLHKDQ-JTQLQIEISA-N,train,Levofloxacin,drugbank,approved; investigational
+GSDSWSVVBLHKDQ-UHFFFAOYSA-N,train,Levofloxacin,tdc_lombardo,approved
+GSNHKUDZZFZSJB-BTUDYTORSA-N,train,,,
+GTEPPJFJSNSNIH-JOCHJYFZSA-N,train,,,
+GTKRIWMDLNOSLI-WOJBJXKFSA-N,train,,,
+GUHPRPJDBZHYCJ-UHFFFAOYSA-N,train,Tiaprofenic acid,tdc_lombardo,approved
+GUJRSXAPGDDABA-NSHDSACASA-N,train,Remoxipride,drugbank,approved; withdrawn
+GVEAYVLWDAFXET-XGHATYIMSA-N,train,Pancuronium,drugbank,approved
+GVGLGOZIDCSQPN-PVHGPHFFSA-N,train,Diamorphine,drugbank,approved; illicit; investigational
+GWLFIMOOGVXSMZ-UHFFFAOYSA-N,train,SR 271425,tdc_lombardo,
+GYDJEQRTZSCIOI-UHFFFAOYSA-N,train,Tranexamic acid,tdc_lombardo,
+GYHCTFXIZSNGJT-DEOSSOPVSA-N,train,,,
+GYKFWCDBQAFCLJ-LBAQZLPGSA-N,train,,,
+HAWSQZCWOQZXHI-FQEVSTJZSA-N,train,,,
+HBOMLICNUCNMMY-XLPZGREQSA-N,train,Zidovudine,drugbank,approved
+HCYAFALTSJYZDH-UHFFFAOYSA-N,train,Desipramine,tdc_lombardo,approved; investigational
+HFGZFHCWKKQGIS-ZANVPECISA-N,train,,,
+HGVDHZBSSITLCT-BOBJKBKNSA-N,train,,,
+HHJUWIANJFBDHT-KOTLKJBCSA-N,train,,,
+HIFJCPQKFCZDDL-ACWOEMLNSA-N,train,Iloprost,drugbank,approved; investigational
+HJLSLZFTEKNLFI-UHFFFAOYSA-N,train,Tinidazole,tdc_lombardo,approved; investigational
+HJORMJIFDVBMOB-LBPRGKRZSA-N,train,,,
+HJPAXYLYYQIFCK-UHFFFAOYSA-N,train,GSK269984A,tdc_lombardo,
+HLFSMUUOKPBTSM-ISIOAQNYSA-N,train,Eravacycline,drugbank,approved; investigational
+HMEYVGGHISAPJR-IAHYZSEUSA-N,train,Rolitetracycline,drugbank,approved
+HMJIYCCIJYRONP-UHFFFAOYSA-N,train,Isradipine,tdc_lombardo,approved; investigational
+HNJJXZKZRAWDPF-UHFFFAOYSA-N,train,Thionylan (Methapyrilene),tdc_lombardo,
+HOMGKSMUEGBAAB-UHFFFAOYSA-N,train,Ifosfamide,tdc_lombardo,approved
+HPHUVLMMVZITSG-UHFFFAOYSA-N,train,,,
+HPJKCIUCZWXJDR-UHFFFAOYSA-N,train,Letrozole,tdc_lombardo,approved; investigational
+HPMRFMKYPGXPEP-UHFFFAOYSA-N,train,Idazoxan,tdc_lombardo,
+HPNSFSBZBAHARI-RUDMXATFSA-N,train,Mycophenolic acid,tdc_lombardo,approved
+HRWCVUIFMSZDJS-UHFFFAOYSA-N,train,Spirapril,tdc_lombardo,
+HSUGRBWQSSZJOP-LBAQZLPGSA-N,train,,,
+HSWPZIDYAHLZDD-UHFFFAOYSA-N,train,Atipamizole,tdc_lombardo,
+HTIQEAQVCYTUBX-UHFFFAOYSA-N,train,Amlodipine,tdc_lombardo,approved
+HTQMVQVXFRQIKW-UHFFFAOYSA-N,train,Candesartan,tdc_lombardo,
+HUNXMJYCHXQEGX-UHFFFAOYSA-N,train,Zaleplon,tdc_lombardo,approved; illicit; investigational
+HUPFGZXOMWLGNK-UHFFFAOYSA-N,train,Diflunisal,tdc_lombardo,approved; investigational
+HWXIGFIVGWUZAO-UHFFFAOYSA-N,train,Doxofylline,tdc_lombardo,
+HXGBXQDTNZMWGS-RUZDIDTESA-N,train,Darifenacin,drugbank,approved; investigational
+HXLAFSUPPDYFEO-UHFFFAOYSA-N,train,Bevantolol,tdc_lombardo,
+HYIMSNHJOBLJNT-UHFFFAOYSA-N,train,Nifedipine,tdc_lombardo,approved
+HZZVJAQRINQKSD-SVVJFQMGSA-N,train,,,
+IBAQFPQHRJAVAV-ULAWRXDQSA-N,train,Miglitol,drugbank,approved
+IBEANEPZNLVRRY-UHFFFAOYSA-N,train,BB 83698,tdc_lombardo,
+IBIIDGIPJPTFBZ-XYWKZLDCSA-N,train,,,
+IDBPHNDTYPBSNI-UHFFFAOYSA-N,train,Alfentanil,tdc_lombardo,approved; illicit
+IDYKCXHJJGMAEV-RRKCRQDMSA-N,train,,,
+IDYZIJYBMGIQMJ-UHFFFAOYSA-N,train,Enoxacin,tdc_lombardo,approved; investigational
+IECPWNUMDGFDKC-LMODMPLDSA-N,train,,,
+IEJSCSAMMLUINT-UHFFFAOYSA-N,train,ZD-9331,tdc_lombardo,
+IFKLAQQSCNILHL-QHAWAJNXSA-N,train,Butorphanol,drugbank,approved; illicit; vet_approved
+IGMKTIJBFUMVIN-GOSISDBHSA-N,train,,,
+IGPDWKCUDHIIRL-UHFFFAOYSA-N,train,,,
+IHLAQQPQKRMGSS-UHFFFAOYSA-N,train,Oxiracetam,tdc_lombardo,
+IIDJRNMFWXDHID-UHFFFAOYSA-N,train,Risedronic acid (Risedronate),tdc_lombardo,approved; investigational
+IIGHBDQCQVJTRY-PFLOOKOVSA-N,train,,,
+IKBKZGMPCYNSLU-UHFFFAOYSA-N,train,,,
+IKENVDNFQMCRTR-UHFFFAOYSA-N,train,Conivaptan,tdc_lombardo,approved; investigational
+IKQNRQOUOZJHTR-LSNRDSIRSA-N,train,,,
+IMVWGCIUSSJUAA-VIZOYTHASA-N,train,,,
+INDBQLZJXZLFIT-UHFFFAOYSA-N,train,Primaquine,tdc_lombardo,approved
+INUNXTSAACVKJS-OAQYLSRUSA-N,train,,,
+INWLQCZOYSRPNW-UHFFFAOYSA-N,train,Mepivacaine,tdc_lombardo,approved; vet_approved
+IOOWNWLVCOUUEX-WPRPVWTQSA-N,train,Vaborbactam,drugbank,approved; investigational
+IOVGROKTTNBUGK-SJKOYZFVSA-N,train,Ritodrine,drugbank,approved; investigational
+IPOPQVVNCFQFRK-UHFFFAOYSA-N,train,,,
+IPWKIXLWTCNBKN-ZCFIWIBFSA-N,train,,,
+IQCIQDNWBGEGRL-UHFFFAOYSA-N,train,KW-2170,tdc_lombardo,
+IRSCQMHQWWYFCW-UHFFFAOYSA-N,train,Ganciclovir,tdc_lombardo,approved; investigational
+ITPNMMDYQXGECL-GENIYJEYSA-N,train,,,
+IUJDSEJGGMCXSG-UHFFFAOYSA-N,train,Thiopental,tdc_lombardo,approved; vet_approved
+IUPCWCLVECYZRV-AJXCPTNYSA-N,train,,,
+IVTVGDXNLFLDRM-UHFFFAOYSA-N,train,Raltitrexed,tdc_lombardo,
+IVVNZDGDKPTYHK-SNVBAGLBSA-N,train,Pinacidil,tdc_lombardo,
+IWIVCNVLSKNJJS-OTOKDRCRSA-N,train,,,
+IWVCMVBTMGNXQD-PXOLEDIWSA-N,train,Oxytetracycline,drugbank,approved; investigational; vet_approved
+IXTMWRCNAAVVAI-UHFFFAOYSA-N,train,Dofetilide,tdc_lombardo,approved; investigational
+IXWNTLSTOZFSCM-WAYWQWQTSA-N,train,,,
+IYDYFVUFSPQPPV-RZADNGOYSA-N,train,,,
+IYIKLHRQXLHMJQ-UHFFFAOYSA-N,train,Amiodarone,tdc_lombardo,approved; investigational
+IZEKFCXSFNUWAM-UHFFFAOYSA-N,train,Dipyridamole,tdc_lombardo,approved
+JAUORDHNHDCTAS-CYBMUJFWSA-N,train,,,
+JBIWCJUYHHGXTC-AKNGSSGZSA-N,train,Doxycycline,drugbank,approved; investigational; vet_approved
+JBKPUQTUERUYQE-UHFFFAOYSA-O,train,Pralidoxime,tdc_lombardo,approved; vet_approved
+JEECQCWWSTZDCK-IQZGDKDPSA-N,train,Omadacycline,drugbank,approved; investigational
+JETQIUPBHQNHNZ-FOQMGDCRSA-N,train,,,
+JFIWEPHGRUDAJN-XAWUEOSKSA-N,train,,,
+JFJZZMVDLULRGK-URLMMPGGSA-M,train,,,
+JGSARLDLIJGVTE-ORHYLEIMSA-N,train,,,
+JICJBGPOMZQUBB-OAQYLSRUSA-N,train,,,
+JIVPVXMEBJLZRO-UHFFFAOYSA-N,train,Chlorthalidone,tdc_lombardo,approved
+JJCQSGDBDPYCEO-XVZSLQNASA-N,train,Dibekacin,drugbank,approved
+JLICHNCFTLFZJN-UHFFFAOYSA-N,train,Meptazinol,tdc_lombardo,
+JLKIGFTWXXRPMT-UHFFFAOYSA-N,train,Sulfamethoxazole,tdc_lombardo,approved
+JNTOCHDNEULJHD-UHFFFAOYSA-N,train,Penciclovir,tdc_lombardo,approved
+JNUGFGAVPBYSHF-UHFFFAOYSA-N,train,"L-778,123",tdc_lombardo,
+JNXDPGWXNIGDRX-UHFFFAOYSA-N,train,,,
+JOFWLTCLBGQGBO-UHFFFAOYSA-N,train,Triazolam,tdc_lombardo,approved; investigational
+JOHZPMXAZQZXHR-UHFFFAOYSA-N,train,Pipemidic acid,tdc_lombardo,
+JOQKFRLFXDPXHX-UHFFFAOYSA-N,train,Tropatepine,tdc_lombardo,
+JPAWFIIYTJQOKW-UHFFFAOYSA-N,train,,,
+JQXXHWHPUNPDRT-RIDGECIJSA-N,train,,,
+JSKFWUPVIZYJMR-UDOAKELVSA-N,train,,,
+JSWZEAMFRNKZNL-UHFFFAOYSA-N,train,Alosetron,tdc_lombardo,approved; withdrawn
+JTEGQNOMFQHVDC-NKWVEPMBSA-N,train,Lamivudine,drugbank,approved; investigational
+JTIGKVIOEQASGT-UHFFFAOYSA-N,train,Proquazone,tdc_lombardo,
+JTWOMNBEOCYFNV-WHUXOIGISA-N,train,,,
+JUVHVMCKLDZLGN-UHFFFAOYSA-N,train,,,
+JUZNIMUFDBIJCM-UWRCWKHFSA-N,train,,,
+JVHXJTBJCFBINQ-AWGDKMGJSA-N,train,,,
+JVLBPIPGETUEET-BKDZPPKTSA-N,train,,,
+JWCSIUVGFCSJCK-CAVRMKNVSA-N,train,Latamoxef,drugbank,approved; investigational
+JWHAUXFOSRPERK-UHFFFAOYSA-N,train,Propafenone,tdc_lombardo,approved
+JXLYSJRDGCGARV-CFWMRBGOSA-N,train,Vinblastine,drugbank,approved
+JXZZEXZZKAWDSP-UHFFFAOYSA-N,train,Indoramin,tdc_lombardo,approved; withdrawn
+JYJTVFIEFKZWCJ-JTQLQIEISA-N,train,,,
+JZQKKSLKJUAGIC-UHFFFAOYSA-N,train,Pindolol,tdc_lombardo,approved; investigational
+KBAFPSLPKGSANY-UHFFFAOYSA-N,train,Naphtidrofuryl oxalate,tdc_lombardo,
+KDLRVYVGXIQJDK-DFBSCBFDSA-N,train,,,
+KEDQCFRVSHYKLR-UHFFFAOYSA-N,train,,,
+KEGIXQQRZWCAMW-UHFFFAOYSA-N,train,,,
+KGFYHTZWPPHNLQ-AWEZNQCLSA-N,train,Rivaroxaban,drugbank,approved
+KHPMHVDVKAOINW-AAIYSHPVSA-N,train,,,
+KIJQJNCPBKIGBI-UHFFFAOYSA-N,train,,,
+KJADKKWYZYXHBB-XBWDGYHZSA-N,train,Topiramate,drugbank,approved
+KJONHKAYOJNZEC-UHFFFAOYSA-N,train,Nitrazepam,tdc_lombardo,approved
+KKYABQBFGDZVNQ-UHFFFAOYSA-N,train,Losmapimod,tdc_lombardo,
+KKZJGLLVHKMTCM-UHFFFAOYSA-N,train,Mitoxantrone,tdc_lombardo,approved; investigational
+KLFVGKSTNOVPOR-ZDUSSCGKSA-N,train,,,
+KNAHARQHSZJURB-UHFFFAOYSA-N,train,Propylthiouracil,tdc_lombardo,approved; investigational
+KPBZROQVTHLCDU-UHFFFAOYSA-N,train,Clevidipine,tdc_lombardo,approved; investigational
+KPVIXBKIJXZQJX-FCEONZPQSA-N,train,,,
+KQKPFRSPSRPDEB-UHFFFAOYSA-N,train,Sumatriptan,tdc_lombardo,approved; investigational
+KQXVERRYBYGQJZ-KJUPXMSOSA-N,train,,,
+KRGQEOSDQHTZMX-IGCYCDGOSA-N,train,,,
+KRMDCWKBEZIMAB-UHFFFAOYSA-N,train,Amitriptyline,tdc_lombardo,approved
+KRZBCHWVBQOTNZ-PSEXTPKNSA-N,train,,,
+KSCFJBIXMNOVSH-UHFFFAOYSA-N,train,Diprophylline,tdc_lombardo,approved
+KSEYRUGYKHXGFW-UHFFFAOYSA-N,train,Alizapride,tdc_lombardo,
+KTUFNOKKBVMGRW-UHFFFAOYSA-N,train,Imatinib,tdc_lombardo,approved
+KXBUGCWJVVCMKR-ASYZXCRXSA-N,train,,,
+KXNPVXPOPUZYGB-LOEGYKASSA-N,train,,,
+KYHQZNGJUGFTGR-UHFFFAOYSA-N,train,,,
+KYYIDSXMWOZKMP-OAHLLOKOSA-N,train,,,
+KZJWDPNRJALLNS-VJSFXXLFSA-N,train,,,
+KZQYIMCESJLPQH-UHFFFAOYSA-N,train,,,
+LBHIOVVIQHSOQN-UHFFFAOYSA-N,train,Nicorandil,tdc_lombardo,approved; investigational
+LDCYZAJDBXYCGN-UHFFFAOYSA-N,train,,,
+LEBVLXFERQHONN-UHFFFAOYSA-N,train,Bupivacaine,tdc_lombardo,approved; investigational
+LFQCJSBXBZRMTN-OAQYLSRUSA-N,train,,,
+LGGHDPFKSSRQNS-UHFFFAOYSA-N,train,Tariquidar,tdc_lombardo,
+LIPJRCGLQNIXGO-YXDCRBDKSA-N,train,,,
+LIRYPHYGHXZJBZ-UHFFFAOYSA-N,train,Trametinib,tdc_lombardo,approved
+LJVAJPDWBABPEJ-HZQJCNAYSA-N,train,,,
+LKCWBDHBTVXHDL-ZNOOABCISA-N,train,,,
+LKQSVGARAMZJHW-UHFFFAOYSA-N,train,,,
+LNEPOXFFQSENCJ-UHFFFAOYSA-N,train,Haloperidol,tdc_lombardo,approved
+LNPDTQAFDNKSHK-UHFFFAOYSA-N,train,Valdecoxib,tdc_lombardo,approved; investigational; withdrawn
+LNZMRLHZGOBKAN-UHFFFAOYSA-N,train,Cefpimizole,tdc_lombardo,
+LPLVUJXQOOQHMX-KHZFNZQTSA-N,train,,,
+LPLVUJXQOOQHMX-PAEUDNPZSA-N,train,,,
+LPQZKKCYTLCDGQ-HUWCLSLFSA-N,train,,,
+LSLYOANBFKQKPT-UHFFFAOYSA-N,train,Fenoterol,tdc_lombardo,approved; investigational
+LSQZJLSUYDQPKJ-FOQMGDCRSA-N,train,,,
+LTDCCBLBAQXNKP-VMHSAVOQSA-N,train,,,
+LTMHDMANZUZIPE-PUGKRICDSA-N,train,Digoxin,drugbank,approved
+LTXREWYXXSTFRX-QGZVFWFLSA-N,train,Linagliptin,drugbank,approved
+LVCPLOQIOKEULU-GJAWNSFOSA-N,train,,,
+LXNHXLLTXMVWPM-UHFFFAOYSA-N,train,Metadoxine,tdc_lombardo,approved; investigational; nutraceutical; vet_approved
+LYRBZVWRTAFWPO-XZCODKSBSA-N,train,,,
+LZFZMUMEGBBDTC-UHFFFAOYSA-N,train,Enalaprilat,tdc_lombardo,
+LZPZPHGJDAGEJZ-AKAIJSEGSA-N,train,Regadenoson,drugbank,approved; investigational
+MAEIEVLCKWDQJH-UHFFFAOYSA-N,train,Bumetanide,tdc_lombardo,approved
+MAUCONCHVWBMHK-UHFFFAOYSA-N,train,,,
+MAUUNYHAXGTMMQ-CMMFHVHCSA-N,train,,,
+MBBCVAKAJPKAKM-UHFFFAOYSA-N,train,Lomitapide,tdc_lombardo,approved; investigational
+MBOIRYNXCZKSGU-KKIBXBACSA-N,train,,,
+MBUVEWMHONZEQD-UHFFFAOYSA-N,train,Azelastine,tdc_lombardo,approved
+MCGSCOLBFJQGHM-SCZZXKLOSA-N,train,Abacavir,drugbank,approved; investigational
+MDKGKXOCJGEUJW-UHFFFAOYSA-N,train,Suprofen,tdc_lombardo,approved; withdrawn
+MFFMDFFZMYYVKS-SECBINFHSA-N,train,Sitagliptin,drugbank,approved; investigational
+MFWNKCLOYSRHCJ-BTTYYORXSA-N,train,Granisetron,drugbank,approved; investigational
+MHFCVNDHFSOKMK-VIFPVBQESA-N,train,,,
+MIQPIUSUKVNLNT-UHFFFAOYSA-N,train,Tolcapone,tdc_lombardo,approved; withdrawn
+MKKYBZZTJQGVCD-DGBUGYMQSA-N,train,,,
+MKUXAQIIEYXACX-UHFFFAOYSA-N,train,Acyclovir,tdc_lombardo,approved
+MNDBXUUTURYVHR-UHFFFAOYSA-N,train,Roflumilast,tdc_lombardo,approved
+MNJVRJDLRVPLFE-UHFFFAOYSA-N,train,Etoricoxib,tdc_lombardo,approved; investigational
+MOLPUWBMSBJXER-UHFFFAOYSA-N,train,Bilobalide,tdc_lombardo,
+MPQWSYJGFLADEW-UHFFFAOYSA-N,train,Medroxalol,tdc_lombardo,
+MPUQHZXIXSTTDU-QXGSTGNESA-N,train,,,
+MQJKPEGWNLWLTK-UHFFFAOYSA-N,train,Dapsone,tdc_lombardo,approved; investigational
+MQLRYUCJDNBWMV-LESKNEHBSA-N,train,,,
+MQQNFDZXWVTQEH-UHFFFAOYSA-N,train,,,
+MQTOSJVFKKJCRP-PVFNQHCDSA-N,train,,,
+MRMBZHPJVKCOMA-ZUCSDGAKSA-N,train,,,
+MSYKRHVOOPPJKU-VEDVMXKPSA-N,train,,,
+MSYUMPGNGDNTIQ-UHFFFAOYSA-N,train,Dixyrazine,tdc_lombardo,
+MTJHLONVHHPNSI-IBGZPJMESA-N,train,,,
+MUQUYTSLDVKIOF-BBMNSBIFSA-N,train,,,
+MXUNKHLAEDCYJL-UHFFFAOYSA-N,train,Toloxatone,tdc_lombardo,
+MYSWGUAQZAJSOK-UHFFFAOYSA-N,train,Ciprofloxacin,tdc_lombardo,approved; investigational
+NANQRVOKMXDMNL-UHFFFAOYSA-N,train,,,
+NCNRHFGMJRPRSK-MDZDMXLPSA-N,train,Belinostat,tdc_lombardo,approved; investigational
+NDUAXKHGCJIYEQ-VSXYFVTFSA-N,train,,,
+NEBPBFLVSYFRQE-ZYMOIYFGSA-N,train,16-acetyl gitoxin,tdc_lombardo,
+NEMGRZFTLSKBAP-UHFFFAOYSA-N,train,,,
+NENPYTRHICXVCS-YNEHKIRRSA-N,train,,,
+NETZHAKZCGBWSS-CEDHKZHLSA-N,train,Nalbuphine,drugbank,approved
+NGBFQHCMQULJNZ-UHFFFAOYSA-N,train,Torsemide,tdc_lombardo,approved
+NGOGFTYYXHNFQH-UHFFFAOYSA-N,train,,,
+NHUHCSRWZMLRLA-UHFFFAOYSA-N,train,Sulfisoxazole,tdc_lombardo,approved; vet_approved
+NICJCIQSJJKZAH-AWEZNQCLSA-N,train,,,
+NJBBLOIWMSYVCQ-UHFFFAOYSA-N,train,KNI-272,tdc_lombardo,
+NJDRXTDGYFKORP-LLVKDONJSA-N,train,,,
+NLVFBUXFDBBNBW-PBSUHMDJSA-N,train,Tobramycin,drugbank,approved; investigational
+NMARPFMJVCXSAV-UHFFFAOYSA-N,train,Epiroprim,tdc_lombardo,
+NMPOSNRHZIWLLL-QGPPMGRFSA-N,train,,,
+NMUSYJAQQFHJEW-KVTDHHQDSA-N,train,Azacitidine,drugbank,approved; investigational
+NNULBSISHYWZJU-QHDYGNBISA-N,train,,,
+NONJJLVGHLVQQM-CIPDSAHDSA-N,train,,,
+NOYPYLRCIDNJJB-UHFFFAOYSA-N,train,Trimetrexate,tdc_lombardo,approved; investigational
+NPUKDXXFDDZOKR-LLVKDONJSA-N,train,Etomidate,drugbank,approved
+NQDJXKOVJZTUJA-UHFFFAOYSA-N,train,Nevirapine,tdc_lombardo,approved
+NRUKOCRGYNPUPR-NKWZCLBQSA-N,train,,,
+NSTCAXPRTTYSFG-OYPOSLEQSA-N,train,,,
+NUKYPUAOHBNCPY-UHFFFAOYSA-N,train,Dalfampridine,tdc_lombardo,approved
+NUQZXROIVGBRGR-UHFFFAOYSA-N,train,XK469R,tdc_lombardo,
+NXFFJDQHYLNEJK-CYBMUJFWSA-N,train,Laropiprant,drugbank,approved; investigational; withdrawn
+NXWGWUVGUSFQJC-UHFFFAOYSA-N,train,,,
+NZXHFDXOCVIYLO-UHFFFAOYSA-N,train,Pelrinone,tdc_lombardo,
+NZXKDOXHBHYTKP-UHFFFAOYSA-N,train,Methohexital,tdc_lombardo,approved
+OBDOVFRMEYHSQB-UHFFFAOYSA-N,train,Almitrine,tdc_lombardo,approved
+ODIUNTQOXRXOIV-UHFFFAOYSA-N,train,,,
+ODQWQRRAPPTVAG-GZTJUZNOSA-N,train,Doxepin,tdc_lombardo,
+OEBPANQZQGQPHF-UHFFFAOYSA-N,train,,,
+OELFLUMRDSZNSF-UHFFFAOYSA-N,train,Nateglinide,tdc_lombardo,
+OEXHQOGQTVQTAT-BZQJJPTISA-N,train,,,
+OFBIFZUFASYYRE-UHFFFAOYSA-N,train,Flumazenil,tdc_lombardo,approved
+OFCNXPDARWKPPY-UHFFFAOYSA-N,train,Allopurinol,tdc_lombardo,approved
+OFVLGDICTFRJMM-WESIUVDSSA-N,train,Tetracycline,drugbank,approved; vet_approved
+OGHNVEJMJSYVRP-UHFFFAOYSA-N,train,Carvedilol,tdc_lombardo,approved; investigational
+OGJPXUAPXNRGGI-UHFFFAOYSA-N,train,Norfloxacine,tdc_lombardo,approved
+OGOMMWZCHRPDKB-ZQUOKVSHSA-N,train,,,
+OGQICQVSFDPSEI-UHFFFAOYSA-N,train,Tazarotene,tdc_lombardo,approved; investigational
+OGSBUKJUDHAQEA-UHFFFAOYSA-N,train,Pralatrexate (R),tdc_lombardo,
+OGWKCGZFUXNPDA-CFWMRBGOSA-N,train,Vincristine,drugbank,approved; investigational
+OHKOGUYZJXTSFX-ROBJAFKPSA-N,train,,,
+OIGNJSKKLXVSLS-VWUMJDOOSA-N,train,Prednisolone,drugbank,approved; vet_approved
+OJMMVQQUTAEWLP-ISVUEQNNSA-N,train,,,
+OLCWFLWEHWLBTO-HSZRJFAPSA-N,train,,,
+OLVCFLKTBJRLHI-IJGSQOGDSA-N,train,,,
+OLWGWPVIWQZCDJ-UHFFFAOYSA-N,train,,,
+OMDMTHRBGUBUCO-BDAKNGLRSA-N,train,,,
+ONXJNAIZJKLJGA-UHFFFAOYSA-N,train,Org 28611,tdc_lombardo,
+OPBPMGYBSDKJBT-CFOSGXAOSA-N,train,,,
+OPXLLQIJSORQAM-UHFFFAOYSA-N,train,Mebendazole,tdc_lombardo,approved; vet_approved
+ORFOPKXBNMVMKC-XPKAQORNSA-N,train,,,
+OROGSEYTTFOCAN-DNJOTXNNSA-N,train,Codeine,drugbank,approved; illicit
+ORYDPOVDJJZGHQ-UHFFFAOYSA-N,train,Tirapazamine,tdc_lombardo,
+OTGJPAOGHQFBMI-UHFFFAOYSA-N,train,,,
+OTSOOHRUMBRSHZ-UHFFFAOYSA-N,train,YM155,tdc_lombardo,
+OURDWVLTRGSQCP-JARXUMMXSA-N,train,,,
+OUSFTKFNBAZUKL-UHFFFAOYSA-N,train,SNS-032,tdc_lombardo,
+OVBPIULPVIDEAO-UHFFFAOYSA-N,train,,,
+OVCDSSHSILBFBN-UHFFFAOYSA-N,train,Amodiaquine,drugbank,approved; investigational
+OWBFCJROIKNMGD-BQYQJAHWSA-N,train,Rigosertib,tdc_lombardo,
+OWTJVZIKRRJXGS-TYEHMWRTSA-N,train,3-O-demethylfortimicin A,tdc_lombardo,
+OWWLUIWOFHMHOQ-XGHATYIMSA-N,train,Pipecuronium,drugbank,approved
+OWYLAEYXIQKAOL-UHFFFAOYSA-N,train,Buflomedil,tdc_lombardo,
+OXTYVEUAQHPPMV-UHFFFAOYSA-N,train,,,
+OYKZKGBMHATGTA-UHFFFAOYSA-N,train,PF-4776548,tdc_lombardo,
+OYPPVKRFBIWMSX-CXUHLZMHSA-N,train,,,
+OYYDSUSKLWTMMQ-OCESARCHSA-N,train,,,
+OZFSWVOEXHGDES-INIZCTEOSA-N,train,,,
+OZWKMVRBQXNZKK-UHFFFAOYSA-N,train,Ketorolac,tdc_lombardo,approved
+PAJMKGZZBBTTOY-YRIDSSQKSA-N,train,,,
+PAJPWUMXBYXFCZ-UHFFFAOYSA-N,train,1-Aminocyclopropanecarboxylic Acid,tdc_lombardo,
+PBAPPPCECJKMCM-IBGZPJMESA-N,train,Mirabegron,drugbank,approved
+PCGOZSMTJRCWQF-XZCODKSBSA-N,train,,,
+PCLITLDOTJTVDJ-UHFFFAOYSA-N,train,Chlormethiazole,tdc_lombardo,
+PCOBBVZJEWWZFR-UHFFFAOYSA-N,train,Ezogabine,tdc_lombardo,approved; investigational
+PDOCBJADCWMDGL-UHFFFAOYSA-N,train,619C89,tdc_lombardo,
+PDQGEKGUTOTUNV-TZSSRYMLSA-N,train,,,
+PFGVNLZDWRZPJW-XESZBRCGSA-N,train,,,
+PHHOIQIXZWTMAT-VQJSHJPSSA-N,train,,,
+PHLBKPHSAVXXEF-UHFFFAOYSA-N,train,Trazodone,tdc_lombardo,approved; investigational
+PHVGLTMQBUFIQQ-UHFFFAOYSA-N,train,Nortriptyline,tdc_lombardo,approved
+PIDFDZJZLOTZTM-UBUBWCDGSA-N,train,,,
+PIJVFDBKTWXHHD-UKRRQHHQSA-N,train,,,
+PIMQWRZWLQKKBJ-SFHVURJKSA-N,train,,,
+PKVRCIRHQMSYJX-AIFWHQITSA-N,train,Trabectedin,drugbank,approved; investigational
+PLDUPXSUYLZYBN-UHFFFAOYSA-N,train,Fluphenazine,tdc_lombardo,approved
+PLHJCIYEEKOWNM-HHHXNRCGSA-N,train,,,
+PMCPYLGCPSNSLS-MZBDJJRSSA-N,train,,,
+PMVNEVBSMJFJIF-CQAXBVIASA-N,train,,,
+PNUZDKCDAWUEGK-CYZMBNFOSA-N,train,,,
+PNVNVHUZROJLTJ-UHFFFAOYSA-N,train,Venlafaxine,tdc_lombardo,approved
+POADTFBBIXOWFJ-VWLOTQADSA-N,train,,,
+POVFCWQCRHXYAB-UHFFFAOYSA-N,train,Sinitrodil,tdc_lombardo,
+POZRVZJJTULAOH-LHZXLZLDSA-N,train,Danazol,drugbank,approved
+PPTYJKAXVCCBDU-UHFFFAOYSA-N,train,Flunitrazepam,tdc_lombardo,approved; illicit
+PRMWGUBFXWROHD-UHFFFAOYSA-N,train,Perampanel,drugbank,approved
+PSIFNNKUMBGKDQ-UHFFFAOYSA-N,train,Losartan,tdc_lombardo,approved
+PSVUJBVBCOISSP-SPFKKGSWSA-N,train,,,
+PTOIAAWZLUQTIO-GXFFZTMASA-N,train,Tasimelteon,drugbank,approved; investigational
+PUXBGTOOZJQSKH-UHFFFAOYSA-N,train,Carprofen,drugbank,approved; vet_approved; withdrawn
+PVHUJELLJLJGLN-UHFFFAOYSA-N,train,Nitrendipine,tdc_lombardo,approved; investigational
+PVLJETXTTWAYEW-UHFFFAOYSA-N,train,Mizolastine,tdc_lombardo,approved; investigational
+PWAUCHMQEXVFJR-QPFKGPCDSA-N,train,,,
+PWVXXGRKLHYWKM-LJQANCHMSA-N,train,Eletriptan,drugbank,approved; investigational
+PWWVAXIEGOYWEE-UHFFFAOYSA-N,train,Promethazine,tdc_lombardo,approved; investigational
+PZBCKZWLPGJMAO-UHFFFAOYSA-N,train,Copanlisib,drugbank,approved; investigational
+PZFAZQUREQIODZ-LJQANCHMSA-N,train,,,
+PZLOCBSBEUDCPF-QWRPYYQWSA-N,train,,,
+QAHRRCMLXFLZTF-FYYLOGMGSA-N,train,,,
+QAWIHIJWNYOLBE-PTLFGRINSA-N,train,,,
+QBDBUKJBJJWZMG-VIFPVBQESA-N,train,,,
+QBVPWMWOTZZZRZ-UHFFFAOYSA-N,train,CGP15720A,tdc_lombardo,
+QCLDSHDOWCMFBV-UHFFFAOYSA-N,train,MDAM,tdc_lombardo,
+QHMBSVQNZZTUGM-ZWKOTPCHSA-N,train,Cannabidiol,drugbank,approved; investigational
+QHSMEGADRFZVNE-UHFFFAOYSA-N,train,Hydroxymidazolam,tdc_lombardo,
+QKIVRALZQSUWHH-UHFFFAOYSA-N,train,,,
+QKXJWFOKVQWEDZ-VCCCEUOBSA-N,train,,,
+QLJODMDSTUBWDW-SGFUJYLFSA-N,train,,,
+QMCOCIWNMHBIIA-UHFFFAOYSA-N,train,Tasidotin,tdc_lombardo,
+QMNWISYXSJWHRY-YLNUDOOFSA-N,train,,,
+QMVPQBFHUJZJCS-NTKFZFFISA-N,train,,,
+QNMGHBMGNRQPNL-UHFFFAOYSA-N,train,Medifoxamine,tdc_lombardo,approved
+QNZCBYKSOIHPEH-UHFFFAOYSA-N,train,Apixaban,tdc_lombardo,approved
+QOFAHZLHNNZSDW-UHFFFAOYSA-N,train,,,
+QOFAHZLHNNZSDW-XMMPIXPASA-N,train,,,
+QOOXKCQTBVDROE-ULRSILNZSA-N,train,,,
+QPCVHQBVMYCJOM-UHFFFAOYSA-N,train,Propiverine,tdc_lombardo,approved; investigational
+QRQMZZNDJGHPHZ-LBPRGKRZSA-N,train,,,
+QRXWMOHMRWLFEY-UHFFFAOYSA-N,train,Isoniazide,tdc_lombardo,approved; investigational
+QSAHHFJAWATNBG-UHFFFAOYSA-N,train,Y 20811,tdc_lombardo,
+QSLMDECMDJKHMQ-UHFFFAOYSA-N,train,Maprotiline,tdc_lombardo,approved; investigational
+QTGIAADRBBLJGA-UHFFFAOYSA-N,train,Articaine,tdc_lombardo,approved
+QVCAATSEPLQVBX-FPOVZHCZSA-N,train,,,
+QWAXKHKRTORLEM-PVCXOJBVSA-N,train,,,
+QXKHYNVANLEOEG-UHFFFAOYSA-N,train,Methoxsalen,drugbank,approved
+QXRSDHAAWVKZLJ-KUCAWJBASA-N,train,,,
+QXTWSUQCXCWEHF-UHFFFAOYSA-N,train,,,
+QYQDKDWGWDOFFU-WPZCJLIBSA-N,train,,,
+QZZUEBNBZAPZLX-QFIPXVFZSA-N,train,Indacaterol,drugbank,approved
+RAGOYPUPXAKGKH-IGDKMDNBSA-N,train,,,
+RAVIZVQZGXBOQO-CQSZACIVSA-N,train,,,
+RBOXVHNMENFORY-DNJOTXNNSA-N,train,Dihydrocodeine,drugbank,approved; illicit
+RCSLUNOLLUVOOG-NSHDSACASA-N,train,R 82913,tdc_lombardo,
+RDJGLLICXDHJDY-UHFFFAOYSA-N,train,Fenoprofen,tdc_lombardo,approved
+RDLPVSKMFDYCOR-QKFMDRJYSA-N,train,,,
+RDMOROXKXONCAL-QKFMDRJYSA-N,train,,,
+REFJWTPEDVJJIY-UHFFFAOYSA-N,train,Quercetin,tdc_lombardo,
+REYFJDPCWQRWAA-UHFFFAOYSA-N,train,Antazoline,drugbank,approved
+RFHAOTPXVQNOHP-UHFFFAOYSA-N,train,Fluconazole,tdc_lombardo,approved; investigational
+RGCVKNLCSQQDEP-UHFFFAOYSA-N,train,Perphenazine,tdc_lombardo,approved
+RGPDEAGGEXEMMM-UHFFFAOYSA-N,train,Nefopam,tdc_lombardo,approved; investigational
+RHLJLALHBZGAFM-UHFFFAOYSA-N,train,Bunazosin,tdc_lombardo,
+RIKMMFOAQPJVMX-UHFFFAOYSA-N,train,Fomepizole,drugbank,approved; vet_approved
+RJQXTJLFIWVMTO-KOHJWAIASA-N,train,,,
+RKBUNNDYKVHJKD-XKOJITBNSA-N,train,,,
+RKUNBYITZUJHSG-SPUOUPEWSA-N,train,Atropine,drugbank,approved; vet_approved
+RLAWWYSOJDYHDC-UHFFFAOYSA-N,train,Lisinopril,tdc_lombardo,
+RMEDXOLNCUSCGS-UHFFFAOYSA-N,train,Droperidol,tdc_lombardo,approved; vet_approved
+RMHMFHUVIITRHF-UHFFFAOYSA-N,train,Pirenzepine,tdc_lombardo,approved
+RMMXLENWKUUMAY-UHFFFAOYSA-N,train,Telmisartan,tdc_lombardo,approved; investigational
+RMRJXGBAOAMLHD-IHFGGWKQSA-N,train,Buprenorphine,drugbank,approved; illicit; investigational; vet_approved
+RMTYNAPTNBJHQI-LLDVTBCESA-N,train,Glibornuride,tdc_lombardo,
+RNFAQHDTIWCBAR-OREFNVRCSA-N,train,,,
+ROQZUJKOMJECOM-MKLSCFFVSA-N,train,,,
+ROTCPJFWLNDKHU-UHFFFAOYSA-N,train,"Hydroxyimipramine, 2-",tdc_lombardo,
+RPTUSVTUFVMDQK-UHFFFAOYSA-N,train,Hydralazine,tdc_lombardo,approved
+RQTOOFIXOKYGAN-UHFFFAOYSA-N,train,Nedocromil,drugbank,approved; investigational
+RUDATBOHQWOJDD-BSWAIDMHSA-N,train,Chenodeoxycholic acid,drugbank,approved
+RUZYUOTYCVRMRZ-UHFFFAOYSA-N,train,Doxazosin,tdc_lombardo,approved
+RVFGKBWWUQOIOU-NDEPHWFRSA-N,train,,,
+RVOLLAQWKVFTGE-UHFFFAOYSA-N,train,Pyridostigmine,tdc_lombardo,approved; investigational
+RXCNILVLOHRALM-LSNRDSIRSA-N,train,,,
+RXOVOXFAAGIKDQ-UHFFFAOYSA-N,train,Brostallicin,tdc_lombardo,
+RXRGZNYSEHTMHC-BQBZGAKWSA-N,train,,,
+RYMCFYKJDVMSIR-BQBZGAKWSA-N,train,,,
+RYMCFYKJDVMSIR-RNFRBKRXSA-N,train,,,
+RYRFAMRQBZNEPX-UHFFFAOYSA-N,train,Ethimizol,tdc_lombardo,
+RYYVLZVUVIJVGH-UHFFFAOYSA-N,train,Caffeine,tdc_lombardo,approved
+RZJQGNCSTQAWON-UHFFFAOYSA-N,train,Rofecoxib,tdc_lombardo,approved; investigational; withdrawn
+RZPAKFUAFGMUPI-QDVWIFNPSA-N,train,,,
+RZTAMFZIAATZDJ-UHFFFAOYSA-N,train,Felodipine,tdc_lombardo,approved; investigational
+SBUJHOSQTJFQJX-NOAMYHISSA-N,train,Kanamycin,drugbank,approved; investigational; vet_approved
+SDUQYLNIPVEERB-QPPQHZFASA-N,train,Gemcitabine,drugbank,approved
+SECKRCOLJRRGGV-UHFFFAOYSA-N,train,Vardenafil,tdc_lombardo,approved
+SEDRVEWTPRTLOZ-DYKIIFRCSA-N,train,,,
+SETFNECMODOHTO-UHFFFAOYSA-N,train,Indisulam,tdc_lombardo,
+SFNFINFMKONOSM-XJMNNFRSSA-N,train,,,
+SGOIRFVFHAKUTI-ZCFIWIBFSA-N,train,,,
+SGOOQMRIPALTEL-UHFFFAOYSA-N,train,Roquinimex,tdc_lombardo,
+SGTNSNPWRIOYBX-UHFFFAOYSA-N,train,Verapamil,tdc_lombardo,approved
+SGUAFYQXFOLMHL-ACJLOTCBSA-N,train,,,
+SGUAFYQXFOLMHL-UHFFFAOYSA-N,train,Dilevalol,tdc_lombardo,approved
+SGXXNSQHWDMGGP-IZZDOVSWSA-N,train,Nizatidine,tdc_lombardo,
+SIQPXVQCUCHWDI-UHFFFAOYSA-N,train,Enprofylline,tdc_lombardo,approved; experimental
+SJFBTAPEPRWNKH-FQPPOJKCSA-N,train,,,
+SKQDKFOTIPJUSV-UHFFFAOYSA-N,train,Tolamolol,tdc_lombardo,
+SLAYUXIURFNXPG-KPMSDPLLSA-N,train,,,
+SLUYGGAVUSVJOT-VZCWQGFJSA-N,train,,,
+SMFXSYMLJDHGIE-UHFFFAOYSA-N,train,AZD4877,tdc_lombardo,
+SMRZELGKBINBNK-WBVHZDCISA-N,train,,,
+SMSRCGPDNDCXFR-PLSIIPPCSA-N,train,,,
+SNBUBQHDYVFSQF-HIFRSBDPSA-N,train,Cefmetazole,drugbank,approved; investigational
+SNICXCGAKADSCV-JTQLQIEISA-N,train,Nicotine,drugbank,approved
+SNKFFCBZYFGCQN-KVPKBBORSA-N,train,,,
+SOYKEARSMXGVTM-UHFFFAOYSA-N,train,Chlorpheniramine,tdc_lombardo,approved
+SPTMROWPYQRZSX-UHFFFAOYSA-N,train,,,
+SPXYHZRWPRQLNS-UHFFFAOYSA-N,train,Zonampanel,tdc_lombardo,
+SQKXYSGRELMAAU-UHFFFAOYSA-N,train,Imidafenacin,tdc_lombardo,
+SQOJOAFXDQDRGF-KUUZYNGUSA-N,train,,,
+SRBFZHDQGSBBOR-LECHCGJUSA-N,train,,,
+SSEBTPPFLLCUMN-UHFFFAOYSA-N,train,Bufuralol,tdc_lombardo,
+STQGQHZAVUOBTE-VGBVRHCVSA-N,train,Daunorubicin,drugbank,approved
+SUOGUKJEXYJHTD-XPWYCUBJSA-N,train,,,
+SUPKOOSCJHTBAH-UHFFFAOYSA-N,train,Adefovir,tdc_lombardo,
+SUYRLXYYZQTJHF-NCIJIVHYSA-N,train,,,
+SVJMLYUFVDMUHP-MGBGTMOVSA-N,train,,,
+SXNJFOWDRLKDSF-BGNFOQNFSA-N,train,,,
+SYLKGLMBLAAGSC-AEJJIKPWSA-N,train,,,
+SYOKIDBDQMKNDQ-AUPQCFOMSA-N,train,,,
+TUZYXOIXSAXUGO-RXYRLICESA-N,train,,,
+TVURRHSHRRELCG-CYBMUJFWSA-N,train,,,
+TWHSQQYCDVSBRK-UHFFFAOYSA-N,train,Amsalog,tdc_lombardo,
+TYMABNNERDVXID-LIHJQHMUSA-N,train,,,
+TYZROVQLWOKYKF-ZDUSSCGKSA-N,train,Linezolid,drugbank,approved; investigational
+UADMBZFZZOBWBB-UHFFFAOYSA-N,train,Eniporide,tdc_lombardo,
+UAUIUKWPKRJZJV-OHFHWBOZSA-N,train,,,
+UCFGDBYHRUNTLO-QHCPKHFHSA-N,train,Topotecan,drugbank,approved; investigational
+UCSJYZPVAKXKNQ-HZYVHMACSA-N,train,Streptomycin,drugbank,approved; vet_approved
+UDIIBEDMEYAVNG-LZSNBCOPSA-N,train,,,
+UEJJHQNACJXSKW-UHFFFAOYSA-N,train,Thalidomide,tdc_lombardo,approved; investigational; withdrawn
+UFCLZKMFXSILNL-PSEXTPKNSA-N,train,,,
+UGGUCACMQFGWAH-CIRCSGMQSA-N,train,,,
+UGJMXCAKCUNAIE-UHFFFAOYSA-N,train,Gabapentin,tdc_lombardo,approved; investigational
+UGJWRPJDTDGERK-UHFFFAOYSA-N,train,TH-302,tdc_lombardo,
+UHDGCWIWMRVCDJ-CCXZUQQUSA-N,train,Cytarabine,drugbank,approved; investigational
+UHRBTBZOWWGKMK-IUODEOHRSA-N,train,,,
+UIAGMCDKSXEBJQ-UHFFFAOYSA-N,train,Nimodipine,tdc_lombardo,approved; investigational
+UIRKNQLZZXALBI-MSVGPLKSSA-N,train,,,
+UJEWTUDSLQGTOA-UHFFFAOYSA-N,train,Piretanide,tdc_lombardo,approved
+UJLAWZDWDVHWOW-YPMHNXCESA-N,train,Tofacitinib,drugbank,approved; investigational
+UKTAZPQNNNJVKR-MMUVGSQPSA-N,train,,,
+ULFRLSNUDGIQQP-UHFFFAOYSA-N,train,Rizatriptan,tdc_lombardo,approved
+ULGZDMOVFRHVEP-ZWLFKSPASA-N,train,,,
+ULSDMUVEXKOYBU-ZDUSSCGKSA-N,train,Zolmitriptan,drugbank,approved; investigational
+ULYONBAOIMCNEH-HNNXBMFYSA-N,train,,,
+UMSGKTJDUHERQW-UHFFFAOYSA-N,train,Brotizolam,tdc_lombardo,
+UNBRKDKAWYKMIV-VVPPIPSKSA-N,train,,,
+UNISKOOZAQCSPC-KWVAZRHASA-N,train,,,
+UNRCMCRRFYFGFX-TYPNBTCFSA-N,train,Plinabulin,tdc_lombardo,
+UPALIKSFLSVKIS-UHFFFAOYSA-N,train,Amonafide,tdc_lombardo,
+UPNUIXSCZBYVBB-COAOWADVSA-N,train,,,
+URFCJEUYXNAHFI-ZDUSSCGKSA-N,train,,,
+URWAJWIAIPFPJE-YFMIWBNJSA-N,train,,,
+UUMGNNQOCVDZDG-UHFFFAOYSA-N,train,Falipamil,tdc_lombardo,
+UUNQYGUCVSFAME-UHFFFAOYSA-N,train,,,
+UUQHAAWMCLITRZ-UHFFFAOYSA-N,train,,,
+UUTKICFRNVKFRG-UHFFFAOYSA-N,train,Pidotimod,tdc_lombardo,
+UVAUYSRYXACKSC-UHFFFAOYSA-N,train,Cilazaprilat,tdc_lombardo,
+UVKZSORBKUEBAZ-UHFFFAOYSA-N,train,Cyclizine,tdc_lombardo,approved
+UVTNFZQICZKOEM-UHFFFAOYSA-N,train,Disopyramide,tdc_lombardo,approved
+UWVKPGBFIFWUKH-GKVSMKOHSA-N,train,,,
+UXIGZRQVLGFTOU-ZYPNLOTASA-N,train,,,
+UYNVMODNBIQBMV-UHFFFAOYSA-N,train,,,
+VAAUVRVFOQPIGI-NZDRZINCSA-N,train,,,
+VAOCPAMSLUNLGC-UHFFFAOYSA-N,train,Metronidazole,tdc_lombardo,approved
+VBGLYOIFKLUMQG-UHFFFAOYSA-N,train,Cannabinol,tdc_lombardo,
+VBHQKCBVWWUUKN-KZNAEPCWSA-N,train,Vernakalant,drugbank,approved; investigational
+VCKUSRYTPJJLNI-UHFFFAOYSA-N,train,Terazosin,tdc_lombardo,approved
+VDFFPBOAOLQAJV-MKTAYPAQSA-N,train,,,
+VDKMYSMWQCFYBQ-UHFFFAOYSA-N,train,Diprafenone,tdc_lombardo,
+VEPHOPLDBFLPDL-KVWSPMLQSA-N,train,,,
+VEPZOLKTNZOTTQ-UHFFFAOYSA-N,train,,,
+VEQOALNAAJBPNY-UHFFFAOYSA-N,train,Antipyrine,tdc_lombardo,approved; investigational
+VESRCPPWLJEJIB-UHFFFAOYSA-O,train,,,
+VGYFMXBACGZSIL-MCBHFWOFSA-N,train,Pitavastatin,drugbank,approved
+VHFVKMTVMIZMIK-UHFFFAOYSA-N,train,"Chlorophenylpiperazine, m-",tdc_lombardo,
+VHGCDTVCOLNTBX-QGZVFWFLSA-N,train,Atomoxetine,drugbank,approved
+VHVPQPYKVGDNFY-UHFFFAOYSA-N,train,Itraconazole,tdc_lombardo,
+VIUAUNHCRHHYNE-JTQLQIEISA-N,train,,,
+VJJPUSNTGOMMGY-HZDRAOIFSA-N,train,,,
+VKQFCGNPDRICFG-UHFFFAOYSA-N,train,Nisoldipine,tdc_lombardo,approved
+VMDWTZZCNDEKIO-CBNJBKGYSA-N,train,,,
+VMIYHDSEFNYJSL-UHFFFAOYSA-N,train,Bromazepam,tdc_lombardo,approved; illicit; investigational
+VMKVDAAFMQKZJS-LFIBNONCSA-N,train,,,
+VMXUWOKSQNHOCA-UKTHLTGXSA-N,train,Ranitidine,tdc_lombardo,
+VOKSWYLNZZRQPF-SQJZIBIZSA-N,train,,,
+VOYCNOJFAJAILW-IMBDEFRESA-N,train,,,
+VRBKIVRKKCLPHA-UHFFFAOYSA-N,train,Nefazodone,tdc_lombardo,approved; withdrawn
+VREFGVBLTWBCJP-UHFFFAOYSA-N,train,Alprazolam,tdc_lombardo,approved; illicit; investigational
+VRQVVMDWGGWHTJ-CQSZACIVSA-N,train,Methotrimeprazine,drugbank,approved; investigational
+VSWBSWWIRNCQIJ-HUUCEWRRSA-N,train,,,
+VUMWDAKRMSFXHU-UHFFFAOYSA-N,train,,,
+VVIAGPKUTFNRDU-UEWDXFNNSA-N,train,,,
+VVIAGPKUTFNRDU-UHFFFAOYSA-N,train,Folinic acid,tdc_lombardo,
+VWPOSFSPZNDTMJ-UHFFFAOYSA-N,train,Nadolol,tdc_lombardo,
+VXROHTDSRBRJLN-UHFFFAOYSA-O,train,Amezinium,tdc_lombardo,
+WAOQONBSWFLFPE-VIFPVBQESA-N,train,,,
+WAXQNWCZJDTGBU-UHFFFAOYSA-N,train,Netupitant,drugbank,approved; investigational
+WBXPDJSOTKVWSJ-UHFFFAOYSA-N,train,Pemetrexed,tdc_lombardo,
+WCJQZLNBFZHBAY-UHFFFAOYSA-O,train,,,
+WDJUZGPOPHTGOT-XUDUSOBPSA-N,train,Digitoxin,drugbank,approved; investigational
+WDOGQTQEKVLZIJ-WAYWQWQTSA-N,train,,,
+WDPFJWLDPVQCAJ-UHFFFAOYSA-N,train,Darapladib,tdc_lombardo,
+WEIYCDVJQUHKPX-UHFFFAOYSA-N,train,,,
+WEXRUCMBJFQVBZ-UHFFFAOYSA-N,train,Pentobarbital,tdc_lombardo,approved; investigational; vet_approved
+WFWLQNSHRPWKFK-UHFFFAOYSA-N,train,Tegafur,drugbank,approved; investigational
+WHTVZRBIWZFKQO-UHFFFAOYSA-N,train,Chloroquine,tdc_lombardo,approved; investigational; vet_approved
+WIGIZIANZCJQQY-RUCARUNLSA-N,train,Glimepiride,drugbank,approved
+WIKYUJGCLQQFNW-UHFFFAOYSA-N,train,Prochlorperazine,tdc_lombardo,approved; vet_approved
+WJBLNOPPDWQMCH-MBPVOVBZSA-N,train,Nalmefene,drugbank,approved; investigational; withdrawn
+WJLQPSZXCOYTHS-UHFFFAOYSA-N,train,Susalimod,tdc_lombardo,
+WKEMJKQOLOHJLZ-UHFFFAOYSA-N,train,Almotriptan,tdc_lombardo,approved; investigational
+WMWTYOKRWGGJOA-CENSZEJFSA-N,train,Fluticasone propionate,drugbank,approved
+WNMNMBROVJBYLM-JORXPLQFSA-N,train,,,
+WOIWWYDXDVSWAZ-VQCQRNETSA-N,train,,,
+WPNJAUFVNXKLIM-UHFFFAOYSA-N,train,Moxonidine,tdc_lombardo,approved; investigational
+WPYWMXNXEZFMAK-UHFFFAOYSA-N,train,Cinaciguat,tdc_lombardo,
+WREGKURFCTUGRC-POYBYMJQSA-N,train,Zalcitabine,drugbank,approved; investigational
+WRZVGHXUPBWIOO-UHFFFAOYSA-N,train,,,
+WSEQXVZVJXJVFP-UHFFFAOYSA-N,train,Citalopram,tdc_lombardo,approved
+WSPOMRSOLSGNFJ-AUWJEWJLSA-N,train,Chlorprothixene,drugbank,approved; experimental; investigational; withdrawn
+WUQMVSOZWZOUJR-SEBOWIOWSA-N,train,,,
+WVLHGCRWEHCIOT-UHFFFAOYSA-N,train,Eltoprazine,tdc_lombardo,
+WVPSKSLAZQPAKQ-CDMJZVDBSA-N,train,Trovafloxacin,drugbank,approved; investigational; withdrawn
+WXXSNCNJFUAIDG-UHFFFAOYSA-N,train,Riociguat,drugbank,approved
+WYDUSKDSKCASEF-UHFFFAOYSA-N,train,Procyclidine,tdc_lombardo,approved
+WYWHKKSPHMUBEB-UHFFFAOYSA-N,train,Thioguanine,tdc_lombardo,approved
+WZBNEZWCNKUOSM-UHFFFAOYSA-N,train,,,
+WZFRNNCNGXELDE-UHFFFAOYSA-N,train,IVL745,tdc_lombardo,
+WZHKXNSOCOQYQX-UHFFFAOYSA-N,train,GHRP-6,tdc_lombardo,
+WZOZEZRFJCJXNZ-ZBFHGGJFSA-N,train,Cefoxitin,drugbank,approved
+XAGMUUZPGZWTRP-ZETCQYMHSA-N,train,,,
+XAUDJQYHKZQPEU-KVQBGUIXSA-N,train,Decitabine,drugbank,approved; investigational
+XBJBPGROQZJDOJ-UHFFFAOYSA-N,train,Fleroxacin,tdc_lombardo,
+XCGSFFUVFURLIX-QOEFELPASA-N,train,,,
+XCPGHVQEEXUHNC-UHFFFAOYSA-N,train,Amsacrine,tdc_lombardo,approved; investigational
+XDDJGVMJFWAHJX-UHFFFAOYSA-N,train,Chlorazepate,tdc_lombardo,approved; illicit
+XDRYMKDFEDOLFX-UHFFFAOYSA-N,train,Pentamidine,tdc_lombardo,approved; investigational
+XDXDZDZNSLXDNA-TZNDIEGXSA-N,train,Idarubicin,drugbank,approved
+XDZKBRJLTGRPSS-LRHAYUFXSA-N,train,,,
+XFALPSLJIHVRKE-GFCCVEGCSA-N,train,Tedizolid,tdc_lombardo,approved; investigational
+XFDJYSQDBULQSI-UHFFFAOYSA-N,train,Doxapram,tdc_lombardo,approved; vet_approved
+XFYDIVBRZNQMJC-UHFFFAOYSA-N,train,Tizanidine,tdc_lombardo,approved; investigational
+XGALLCVXEZPNRQ-UHFFFAOYSA-N,train,Gefitinib,tdc_lombardo,approved; investigational
+XGGTZCKQRWXCHW-WMTVXVAQSA-N,train,,,
+XHOJAWVAWFHGHL-UHFFFAOYSA-N,train,Lorcainide,tdc_lombardo,
+XIQVNETUBQGFHX-UHFFFAOYSA-N,train,Oxybutynin,tdc_lombardo,approved; investigational
+XIURVHNZVLADCM-WPZCJLIBSA-N,train,,,
+XKFTZKGMDDZMJI-UHFFFAOYSA-N,train,Danusertib,tdc_lombardo,
+XKLMZUWKNUAPSZ-HXUWFJFHSA-N,train,,,
+XLMALTXPSGQGBX-GCJKJVERSA-N,train,Dextropropoxyphene,drugbank,approved; illicit; investigational; withdrawn
+XMQVYNAURODYCQ-UHFFFAOYSA-N,train,Apalcillin,tdc_lombardo,
+XMYKNCNAZKMVQN-UHFFFAOYSA-N,train,,,
+XNKLLVCARDGLGL-JGVFFNPUSA-N,train,Stavudine,drugbank,approved; investigational
+XOFYZVNMUHMLCC-VLNSYWPESA-N,train,,,
+XPSQPHWEGNHMSK-SECBINFHSA-N,train,Frovatriptan,drugbank,approved; investigational
+XQLWNAFCTODIRK-MUUNZHRXSA-N,train,,,
+XRASPMIURGNCCH-UHFFFAOYSA-N,train,Zoledronic Acid,tdc_lombardo,approved
+XRWSZZJLZRKHHD-NFMAVPBESA-N,train,,,
+XSFJVAJPIHIPKU-LKPCOXDASA-N,train,,,
+XTULMSXFIHGYFS-KOMYIWBZSA-N,train,,,
+XUBOMFCQGDBHNK-UHFFFAOYSA-N,train,Gatifloxacin,tdc_lombardo,approved; investigational
+XUFIWSHGXVLULG-IDLVJFIQSA-N,train,,,
+XUFQPHANEAPEMJ-UHFFFAOYSA-N,train,Famotidine,tdc_lombardo,approved
+XUSKJHCMMWAAHV-SANMLTNESA-N,train,,,
+XWMMZDZUHSYSPU-LFKKYALQSA-N,train,,,
+XXSMGPRMXLTPCZ-UHFFFAOYSA-N,train,Hydroxychloroquine,tdc_lombardo,approved
+XXVLKDRPHSFIIB-UHFFFAOYSA-N,train,Mitonafide,tdc_lombardo,
+XZAFZXJXZHRNAQ-STQMWFEESA-N,train,,,
+YBSJFWOBGCMAKL-UHFFFAOYSA-N,train,Dabigatran,tdc_lombardo,approved; investigational
+YBWLTKFZAOSWSM-UHFFFAOYSA-N,train,Avosentan,tdc_lombardo,
+YDDUMTOHNYZQPO-PSEXTPKNSA-N,train,,,
+YEOTYALSMRNXLJ-UHFFFAOYSA-N,train,Metazosin,tdc_lombardo,
+YEZNLOUZAIOMLT-UHFFFAOYSA-N,train,Tolfenamic acid,drugbank,approved; investigational
+YGCQFKVNIBDJFW-SFHVURJKSA-N,train,,,
+YGWHMSNGVVTUIT-MHVVMCNISA-N,train,,,
+YGYBFMRFXNDIPO-QGZVFWFLSA-N,train,,,
+YHXISWVBGDMDLQ-UHFFFAOYSA-N,train,Moclobemide,tdc_lombardo,approved; investigational
+YKRGDOXKVOZESV-JINDGFQISA-N,train,,,
+YLXDSYKOBKBWJQ-LBPRGKRZSA-N,train,Ramelteon,drugbank,approved; investigational
+YMDXZJFXQJVXBF-STHAYSLISA-N,train,Fosfomycin,drugbank,approved
+YNZXWQJZEDLQEG-UHFFFAOYSA-N,train,Trimazosin,tdc_lombardo,
+YOSHYTLCDANDAN-UHFFFAOYSA-N,train,Irbesartan,tdc_lombardo,approved; investigational
+YOVRGSHRZRJTLZ-HZPDHXFCSA-N,train,,,
+YPBATNHYBCGSSN-KVHVJOKZSA-N,train,,,
+YPFZMBHKIVDSNR-UHFFFAOYSA-N,train,Gisadenafil,tdc_lombardo,
+YQEZLKZALYSWHR-UHFFFAOYSA-N,train,Ketamine,tdc_lombardo,approved; vet_approved
+YQNWZWMKLDQSAC-UHFFFAOYSA-N,train,Vortioxetine,tdc_lombardo,approved; investigational
+YSXKPIUOCJLQIE-UHFFFAOYSA-N,train,Biperiden,tdc_lombardo,approved; investigational
+YTEVTHHGQMUPHC-UHFFFAOYSA-N,train,GSK2239633,tdc_lombardo,
+YTHKMAIVPFVDNU-GPTWTFMPSA-N,train,,,
+YTKUWDBFDASYHO-UHFFFAOYSA-N,train,Bendamustine,tdc_lombardo,approved; investigational
+YVEWHDHDFNFTCD-UHFFFAOYSA-N,train,,,
+YWPHCCPCQOJSGZ-UHFFFAOYSA-N,train,Viloxazine,tdc_lombardo,approved; investigational; withdrawn
+YXBQLONCIPUQKO-UJPOAAIJSA-N,train,,,
+YXRDKMPIGHSVRX-OOJCLDBCSA-N,train,Rocuronium,drugbank,approved
+YZOQZEXYFLXNKA-UHFFFAOYSA-N,train,852A,tdc_lombardo,
+ZABDAGALHQDSEU-SJLJSBKTSA-N,train,,,
+ZAFYATHCZYHLPB-UHFFFAOYSA-N,train,Zolpidem,tdc_lombardo,approved
+ZAHQBPYQBHTECE-UHFFFAOYSA-N,train,,,
+ZBBHBTPTTSWHBA-UHFFFAOYSA-N,train,Nicardipine,tdc_lombardo,approved; investigational
+ZBGXUVOIWDMMJE-MTJZJIGHSA-N,train,,,
+ZBPLOVFIXSTCRZ-UHFFFAOYSA-N,train,Bromfenac,tdc_lombardo,approved
+ZCCUWMICIWSJIX-JANGERMGSA-N,train,,,
+ZCGOMHNNNFPNMX-YHYDXASRSA-N,train,,,
+ZEKZLJVOYLTDKK-VIFPVBQESA-N,train,,,
+ZFMITUMMTDLWHR-UHFFFAOYSA-N,train,Minoxidil,tdc_lombardo,approved; investigational
+ZFXYFBGIUFBOJW-UHFFFAOYSA-N,train,Theophylline,tdc_lombardo,approved
+ZGUGWUXLJSTTMA-UHFFFAOYSA-N,train,Promazine,tdc_lombardo,approved; vet_approved
+ZHAKYGFJVGCOAE-UHFFFAOYSA-N,train,Topixantrone,tdc_lombardo,
+ZJJXGWJIGJFDTL-UHFFFAOYSA-N,train,Glipizide,tdc_lombardo,approved; investigational
+ZJPUOSUIYMSVKU-VQJSHJPSSA-N,train,,,
+ZKIAIYBUSXZPLP-UHFFFAOYSA-N,train,Brexpiprazole,drugbank,approved; investigational
+ZKMNUMMKYBVTFN-UHFFFAOYSA-N,train,Ropivacaine,tdc_lombardo,
+ZKSNZYLCOXUJIR-UHFFFAOYSA-N,train,NK 611,tdc_lombardo,
+ZNNLBTZKUZBEKO-UHFFFAOYSA-N,train,Glyburide,tdc_lombardo,approved
+ZNRGQMMCGHDTEI-ITGUQSILSA-N,train,Tropisetron,drugbank,approved; investigational
+ZPEIMTDSQAKGNT-UHFFFAOYSA-N,train,Chlorpromazine,tdc_lombardo,approved; investigational; vet_approved
+ZPUCINDJVBIVPJ-MBOZISHXSA-N,train,,,
+ZQTNQVWKHCQYLQ-UHFFFAOYSA-N,train,Dronedarone,tdc_lombardo,approved
+ZRCVYEYHRGVLOC-HYARGMPZSA-N,train,Gemifloxacin,drugbank,approved; investigational
+ZSCDBOWYZJWBIY-UHFFFAOYSA-N,train,Trimipramine,tdc_lombardo,approved
+ZSKVGTPCRGIANV-UMPGHQJDSA-N,train,,,
+ZSPWEUZMDXEYMX-YCRREMRBSA-N,train,,,
+ZTOYJPLSLXVBJF-RGUGMKFQSA-N,train,,,
+ZTTKEBYSXUCBSE-QDFUAKMASA-N,train,,,
+ZVTDLPBHTSMEJZ-INDSEIRXSA-N,train,,,
+ZVYVPGLRVWUPMP-FYSMJZIKSA-N,train,,,
+ZWAOHEXOSAUJHY-ZIYNGMLESA-N,train,,,
+ZWTVVWUOTJRXKM-UHFFFAOYSA-N,train,Tonapofylline,tdc_lombardo,
+ZWWMORYUMARKSF-UHFFFAOYSA-N,train,,,
+ZYEPZINLLPPBMI-SFHVURJKSA-N,train,,,
+ZZUBHVMHNVYXRR-UHFFFAOYSA-N,train,,,
+AAKJLRGGTJKAMG-UHFFFAOYSA-N,calib,Erlotinib,tdc_lombardo,approved; investigational
+ADFOJJHRTBFFOF-RBRWEJTLSA-N,calib,Estramustine phosphate,drugbank,approved; investigational
+AKNNEGZIBPJZJG-MSOLQXFVSA-N,calib,Noscapine,drugbank,approved; investigational
+ANJMFZGRGHQXMA-VMPREFPWSA-N,calib,,,
+AQHHHDLHHXJYJD-UHFFFAOYSA-N,calib,Propranolol,tdc_lombardo,approved; investigational
+ARAIBEBZBOPLMB-UFGQHTETSA-N,calib,Zanamivir,drugbank,approved; investigational
+ASMXXROZKSBQIH-VITNCHFBSA-N,calib,Aclidinium,drugbank,approved
+ASSNCSVJAZEMQG-UHFFFAOYSA-N,calib,,,
+AUGCSOFQTDKPSO-RGVLZGJSSA-N,calib,CG200745,tdc_lombardo,
+AVPQPGFLVZTJOR-RYUDHWBXSA-N,calib,,,
+AXTCRUUITQKBAV-UHFFFAOYSA-N,calib,Libenzapril,tdc_lombardo,
+BDBMLMBYCXNVMC-UHFFFAOYSA-N,calib,Indocyanine Green,tdc_lombardo,approved; experimental
+BFPYWIDHMRZLRN-SLHNCBLASA-N,calib,Ethinylestradiol,drugbank,approved
+BLMPQMFVWMYDKT-YPEOYEODSA-N,calib,,,
+BMKDZUISNHGIBY-ZETCQYMHSA-N,calib,Dexrazoxane,drugbank,approved; withdrawn
+BOEGTKLJZSQCCD-QKFMDRJYSA-N,calib,,,
+BPQMGSKTAYIVFO-UHFFFAOYSA-N,calib,Vismodegib,tdc_lombardo,approved; investigational
+BRUQQQPBMZOVGD-FSFXSCMFSA-N,calib,,,
+BWMMRMDCODVQBX-UHFFFAOYSA-N,calib,Carocainide,tdc_lombardo,
+CEUORZQYGODEFX-UHFFFAOYSA-N,calib,Aripiprazole,tdc_lombardo,approved; investigational
+CJDRUOGAGYHKKD-IWMNNKGHSA-N,calib,,,
+CMWTZPSULFXXJA-UHFFFAOYSA-N,calib,,,
+COUYJEVMBVSIHV-SFHVURJKSA-N,calib,Olodaterol,drugbank,approved
+CPZBLNMUGSZIPR-NVXWUHKLSA-N,calib,Palonosetron,drugbank,approved; investigational
+DKMFBWQBDIGMHM-UHFFFAOYSA-N,calib,Melperone,tdc_lombardo,
+DRLXVNRHGMULCY-IAGOWNOFSA-N,calib,,,
+DZMVCVHATYROOS-JMFBCUSNSA-N,calib,,,
+FJLGEFLZQAZZCD-JUFISIKESA-N,calib,,,
+FKENQMMABCRJMK-UHFFFAOYSA-N,calib,Sulbactam,tdc_lombardo,
+FLMIOANAVARRAD-NTFOPCPOSA-N,calib,,,
+FPKOGTAFKSLZLD-UHFFFAOYSA-N,calib,Lamifiban,tdc_lombardo,
+FTALBRSUTCGOEG-UHFFFAOYSA-N,calib,Riluzole,tdc_lombardo,approved; investigational
+FVNFBBAOMBJTST-UHFFFAOYSA-N,calib,Fenspiride,tdc_lombardo,
+FXQIIDINBDJDKL-SNVBAGLBSA-N,calib,,,
+FYMHQCNFKNMJAV-HOTGVXAUSA-N,calib,Finafloxacin,drugbank,approved; investigational
+GDZXNMWZXLDEKG-UHFFFAOYSA-N,calib,OR-1896,tdc_lombardo,
+GJJFMKBJSRMPLA-HIFRSBDPSA-N,calib,,,
+GMVPRGQOIOIIMI-ZOYCRBDDSA-N,calib,,,
+GXJABQQUPOEUTA-LWKPJOBUSA-N,calib,,,
+GZUITABIAKMVPG-UHFFFAOYSA-N,calib,Raloxifene,tdc_lombardo,approved; investigational
+HBNPJJILLOYFJU-VMPREFPWSA-N,calib,,,
+HBUBKKRHXORPQB-FJFJXFQQSA-N,calib,Fludarabine,drugbank,approved
+HGGAKXAHAYOLDJ-HRMXVXCJSA-N,calib,,,
+HJJDBAOLQAWBMH-WCRCJTMVSA-N,calib,,,
+HMABYWSNWIZPAG-UHFFFAOYSA-N,calib,Rucaparib,drugbank,approved; investigational
+HVFLCNVBZFFHBT-LRHAYUFXSA-N,calib,,,
+IAKHMKGGTNLKSZ-INIZCTEOSA-N,calib,Colchicine,drugbank,approved
+IDGIWLYTKRMSEG-FOUAAFFMSA-N,calib,,,
+IEDVJHCEMCRBQM-UHFFFAOYSA-N,calib,Trimethoprim,tdc_lombardo,approved; vet_approved
+IENZQIKPVFGBNW-UHFFFAOYSA-N,calib,Prazosin,tdc_lombardo,approved
+IHEHEFLXQFOQJO-UHFFFAOYSA-N,calib,Piritramide,tdc_lombardo,approved; investigational
+IHIUGIVXARLYHP-UXNJHFGPSA-N,calib,,,
+IPOBOOXFSRWSHL-UHFFFAOYSA-N,calib,Cibenzoline,tdc_lombardo,
+ITIXDWVDFFXNEG-UHFFFAOYSA-N,calib,Olcegepant,tdc_lombardo,
+IWUCXVSUMQZMFG-AFCXAGJDSA-N,calib,Ribavirin,drugbank,approved
+IXOXBSCIXZEQEQ-UHTZMRCNSA-N,calib,Nelarabine,drugbank,approved; investigational
+JAQUASYNZVUNQP-USXIJHARSA-N,calib,Levorphanol,drugbank,approved
+JEJGJJSMKOHPTP-XBXARRHUSA-N,calib,Piperphentonamine,tdc_lombardo,
+JFPVXVDWJQMJEE-LNUXAPHWSA-N,calib,,,
+JGIFSQPBZMIFQM-UHFFFAOYSA-N,calib,,,
+JHKCCDZKVDAGJH-SLHNCBLASA-N,calib,,,
+JUQLTPCYUFPYKE-UHFFFAOYSA-N,calib,Ritanserin,tdc_lombardo,
+JUUFBMODXQKSTD-UHFFFAOYSA-N,calib,Flupirtine,tdc_lombardo,
+JYGXADMDTFJGBT-VWUMJDOOSA-N,calib,Hydrocortisone,drugbank,approved; vet_approved
+JYTNQNCOQXFQPK-MRXNPFEDSA-N,calib,Suvorexant,drugbank,approved; investigational
+KEDAXBWZURNCHS-BZZBPYSWSA-N,calib,,,
+KFQYTPMOWPVWEJ-INIZCTEOSA-N,calib,Rotigotine,drugbank,approved
+KHAUBYTYGDOYRU-IRXASZMISA-N,calib,,,
+KMSKQZKKOZQFFG-KJFNGPPPSA-N,calib,,,
+KOHIRBRYDXPAMZ-YHDSQAASSA-N,calib,,,
+KTEIFNKAUNYNJU-GFCCVEGCSA-N,calib,Crizotinib,drugbank,approved
+LERNTVKEWCAPOY-FPISHFTHSA-N,calib,,,
+LFWCJABOXHSRGC-UHFFFAOYSA-N,calib,Clazosentan,tdc_lombardo,
+LJOQGZACKSYWCH-LHHVKLHASA-N,calib,,,
+LLVIVPAPYJXADK-DNQXCXABSA-N,calib,,,
+LOUPRKONTZGTKE-LHHVKLHASA-N,calib,Quinidine,drugbank,approved; investigational
+LOUPRKONTZGTKE-WZBLMQSHSA-N,calib,Quinine,drugbank,approved
+LPAUOXUZGSBGDU-STDDISTJSA-N,calib,Ponesimod,drugbank,approved; investigational
+LUZRJRNZXALNLM-HZCJOHIGSA-N,calib,,,
+LWYJUZBXGAFFLP-JCVCHOGISA-N,calib,,,
+MLYYVTUWGNIJIB-FFFFSGIJSA-N,calib,,,
+MNOMBFWMICHMKG-CCYLHLFMSA-N,calib,,,
+MOYKHGMNXAOIAT-JGWLITMVSA-N,calib,Isosorbide dinitrate,drugbank,approved; investigational
+MVMQESMQSYOVGV-UHFFFAOYSA-N,calib,Dimetindene,drugbank,approved; investigational
+MXFWWQICDIZSOA-UHFFFAOYSA-N,calib,Talinolol,tdc_lombardo,
+NCEXYHBECQHGNR-QZQOTICOSA-N,calib,Sulfasalazine,drugbank,approved
+NCVXEYAKRVJMTQ-UHFFFAOYSA-N,calib,,,
+NDCUAPJVLWFHHB-CNZKWPKMSA-N,calib,,,
+NOAJGZYUGGBORE-WVQRXBFSSA-N,calib,,,
+NSKGQURZWSPSBC-VVPCINPTSA-N,calib,Ribostamycin,drugbank,approved; experimental
+NWIUTZDMDHAVTP-UHFFFAOYSA-N,calib,Betaxolol,tdc_lombardo,approved; investigational
+NZCHLXQRTYIWRL-DIWKPSLNSA-N,calib,,,
+ODAIHABQVKJNIY-DHUKMVCYSA-N,calib,,,
+OQGWJZOWLHWFME-UHFFFAOYSA-N,calib,Piroximone,tdc_lombardo,
+PAEBIVWUMLRPSK-IDTAVKCVSA-N,calib,Cangrelor,drugbank,approved
+PBJUNZJWGZTSKL-UHFFFAOYSA-N,calib,Tiagabine,tdc_lombardo,
+PDJZPNKVLDWEKI-ZBFHGGJFSA-N,calib,,,
+PJBFVWGQFLYWCB-UHFFFAOYSA-N,calib,Rolofylline,tdc_lombardo,
+PJMPHNIQZUBGLI-UHFFFAOYSA-N,calib,Fentanyl,tdc_lombardo,approved; illicit; investigational; vet_approved
+PLIVFNIUGLLCEK-UHFFFAOYSA-N,calib,,,
+PMRYVIKBURPHAH-UHFFFAOYSA-N,calib,Methimazole,tdc_lombardo,approved
+PTOAARAWEBMLNO-KVQBGUIXSA-N,calib,Cladribine,drugbank,approved; investigational
+QEMSVZNTSXPFJA-HNAYVOBHSA-N,calib,,,
+QGJUIPDUBHWZPV-IZPGDRADSA-N,calib,,,
+QGPKADBNRMWEQR-UHFFFAOYSA-N,calib,Clinafloxacin,tdc_lombardo,
+QJGVXJYGDBSPSJ-UHFFFAOYSA-N,calib,,,
+QJYVSAYVZYKUJL-LGWHJFRWSA-N,calib,,,
+QOBGWWQAMAPULA-RLLQIKCJSA-N,calib,,,
+QQBDLJCYGRGAKP-UHFFFAOYSA-N,calib,Olsalazine,tdc_lombardo,
+QROONAIPJKQFMC-UHFFFAOYSA-N,calib,Intoplicine,tdc_lombardo,
+QVVOZYKELHAIPX-NFPRXABNSA-N,calib,,,
+RJMIEHBSYVWVIN-UHFFFAOYSA-N,calib,,,
+RONZAEMNMFQXRA-UHFFFAOYSA-N,calib,Mirtazapine,tdc_lombardo,approved
+RRYMAQUWDLIUPV-FFFFSGIJSA-N,calib,,,
+SBBYBXSFWOLDDG-JLTOFOAXSA-N,calib,Vestipitant,tdc_lombardo,
+SBJLJOFPWOYATP-UHFFFAOYSA-N,calib,L-692429,tdc_lombardo,
+SEEPANYCNGTZFQ-UHFFFAOYSA-N,calib,Sulfadiazine,tdc_lombardo,approved; investigational; vet_approved
+SHDRLYFPFHJQCU-IRRIJOERSA-N,calib,,,
+SOOPLNPQGWJZHY-AUPMIYMHSA-N,calib,,,
+SSQJFGMEZBFMNV-PMACEKPBSA-N,calib,,,
+STECJAGHUSJQJN-SDODBCEQSA-N,calib,,,
+SYHJZCCNQDFHJQ-RTBURBONSA-N,calib,,,
+TULGGJGJQXESOO-UHFFFAOYSA-N,calib,Laniquidar,tdc_lombardo,
+TUYWTLTWNJOZNY-UHFFFAOYSA-N,calib,Tezosentan,tdc_lombardo,
+TVYLLZQTGLZFBW-ZBFHGGJFSA-N,calib,,,
+UCHDWCPVSPXUMX-TZIWLTJVSA-N,calib,Montelukast,drugbank,approved
+UCJGJABZCDBEDK-UHFFFAOYSA-N,calib,Bazedoxifene,tdc_lombardo,approved; investigational
+UEQUQVLFIPOEMF-GOSISDBHSA-N,calib,,,
+UIEATEWHFDRYRU-XMMPIXPASA-N,calib,,,
+UIOFUWFRIANQPC-MQBCKMQZSA-N,calib,,,
+UNFWWIHTNXNPBV-WXKVUWSESA-N,calib,Spectinomycin,drugbank,approved; investigational; vet_approved
+UNNWAMSRSUVXCZ-PNISCQLKSA-N,calib,GPX-150,tdc_lombardo,
+UOCJDOLVGGIYIQ-QWQCLYJRSA-N,calib,,,
+UPZWINBEAHDTLA-UHFFFAOYSA-N,calib,,,
+USCSJAIWXWYTEH-UHFFFAOYSA-N,calib,Picumast,tdc_lombardo,
+UWKQSNNFCGGAFS-XIFFEERXSA-N,calib,Irinotecan,drugbank,approved; investigational
+UWYHMGVUTGAWSP-MQBCKMQZSA-N,calib,,,
+UYXAWHWODHRRMR-UHFFFAOYSA-N,calib,Hexobarbital,tdc_lombardo,
+UZHSEJADLWPNLE-OGLQFSJHSA-N,calib,,,
+VDHAWDNDOKGFTD-MRXNPFEDSA-N,calib,Cinacalcet,drugbank,approved
+VFUXSYAXEKYYMB-UHFFFAOYSA-N,calib,,,
+VOAZJEPQLGBXGO-RYTYOSBWSA-N,calib,,,
+VOXZDWNPVJITMN-ZBRFXRBCSA-N,calib,Estradiol,drugbank,approved; investigational; vet_approved
+VPAHZSUNBOYNQY-DLVGLDQCSA-N,calib,,,
+VQHRZZISQVWPLK-UIRGBLDSSA-N,calib,,,
+VTLCNEGVSVJLDN-PVQCJRHBSA-N,calib,,,
+VTMVHDZWSFQSQP-VBNZEHGJSA-N,calib,Dezocine,drugbank,approved; investigational
+VWFCHDSQECPREK-LURJTMIESA-N,calib,Cidofovir,drugbank,approved
+VWVKUNOPTJGDOB-BDHVOXNPSA-N,calib,,,
+VXFJYXUZANRPDJ-YUGKNEBRSA-N,calib,,,
+WCGJWHNYKVSSFL-UHFFFAOYSA-N,calib,RO0270608,tdc_lombardo,
+WCGUUGGRBIKTOS-YBUGNAKZSA-N,calib,,,
+WDDPHFBMKLOVOX-AYQXTPAHSA-N,calib,Clofarabine,drugbank,approved; investigational
+WDEFBBTXULIOBB-WBVHZDCISA-N,calib,,,
+WDLWHQDACQUCJR-QWQCLYJRSA-N,calib,,,
+WGYPAJVJMXQXTR-HCTXWKHPSA-N,calib,,,
+WHXMKTBCFHIYNQ-UHFFFAOYSA-N,calib,Levosimendan,tdc_lombardo,
+WKSAUQYGYAYLPV-UHFFFAOYSA-N,calib,Pyrimethamine,tdc_lombardo,approved; investigational; vet_approved
+WLGIWVFFGMPRLM-SLHNCBLASA-N,calib,,,
+WVLOADHCBXTIJK-ZNFCEQIWSA-N,calib,,,
+WZHJKEUHNJHDLS-QTGUNEKASA-N,calib,Metergoline,drugbank,approved
+XFXANHWIBFMEOY-CVEARBPZSA-N,calib,Viqualine,tdc_lombardo,
+XGHOVGYJHWQGCC-UHFFFAOYSA-N,calib,Carebastine,tdc_lombardo,
+XQVVPGYIWAGRNI-UHFFFAOYSA-N,calib,BI2536,tdc_lombardo,
+XQYZDYMELSJDRZ-UHFFFAOYSA-N,calib,Papaverine,tdc_lombardo,approved; investigational
+XRECTZIEBJDKEO-UHFFFAOYSA-N,calib,Flucytosine,tdc_lombardo,approved; investigational
+XTNGUQKDFGDXSJ-ZXGKGEBGSA-N,calib,Canagliflozin,drugbank,approved
+XUCIJNAGGSZNQT-UUGBRMIUSA-N,calib,,,
+YFAGHNZHGGCZAX-MQBCKMQZSA-N,calib,,,
+YHWGRVDTEORPPJ-WENHOLORSA-N,calib,,,
+YLJREFDVOIBQDA-UHFFFAOYSA-N,calib,Tacrine,tdc_lombardo,approved; investigational; withdrawn
+YSUBQYRZZFVMTL-RNVZCABRSA-N,calib,,,
+YWXYYJSYQOXTPL-JGWLITMVSA-N,calib,,,
+YWXYYJSYQOXTPL-SLPGGIOYSA-N,calib,Isosorbide mononitrate,drugbank,approved
+ZAIPMKNFIOOWCQ-QKFMDRJYSA-N,calib,,,
+ZHJGWYRLJUCMRT-QGZVFWFLSA-N,calib,,,
+ZJKNESGOIKRXQY-UHFFFAOYSA-N,calib,Enoximone,tdc_lombardo,approved; investigational
+ZPMNHBXQOOVQJL-UHFFFAOYSA-N,calib,Prucalopride,drugbank,approved
+ZTVQQQVZCWLTDF-UHFFFAOYSA-N,calib,Remifentanil,tdc_lombardo,approved
+ZYGHJZDHTFUPRJ-UHFFFAOYSA-N,calib,Coumarin,tdc_lombardo,
+ZZUFCTLCJUWOSV-UHFFFAOYSA-N,calib,Furosemide,tdc_lombardo,approved; vet_approved
+ACSIXWWBWUQEHA-UHFFFAOYSA-N,test,Clodronate,tdc_lombardo,approved; investigational; vet_approved
+ADUKCCWBEDSMEB-NSHDSACASA-N,test,,,
+AEMRFAOFKBGASW-UHFFFAOYSA-N,test,Glycolic acid,drugbank,approved; investigational
+AEUTYOVWOVBAKS-UWVGGRQHSA-N,test,Ethambutol,drugbank,approved
+AFCGFAGUEYAMAO-UHFFFAOYSA-N,test,Acamprosate,tdc_lombardo,approved; investigational
+ALFGKMXHOUSVAD-UHFFFAOYSA-N,test,Ketobemidone,tdc_lombardo,
+ALOBUEHUHMBRLE-UHFFFAOYSA-N,test,Ibutilide,tdc_lombardo,approved
+ALWKGYPQUAPLQC-UHFFFAOYSA-N,test,Neostigmine,tdc_lombardo,approved; vet_approved
+AMGKHLVPQHMHGQ-ZYHUDNBSSA-N,test,,,
+ANZIISNSHPKVRV-UHFFFAOYSA-N,test,Abanoquil,tdc_lombardo,
+ANZXOIAKUNOVQU-UHFFFAOYSA-N,test,Bambuterol,tdc_lombardo,
+AQNDDEOPVVGCPG-UHFFFAOYSA-N,test,Esmolol,tdc_lombardo,approved
+ATALOFNDEOCMKK-OITMNORJSA-N,test,Aprepitant,drugbank,approved; investigational
+AVOLMBLBETYQHX-UHFFFAOYSA-N,test,Ethacrynic Acid,tdc_lombardo,approved; investigational
+BBZDXMBRAFTCAA-AREMUKBSSA-N,test,,,
+BHXLLRXDAYEMPP-LRHAYUFXSA-N,test,,,
+BSYNRYMUTXBXSQ-UHFFFAOYSA-N,test,Acetylsalicylic Acid,tdc_lombardo,approved; vet_approved
+BTXNYTINYBABQR-UHFFFAOYSA-N,test,Hypericin,tdc_lombardo,
+BUJAGSGYPOAWEI-UHFFFAOYSA-N,test,Tocainide,tdc_lombardo,approved
+CARRCRVKWDEWCD-UHFFFAOYSA-N,test,,,
+CEMAWMOMDPGJMB-CYBMUJFWSA-N,test,,,
+CGVWPQOFHSAKRR-UHFFFAOYSA-N,test,Biricodar,tdc_lombardo,
+CJCSPKMFHVPWAR-JTQLQIEISA-N,test,Methyldopa,drugbank,approved
+CJOFXWAVKWHTFT-XSFVSMFZSA-N,test,Fluvoxamine,drugbank,approved; investigational
+COVZYZSDYWQREU-UHFFFAOYSA-N,test,Busulphan,tdc_lombardo,approved; investigational
+CPJSUEIXXCENMM-UHFFFAOYSA-N,test,Phenacetin,tdc_lombardo,
+CWXYHOHYCJXYFQ-UHFFFAOYSA-N,test,Betamipron,tdc_lombardo,
+CXOFVDLJLONNDW-UHFFFAOYSA-N,test,Phenytoin,drugbank,approved; vet_approved
+DBABZHXKTCFAPX-UHFFFAOYSA-N,test,Probenecid,tdc_lombardo,approved; investigational
+DBGIVFWFUFKIQN-VIFPVBQESA-N,test,Dexfenfluramine,drugbank,approved; illicit; investigational; withdrawn
+DFXNTMSPOLVEQB-UHFFFAOYSA-N,test,,,
+DGAIEPBNLOQYER-UHFFFAOYSA-N,test,Iopromide,tdc_lombardo,approved
+DKJJVAGXPKPDRL-UHFFFAOYSA-N,test,Tiludronate,tdc_lombardo,approved; investigational; vet_approved
+DLGOEMSEDOSKAD-UHFFFAOYSA-N,test,Carmustine (BCNU),tdc_lombardo,approved; investigational
+DOZMLEONWYXOHJ-UHFFFAOYSA-N,test,,,
+DQDAYGNAKTZFIW-CYBMUJFWSA-N,test,,,
+FBPFZTCFMRRESA-KVTDHHQDSA-N,test,Mannitol,drugbank,approved; investigational
+FELGMEQIXOGIFQ-UHFFFAOYSA-N,test,Ondansetron,tdc_lombardo,approved
+FHBQOEUTMSRBQG-OSPHWJPCSA-N,test,,,
+FPTOUQZVCUIPHY-UHFFFAOYSA-N,test,Denaverine,tdc_lombardo,
+GGGDNPWHMNJRFN-UHFFFAOYSA-N,test,Metrizoate,tdc_lombardo,approved
+GIYAQDDTCWHPPL-UHFFFAOYSA-N,test,Bromopride,tdc_lombardo,
+GOEMGAFJFRBGGG-UHFFFAOYSA-N,test,Acebutolol,tdc_lombardo,approved; investigational
+GPKJTRJOBQGKQK-UHFFFAOYSA-N,test,Quinacrine,tdc_lombardo,
+GSCPDZHWVNUUFI-UHFFFAOYSA-N,test,INO-1001,tdc_lombardo,
+GUAZPUYTLMUTMA-UHFFFAOYSA-N,test,CB 10-277,tdc_lombardo,
+GZSOKPMDWVRVMG-UHFFFAOYSA-N,test,PR-104,tdc_lombardo,
+HEFNNWSXXWATRW-UHFFFAOYSA-N,test,Ibuprofen,tdc_lombardo,approved
+HHMMIZFWFLNZEU-CYBMUJFWSA-N,test,,,
+HXWLJBVVXXBZCM-GSVOUGTGSA-N,test,Glyceryl 1-nitrate,tdc_lombardo,
+HYFHYPWGAURHIV-RZCBTRPQSA-N,test,,,
+HYHJFNXFVPGMBI-UHFFFAOYSA-N,test,SarCNU,tdc_lombardo,
+ICMGLRUYEQNHPF-UHFFFAOYSA-N,test,Urapidil,tdc_lombardo,
+IKQCSJBQLWJEPU-UHFFFAOYSA-N,test,Dobesilic acid,tdc_lombardo,
+INJOMKTZOLKMBF-UHFFFAOYSA-N,test,Guanfacine,tdc_lombardo,approved; investigational
+IUBSYMUCCVWXPE-UHFFFAOYSA-N,test,Metoprolol,tdc_lombardo,approved; investigational
+IUNJANQVIJDFTQ-SRVKXCTJSA-N,test,Iopentol,tdc_lombardo,
+IVBHGBMCVLDMKU-FMWHZOFXSA-N,test,,,
+JCKYGMPEJWAADB-UHFFFAOYSA-N,test,Chlorambucil,tdc_lombardo,approved
+JFXBEKISTKFVAB-AJQTZOPKSA-N,test,Metocurine iodide,drugbank,approved; withdrawn
+JKOQGQFVAUAYPM-UHFFFAOYSA-N,test,Amifostine,tdc_lombardo,approved; investigational
+JLRGJRBPOGGCBT-UHFFFAOYSA-N,test,Tolbutamide,tdc_lombardo,approved; investigational
+JRURYQJSLYLRLN-BJMVGYQFSA-N,test,Entacapone,tdc_lombardo,approved; investigational
+JTJMJGYZQZDUJJ-UHFFFAOYSA-N,test,Phencyclidine,tdc_lombardo,
+JTVPZMFULRWINT-UHFFFAOYSA-N,test,Tiapride,tdc_lombardo,
+JWZZKOKVBUJMES-UHFFFAOYSA-N,test,Isoproterenol,tdc_lombardo,approved; investigational
+JXTHNDFMNIQAHM-UHFFFAOYSA-N,test,Dichloroacetic Acid,tdc_lombardo,approved; investigational
+KBOPZPXVLCULAV-UHFFFAOYSA-N,test,"Aminosalicylic acid, 5-",tdc_lombardo,approved
+KDGFLJKFZUIJMX-UHFFFAOYSA-N,test,Alectinib,drugbank,approved; investigational
+KEECCEWTUVWFCV-UHFFFAOYSA-N,test,Acecainide (N-acetylprocainamide),tdc_lombardo,
+KEKSCSDLHBLBDJ-UHFFFAOYSA-N,test,Gludopa,tdc_lombardo,
+KHYPYQZQJSBPIX-UHFFFAOYSA-N,test,Sematilide,tdc_lombardo,
+KJQFBVYMGADDTQ-YJOZRXJCSA-N,test,,,
+KKGQTZUTZRNORY-UHFFFAOYSA-N,test,Fingolimod,tdc_lombardo,approved; investigational
+KWTSXDURSIMDCE-QMMMGPOBSA-N,test,Dextroamphetamine,drugbank,approved; illicit
+KWTWDQCKEHXFFR-SMDDNHRTSA-N,test,Tapentadol,drugbank,approved
+LMOINURANNBYCM-UHFFFAOYSA-N,test,Metaproterenol,tdc_lombardo,approved
+LREQLEBVOXIEOM-UHFFFAOYSA-N,test,Heptaminol,tdc_lombardo,
+LWRDQHOZTAOILO-UHFFFAOYSA-N,test,,,
+METKIMKYRPQLGS-UHFFFAOYSA-N,test,Atenolol,tdc_lombardo,approved
+MEZLKOACVSPNER-UHFFFAOYSA-N,test,,,
+MPBVHIBUJCELCL-UHFFFAOYSA-N,test,Ibandronic Acid (Ibandronate),tdc_lombardo,approved; investigational
+MREBEPTUUMTTIA-PCLIKHOPSA-N,test,Azimilide,tdc_lombardo,
+MSZRPURXKHMSFF-UHFFFAOYSA-N,test,,,
+MVFGUOIZUNYYSO-UHFFFAOYSA-N,test,Prilocaine,tdc_lombardo,approved
+MXAYKZJJDUDWDS-LBPRGKRZSA-N,test,Ixazomib,drugbank,approved; investigational
+MYWUZJCMWCOHBA-VIFPVBQESA-N,test,Metamfetamine,drugbank,approved; illicit
+NABQBYDEMLGCEO-UHFFFAOYSA-N,test,,,
+NDAUXUAQIAJITI-UHFFFAOYSA-N,test,Albuterol (salbutamol),tdc_lombardo,approved; vet_approved
+NIJJYAXOARWZEE-UHFFFAOYSA-N,test,Valproic Acid,tdc_lombardo,approved; investigational
+NJKDOADNQSYQEV-YUMQZZPRSA-N,test,,,
+NNJVILVZKWQKPM-UHFFFAOYSA-N,test,Lidocaine,tdc_lombardo,approved; vet_approved
+NPPQSCRMBWNHMW-UHFFFAOYSA-N,test,Meprobamate,tdc_lombardo,approved; illicit
+NTHPAPBPFQJABD-UHFFFAOYSA-N,test,,,
+NTHXOOBQLCIOLC-UHFFFAOYSA-N,test,Iohexol,tdc_lombardo,approved
+OGSPWJRAVKPPFI-UHFFFAOYSA-N,test,Alendronate,tdc_lombardo,approved
+OJLHWPALWODJPQ-UHFFFAOYSA-N,test,,,
+OLBCVFGFOZPWHH-UHFFFAOYSA-N,test,Propofol,tdc_lombardo,approved; investigational; vet_approved
+OOGJQPCLVADCPB-HXUWFJFHSA-N,test,Tolterodine,drugbank,approved; investigational
+OSCTXCOERRNGLW-VOTSOKGWSA-N,test,Idrocilamide,tdc_lombardo,
+OZLPUNFFCJDMJD-UHFFFAOYSA-N,test,Gallamine triethiodide,drugbank,approved
+PAFLSMZLRSPALU-UHFFFAOYSA-N,test,,,
+PAZJSJFMUHDSTF-UHFFFAOYSA-N,test,Alprenolol,tdc_lombardo,
+PBCZSGKMGDDXIJ-YVCRIDDQSA-N,test,,,
+PEZPMAYDXJQYRV-UHFFFAOYSA-N,test,Pixantrone,tdc_lombardo,approved; investigational
+PHIQHXFUZVPYII-ZCFIWIBFSA-N,test,Levocarnitine,drugbank,approved; investigational
+PJVWKTKQMONHTI-UHFFFAOYSA-N,test,Warfarin,tdc_lombardo,approved
+PJWPNDMDCLXCOM-UHFFFAOYSA-N,test,Encainide,tdc_lombardo,approved; investigational; withdrawn
+PTKSEFOSCHHMPD-SNVBAGLBSA-N,test,,,
+PVBQYTCFVWZSJK-UHFFFAOYSA-N,test,Mildronate,tdc_lombardo,
+PVCULFYROUOVGJ-UHFFFAOYSA-N,test,Laromustine,tdc_lombardo,
+PWKSKIMOESPYIA-UHFFFAOYSA-N,test,"Acetylcysteine, N-",tdc_lombardo,
+PZRHRDRVRGEVNW-UHFFFAOYSA-N,test,Milrinone,tdc_lombardo,approved
+QNQZBKQEIFTHFZ-UHFFFAOYSA-N,test,Dexloxiglumide,tdc_lombardo,
+QYSGYZVSCZSLHT-UHFFFAOYSA-N,test,Perflutren,drugbank,approved
+QZUDBNBUXVUHMW-UHFFFAOYSA-N,test,Clozapine,tdc_lombardo,approved
+RAPZEAPATHNIPO-UHFFFAOYSA-N,test,Risperidone,tdc_lombardo,approved; investigational
+REQCZEXYDRLIBE-UHFFFAOYSA-N,test,Procainamide,tdc_lombardo,approved
+RKFAZBXYICVSKP-AATRIKPKSA-N,test,Asarone,tdc_lombardo,
+RKWGIWYCVPQPMF-UHFFFAOYSA-N,test,Chlorpropamide,tdc_lombardo,approved; investigational
+RNLQIBCLLYYYFJ-UHFFFAOYSA-N,test,Amrinone,tdc_lombardo,approved
+RZVAJINKPMORJF-UHFFFAOYSA-N,test,Acetaminophen,tdc_lombardo,approved
+SGDBTWWWUNNDEQ-UHFFFAOYSA-N,test,Melphalan,tdc_lombardo,
+SGEGOXDYSFKCPT-UHFFFAOYSA-N,test,Vilazodone,drugbank,approved
+SLXKOJJOQWFEFD-UHFFFAOYSA-N,test,"Aminohexanoic acid, 6-",tdc_lombardo,approved; investigational
+SQVIAVUSQAWMKL-UHFFFAOYSA-N,test,Etilefrine,tdc_lombardo,approved; withdrawn
+SWHNZGMQMGFQGW-UHFFFAOYSA-N,test,GSK1322322,tdc_lombardo,
+TTWJBBZEZQICBI-UHFFFAOYSA-N,test,Metoclopramide,tdc_lombardo,approved; investigational
+UBQYURCVBFRUQT-UHFFFAOYSA-N,test,Deferoxamine,drugbank,approved; investigational
+UFAHZIUFPNSHSL-MRVPVSSYSA-N,test,,,
+UIKROCXWUNQSPJ-VIFPVBQESA-N,test,,,
+UISARWKNNNHPGI-UHFFFAOYSA-N,test,Terodiline,tdc_lombardo,
+UQLLWWBDSUHNEB-FQNRMIAFSA-N,test,,,
+USSIQXCVUWKGNF-UHFFFAOYSA-N,test,Methadone,tdc_lombardo,approved
+UXIGWFXRQKWHHA-UHFFFAOYSA-N,test,Iothalamic acid (Iothalamate),tdc_lombardo,approved
+VABCILAOYCMVPS-OAHLLOKOSA-N,test,,,
+VHYCDWMUTMEGQY-UHFFFAOYSA-N,test,Bisoprolol,tdc_lombardo,approved
+VLPIATFUUWWMKC-UHFFFAOYSA-N,test,Mexiletine,tdc_lombardo,approved; investigational
+VMWNQDUVQKEIOC-CYBMUJFWSA-N,test,Apomorphine,drugbank,approved; investigational
+VOBHXZCDAVEXEY-NBFOIZRFSA-N,test,,,
+VPPJLAIAVCUEMN-UHFFFAOYSA-N,test,Lacosamide,tdc_lombardo,
+VSNHCAURESNICA-UHFFFAOYSA-N,test,Hydroxyurea,tdc_lombardo,approved
+VVNCNSJFMMFHPL-UHFFFAOYSA-N,test,,,
+VWLHWLSRQJQWRG-UHFFFAOYSA-N,test,,,
+VYFYYTLLBUKUHU-UHFFFAOYSA-N,test,Dopamine,tdc_lombardo,approved
+WAEXFXRVDQXREF-UHFFFAOYSA-N,test,Vorinostat,tdc_lombardo,approved; investigational
+WHJSFPCTWYLZRC-UHFFFAOYSA-N,test,Recainam,tdc_lombardo,
+WIIZWVCIJKGZOK-RKDXNWHRSA-N,test,Chloramphenicol,drugbank,approved; vet_approved
+WLMLBPXCIMUMPA-ZAEIKQDPSA-N,test,,,
+WNMJYKCGWZFFKR-UHFFFAOYSA-N,test,Alfuzosin,tdc_lombardo,approved; investigational
+WRUUGTRCQOWXEG-UHFFFAOYSA-N,test,Pamidronic acid (Pamidronate),tdc_lombardo,approved
+WTDRDQBEARUVNC-UHFFFAOYSA-N,test,Levodopa,tdc_lombardo,
+XADCESSVHJOZHK-UHFFFAOYSA-N,test,Meperidine,tdc_lombardo,approved
+XBGNERSKEKDZDS-UHFFFAOYSA-N,test,XR5000,tdc_lombardo,
+XBMIVRRWGCYBTQ-AVRDEDQJSA-N,test,Levacetylmethadol,drugbank,approved; investigational
+XJFMHMFFBSOEPR-DNZQAUTHSA-N,test,,,
+XLSYZSRXVVCHLS-UHFFFAOYSA-N,test,RGB-286638,tdc_lombardo,
+XOKCJXZZNAUIQN-IENPIDJESA-N,test,,,
+XQZXYNRDCRIARQ-UHFFFAOYSA-N,test,Iopamidol,tdc_lombardo,
+XSEUMFJMFFMCIU-UHFFFAOYSA-N,test,,,
+XSVMFMHYUFZWBK-NSHDSACASA-N,test,Rivastigmine,drugbank,approved; investigational
+XWLUWCNOOVRFPX-UHFFFAOYSA-N,test,Fosphenytoin,tdc_lombardo,approved; investigational
+XWRZKLKALVJDDS-UHFFFAOYSA-N,test,,,
+XWTYSIMOBUGWOL-UHFFFAOYSA-N,test,Terbutaline,tdc_lombardo,approved
+XXPANQJNYNUNES-UHFFFAOYSA-N,test,Nomifensine,tdc_lombardo,approved; withdrawn
+XYFPWWZEPKGCCK-UHFFFAOYSA-N,test,Ibrutinib,tdc_lombardo,
+XZMCDFZZKTWFGF-UHFFFAOYSA-N,test,Cyanamide,tdc_lombardo,
+XZWYZXLIPXDOLR-UHFFFAOYSA-N,test,Metformin,tdc_lombardo,approved
+YAKWPXVTIGTRJH-UHFFFAOYSA-N,test,,,
+YCPOZVAOBBQLRI-WDSKDSINSA-N,test,Treosulfan,drugbank,approved; investigational
+YDDMIZRDDREKEP-HWTBNCOESA-N,test,Lurbinectedin,drugbank,approved; investigational
+YRYJJIXWWQLGGV-ZWKOTPCHSA-N,test,,,
+YTGJWQPHMWSCST-UHFFFAOYSA-N,test,Tiopronin,tdc_lombardo,approved; investigational
+YVPYQUNUQOZFHG-UHFFFAOYSA-N,test,Diatrizoic Acid (Amidotrizoate),tdc_lombardo,approved; vet_approved
+YXBUQQDFTYOHQI-UHFFFAOYSA-N,test,Pseudohypericin,tdc_lombardo,
+ZBMZVLHSJCTVON-UHFFFAOYSA-N,test,Sotalol,tdc_lombardo,approved
+ZGXJTSGNIOSYLO-UHFFFAOYSA-N,test,Aminolevulinic acid,tdc_lombardo,approved
+ZHXUEUKVDMWSKV-UHFFFAOYSA-N,test,Tebufelone,tdc_lombardo,
+ZJAOAACCNHFJAH-UHFFFAOYSA-N,test,Foscarnet,tdc_lombardo,approved
+ZKZFPRUSWCYSGT-UHFFFAOYSA-N,test,Mazapertine,tdc_lombardo,
+ZMQRJWIYMXZORG-DSWNLJKISA-N,test,,,
+ZNEWHQLOPFWXOF-UHFFFAOYSA-N,test,Mesna,tdc_lombardo,approved; investigational
+ZYOJXUNLLOBURP-UHFFFAOYSA-N,test,,,
+ZZKNRXZVGOYGJT-UHFFFAOYSA-N,test,Sparfosic acid,tdc_lombardo,
+ZZVUWRFHKOJYTH-UHFFFAOYSA-N,test,Diphenhydramine,tdc_lombardo,approved

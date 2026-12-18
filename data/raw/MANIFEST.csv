@@ -3,3 +3,4 @@ vdss_lombardo.tab,VDss_Lombardo,https://dataverse.harvard.edu/api/access/datafil
 clearance_hepatocyte_az.tab,Clearance_Hepatocyte_AZ,https://dataverse.harvard.edu/api/access/datafile/4266187,2c217f46600c22e107b72faa2bfb1d9bf799213aee47b601f6e0d6d73b68f274,91565,2026-12-18
 half_life_obach.tab,Half_Life_Obach,https://dataverse.harvard.edu/api/access/datafile/4266799,79fb8c943b64a9488bce588d747b59af1a782f1ce46bc51137c61fb895ede1df,53583,2026-12-18
 lombardo2018_human_pk.csv,Lombardo2018_Human_PK,https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/Human_PK_data.csv,2e4140dbd0a34970a91643feb13b9ddfb469bf5934e3c6f2b44f2500bd1840de,174375,2026-12-18
+drugbank_structure_links.csv,DrugBank_Structure_Links,https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/structure_links5_1_9.csv,f78a08ea66a9241e9b90c7de041e0b899ebe9eb320d3bad30c015aea40f8c506,936403,2026-12-18
