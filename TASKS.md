@@ -1,0 +1,102 @@
+# Tasks
+
+The single place that says what is done and what is next. Keep it honest —
+a ticked box means the code is on `main` and `make test` is green with it.
+
+**How to use it.** Before you start, read [WORKFLOW.md](WORKFLOW.md). Then:
+pull, tick the box you are starting with `[~]`, do the work, tick it `[x]`
+in the **same commit** as the code. One person per task.
+
+```
+[ ]  not started        [~]  in progress, with your initials: [~ P2]
+[x]  done and on main   [!]  blocked - say what on the line below
+```
+
+Owners come from CLAUDE.md section 5. **Do not start a task owned by
+somebody else** — ask them. Fixing a one-line bug in their file is fine;
+rewriting it is not.
+
+---
+
+## Milestones
+
+- [ ] **15 Jan 2027** — integration passes from P1 to P2 (CLAUDE.md section 5)
+- [ ] **14 Jan 2027** — every box in the handover checklist at the end of
+      `DECISIONS.md` is true
+- [ ] **1 Mar 2027** — submission
+
+---
+
+## Track A · data, leakage, frozen splits — P1
+
+- [x] Pull the raw datasets — `scripts/01_pull_data.py`
+- [x] Standardise: salt strip, MolVS, InChIKey, 900 Da cutoff, dedupe —
+      `scripts/02_standardize.py`
+- [x] Freeze the splits, 70/15/15, seed 20261218 — `scripts/03_make_splits.py`,
+      recorded in `DECISIONS.md` D-013
+- [x] Settle the clearance source — `DECISIONS.md` D-012
+- [ ] Decide the stereoisomer question: full InChIKey or first 14 characters
+      (`INCHIKEY_MATCH_CHARS`). Open since D-004 — decide once, record it
+- [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
+      sits in `train.csv` or `calib.csv` (the splits already allow for this)
+
+## Track C · structure to CL and VDss — P2
+
+Spec and build order are in the docstring of `src/mol2pat/predict.py`.
+Read the expectation setting there before you start: **R² ≈ 0.5 on
+clearance is success.**
+
+- [ ] Morgan fingerprint + random forest baseline — `fit_baseline()`.
+      Two days. Do this first, it gives you a number to beat
+- [ ] Chemprop v2 D-MPNN on the frozen splits — `fit_chemprop_ensemble()`
+- [ ] Ensemble of 5–10 seeds; the spread is what the calibration consumes
+- [ ] Wire up `predict_params()` and delete `_mock_predict`
+- [ ] Optional: concatenate RDKit descriptors (Li 2024 found it helped)
+- [ ] Report test R² for `cl` and `vdss`, with the commit hash
+- [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
+      multi-task with fraction-unbound and Caco-2 rather than tuning further
+
+## Track D · simulator and calibration — P3
+
+- [x] One-compartment IV simulator — `simulate()`, `auc_iv()`, `cmax_iv()`
+- [x] Virtual patient population — `sample_population()`,
+      `simulate_population()`
+- [x] Split conformal at the endpoint — `conformal_quantile()`,
+      `conformal_interval()`
+- [x] Normalised (molecule-varying) conformal — `normalised_conformal_quantile()`
+- [ ] Two-compartment extension, **only if time allows** (D-002)
+
+## Track B · profiles, metrics, agent — P4
+
+- [ ] Curate `data/profiles/profiles.csv` — **only for compounds in
+      `data/splits/test.csv`**. Picking any other compound breaks I-3.
+      185 to choose from. Columns: `inchikey, name, time_h, conc_ng_ml,
+      dose_mg_kg, infusion_min, source`
+- [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
+- [ ] Agent that declines to rank wide-interval compounds —
+      `rank_compounds()`, weeks 5–7
+- [ ] Measure the agent's false-accept rate on deliberately out-of-domain
+      compounds
+- [ ] Pin the `anthropic` version in `requirements.txt` when the agent starts
+
+## Integration · everyone, driven by the integration owner
+
+- [x] `make pipeline` runs end to end on mock predictions
+- [ ] Same, on real predictions from Track C
+- [ ] **The headline result:** empirical coverage against the measured
+      profiles, reported separately from the population band (I-7)
+- [ ] Week-7 ablation: calibrating the endpoint vs propagating parameter
+      intervals (D-001). This figure is the contribution
+- [ ] Report constant-width vs normalised conformal side by side (trap T-6)
+- [ ] Report how coverage degrades out-of-distribution (trap T-8). This is
+      a finding, not a defect
+
+---
+
+## Needs a decision from both leads
+
+- [ ] `README.md`'s layout block and `CLAUDE.md` section 5 disagree about
+      who owns `conformal.py`, `simulate.py` and `evaluate.py`. This file
+      follows CLAUDE.md. Settle it and make the two match
+- [ ] Nothing has been reported against the frozen splits yet, so now is the
+      last cheap moment to object to them (D-013)

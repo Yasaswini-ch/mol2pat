@@ -266,6 +266,8 @@ else — every claim in them has a closed form and is tested against it.
   reason, in the same commit.
 - When adding a decision that would be expensive to reverse, append an entry
   to `DECISIONS.md` using the template at its end.
+- `TASKS.md` is the task board: tick the box in the same commit as the code.
+  `WORKFLOW.md` is the team routine — pull, branch, test, push.
 
 ---
 

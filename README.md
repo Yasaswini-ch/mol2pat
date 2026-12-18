@@ -30,24 +30,28 @@ git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 make test          # 39 tests, no data needed
-make data          # Track A: pull, standardise, split  (not yet implemented)
+make data          # pull, standardise, split
 ```
 
 PyTDC is not a dependency: `make data` downloads TDC's files straight from
 Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
 `DECISIONS.md` D-011.
 
-`make test` passes on a clean clone today. The simulator and the conformal
-machinery are complete and validated against closed forms; the predictor and
-the data pipeline are stubs with contracts.
+`make test` passes on a clean clone today. The data pipeline, the simulator
+and the conformal machinery are complete; the predictor and the agent are
+stubs with contracts.
+
+**Working on this project?** [WORKFLOW.md](WORKFLOW.md) is the routine — pull
+first, branch, test, push. [TASKS.md](TASKS.md) is what is done and what is
+next. Read both before your first commit.
 
 ## Layout
 
 ```
 src/mol2pat/
   types.py        shared types, frozen units            P1
-  data.py         dataset loading, frozen splits        P1   stub
-  standardize.py  InChIKey standardisation, leakage     P1   stub
+  data.py         dataset loading, frozen splits        P1   DONE
+  standardize.py  InChIKey standardisation, leakage     P1   DONE
   predict.py      structure -> CL, VDss                 P2   stub
   conformal.py    split conformal at the endpoint       P4   DONE
   simulate.py     one-compartment IV simulator          P4   DONE
@@ -57,7 +61,7 @@ src/mol2pat/
 tests/            run with `make test`
 scripts/          numbered, run in order
 data/raw/         append-only, never edit in place
-data/splits/      frozen in week 3, committed
+data/splits/      FROZEN, committed - never regenerate
 data/profiles/    curated concentration-time curves     P3
 ```
 
