@@ -50,6 +50,25 @@ def test_scaffolds_do_not_cross_splits():
     assert not scaffolds["calib"] & scaffolds["test"]
 
 
+def test_stereoisomers_never_cross_splits():
+    """Enantiomers must share a split, or an achiral model tests on training data.
+
+    We keep stereoisomers as distinct compounds (D-015). That is only safe
+    because the scaffold split ignores chirality, so a stereoisomer pair
+    always lands together. This asserts it rather than assuming it.
+    """
+    parts = _load()
+    split_of_block: dict[str, str] = {}
+    offenders = []
+    for name, part in parts.items():
+        for key in part["inchikey"]:
+            block = key[:14]
+            seen = split_of_block.setdefault(block, name)
+            if seen != name:
+                offenders.append((block, seen, name))
+    assert not offenders, f"stereoisomer groups split across sets: {offenders[:5]}"
+
+
 def test_targets_are_log10_and_physiologically_sane():
     """CL in log10 L/h/kg and VDss in log10 L/kg, per invariant I-5.
 

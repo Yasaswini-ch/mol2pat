@@ -278,6 +278,44 @@ rule did not loosen; it now matches the code.
 
 ---
 
+## D-015 · Stereoisomers stay distinct; the full InChIKey is the match key
+**Date** 2026-12-18 · **Status** FROZEN · **Decided by** P1
+
+`INCHIKEY_MATCH_CHARS = 27` — the whole key. Stereoisomers are separate
+compounds for deduplication, and both are kept. This settles the question
+left open in D-004.
+
+**Why.** Two reasons, both measured on the frozen splits.
+
+1. *They are not the same compound.* Of 1218 compounds, 24 share a
+   first-block (connectivity) InChIKey with another, in 12 groups. Their
+   clearances differ by a median of 0.14 log10 units, and in 4 of the 12
+   groups by more than 2-fold, up to 3.1-fold. Collapsing them would mean
+   either discarding a real human measurement or averaging two — and
+   averaging duplicates is exactly what `reconcile_duplicates` refuses to
+   do. Enantiomers genuinely differ in clearance; that is pharmacology, not
+   noise.
+2. *The leakage risk that motivated the 14-character option is already
+   handled, structurally.* The worry was a model trained on one enantiomer
+   and tested on the other, which for any achiral featurisation — a Morgan
+   fingerprint with `useChirality=False`, say — is testing on training data.
+   It cannot happen here: the split groups by Bemis-Murcko scaffold computed
+   with `includeChirality=False`, so stereoisomers always share a scaffold
+   and always land in the same split. Measured: 0 of the 12 groups span more
+   than one split.
+
+**Rejected.** Matching on the first 14 characters. It buys protection we
+already have by construction, and pays for it by throwing away 12 pairs of
+genuinely distinct measurements.
+
+**Consequence.** `tests/test_splits.py::test_stereoisomers_never_cross_splits`
+asserts point 2, so the guarantee is checked rather than assumed. If anyone
+ever builds splits by a method that does not group on an achiral scaffold —
+a random split, for instance — that test fails, and this decision has to be
+revisited before it does.
+
+---
+
 ## Template for new entries
 
 ```

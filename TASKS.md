@@ -35,8 +35,8 @@ rewriting it is not.
 - [x] Freeze the splits, 70/15/15, seed 20261218 — `scripts/03_make_splits.py`,
       recorded in `DECISIONS.md` D-013
 - [x] Settle the clearance source — `DECISIONS.md` D-012
-- [ ] Decide the stereoisomer question: full InChIKey or first 14 characters
-      (`INCHIKEY_MATCH_CHARS`). Open since D-004 — decide once, record it
+- [x] Decide the stereoisomer question: full InChIKey kept, stereoisomers
+      stay distinct — `DECISIONS.md` D-015
 - [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
       sits in `train.csv` or `calib.csv` (the splits already allow for this)
 
