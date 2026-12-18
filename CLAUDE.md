@@ -65,9 +65,14 @@ against it. If more data arrives, that is a new experiment under a new name.
 
 ### I-3. Evaluation compounds are removed from training by InChIKey
 
-TDC's clearance and VDss sets derive from Lombardo 2018 — the same source as
-our evaluation drugs. Without deduplication we test on training data.
+Our CL and VDss both come from Lombardo 2018 — the same source as our
+evaluation drugs. Without deduplication we test on training data.
 `tests/test_leakage.py` asserts this. Never weaken or skip that assertion.
+
+TDC's `VDss_Lombardo` shares that lineage. TDC's clearance sets do **not**:
+`Clearance_Hepatocyte_AZ` and `Clearance_Microsome_AZ` are AstraZeneca in
+vitro assays, in different units, and are never a source for either target.
+See `DECISIONS.md` D-012.
 
 ### I-4. The calibration split is disjoint from train and test
 
@@ -85,11 +90,20 @@ Split conformal has no guarantee otherwise. If any code path trains on
 | Infusion | minutes | linear |
 | Dose | mg/kg, normalised to 1.0 | linear |
 
-Standard body weight 70 kg. `NG_PER_ML_FROM_MG_PER_L = 1000.0` in `types.py`
-is the only conversion constant; do not introduce another.
+Standard body weight 70 kg. The table above is how every quantity is held
+internally; converting happens only at a boundary — where data enters, or
+where a result is reported. Exactly two conversion constants exist, each
+used in exactly one place. Do not introduce a third.
 
-Sources disagree: Lombardo uses L/h/kg, several tools use mL/min/kg. The
-factor is 0.06 and getting it wrong is invisible and fatal.
+| Constant | Lives in | Applied |
+|---|---|---|
+| `NG_PER_ML_FROM_MG_PER_L = 1000.0` | `types.py` | mg/L to ng/mL, at reporting |
+| `CL_ML_MIN_KG_TO_L_H_KG = 0.06` | `data.py` | Lombardo's CL to ours, in `load_lombardo()` |
+
+Sources disagree: Lombardo reports CL in **mL/min/kg**, as do several tools;
+we store L/h/kg. The factor is 0.06 and getting it wrong is invisible and
+fatal, so `tests/test_splits.py` checks the split medians for exactly that
+slip. See `DECISIONS.md` D-012.
 
 ### I-6. `data/raw/` is append-only
 

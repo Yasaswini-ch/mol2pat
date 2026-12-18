@@ -252,6 +252,32 @@ future run.
 
 ---
 
+## D-014 · CLAUDE.md I-3 and I-5 corrected
+**Date** 2026-12-18 · **Status** ACCEPTED · **Decided by** P1
+
+The two factual errors that D-012 asked the leads to fix are now fixed in
+`CLAUDE.md`. This entry records what changed; D-012 stands as written.
+
+**I-3.** Was: "TDC's clearance and VDss sets derive from Lombardo 2018."
+Now: our CL and VDss both come from Lombardo 2018, `VDss_Lombardo` shares
+that lineage, and TDC's clearance sets do not - they are AstraZeneca in
+vitro assays and are never a source for either target.
+
+**I-5.** Was: "Lombardo uses L/h/kg" and "NG_PER_ML_FROM_MG_PER_L is the
+only conversion constant". Lombardo reports mL/min/kg. There are now
+exactly two conversion constants, tabulated in I-5 with where each is
+applied: `NG_PER_ML_FROM_MG_PER_L` in `types.py` at reporting, and
+`CL_ML_MIN_KG_TO_L_H_KG` in `data.py` at ingestion.
+
+**Why it matters.** I-5's own warning - the 0.06 factor is invisible and
+fatal - was being made harder to follow by a parenthetical that named the
+wrong unit for our own primary source.
+
+**Consequence.** A third conversion constant still needs both leads. The
+rule did not loosen; it now matches the code.
+
+---
+
 ## Template for new entries
 
 ```
