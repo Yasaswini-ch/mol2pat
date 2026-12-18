@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!--
+  Interactive explainer for review one. Published as a Claude artifact:
+  https://claude.ai/artifact/8fy54B8KAGAmVbBEseGFF4  (private to P1 until shared)
+
+  WARNING: the numbers below are COPIED from the committed results set, not
+  computed here. They were taken at commit 83b4e79, balanced split:
+
+    results/table1_accuracy.csv      R2, GMFE, within-2-fold
+    results/table2_coverage.csv      coverage, Wilson CIs, half-widths
+                                     (Q_CL = 0.941 and Q_VD = 0.830 below)
+    studies/split_degeneracy/        composition bars, v1 coverage toggle
+
+  The six example drugs are real test-set compounds; their observed and
+  predicted values came from predict_batch on the committed v2 model.
+
+  So this page can go stale. After `make results`, re-check DRUGS, Q_CL,
+  Q_VD, the tiles and the calibration data against those files. If it keeps
+  drifting, generate it from them instead of maintaining it by hand.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecule to patient, review one</title>
+<meta name="claude:search" content="An interactive explainer for a final-year project that predicts human pharmacokinetic concentration-time curves from molecular structure with a calibrated confidence interval. Drag clearance and volume sliders, or pick a real drug, and watch the curve, the AUC interval and the half-life respond. Shows measured results: accuracy, conformal coverage, and a methods finding about degenerate scaffold splits. Reads like a progress review or lab presentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Clinical paper: warm off-white, ink, a clinical teal accent, amber for
+     "assumed", rust for "not guaranteed". Layout: single reading column,
+     full-bleed interactive panels. */
+  --bg:#f7f5f1; --surface:#ffffff; --sunken:#efece6;
+  --ink:#1a1d1c; --ink-soft:#5d6360; --hair:#ddd8ce;
+  --accent:#0f6f6a; --accent-soft:#d6e8e6;
+  --warn:#9a6a12; --warn-soft:#f6ead2;
+  --bad:#a4442c; --bad-soft:#f6ddd4;
+  --display:'Fraunces',Georgia,serif; --body:'Inter',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15181a; --surface:#1d2124; --sunken:#262b2e;
+    --ink:#eceae5; --ink-soft:#a0a8a6; --hair:#363c40;
+    --accent:#4fb3ab; --accent-soft:#1d3c3a;
+    --warn:#d7a74b; --warn-soft:#3a2f1a;
+    --bad:#e08366; --bad-soft:#3d241c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15181a; --surface:#1d2124; --sunken:#262b2e;
+  --ink:#eceae5; --ink-soft:#a0a8a6; --hair:#363c40;
+  --accent:#4fb3ab; --accent-soft:#1d3c3a;
+  --warn:#d7a74b; --warn-soft:#3a2f1a;
+  --bad:#e08366; --bad-soft:#3d241c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px}
+.col{max-width:660px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.08;letter-spacing:-.015em}
+h2{font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.2;margin-bottom:.5rem}
+h3{font-size:1.05rem;font-family:var(--body);font-weight:600}
+p{margin:0 0 1rem}
+a{color:var(--accent)}
+.eyebrow{font-size:.74rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 .75rem}
+.lede{font-size:1.1rem;color:var(--ink-soft)}
+header{padding:64px 0 40px;border-bottom:1px solid var(--hair)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:.84rem;
+  color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink);font-weight:600}
+section{padding:52px 0;border-bottom:1px solid var(--hair)}
+section:last-of-type{border-bottom:0}
+.panel{background:var(--surface);border:1px solid var(--hair);border-radius:12px;
+  padding:20px;margin-top:24px}
+.sim{display:grid;grid-template-columns:1fr 290px;gap:22px}
+@media(max-width:760px){.sim{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.chip{font:inherit;font-size:.82rem;padding:5px 11px;border-radius:999px;cursor:pointer;
+  background:var(--sunken);color:var(--ink);border:1px solid var(--hair)}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.ctl{display:block;margin-bottom:18px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font-size:.84rem;margin-bottom:5px}
+.ctl .row b{font-variant-numeric:tabular-nums;font-size:.95rem}
+.ctl .note{color:var(--ink-soft);font-size:.76rem}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+.readout{display:grid;gap:10px;margin-top:4px}
+.stat{background:var(--sunken);border-radius:9px;padding:11px 13px}
+.stat .k{font-size:.74rem;color:var(--ink-soft);display:flex;justify-content:space-between;
+  align-items:center;gap:8px}
+.stat .v{font-size:1.18rem;font-weight:600;font-variant-numeric:tabular-nums;margin-top:3px}
+.stat .sub{font-size:.76rem;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.tag{font-size:.63rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 6px;border-radius:4px;white-space:nowrap}
+.tag.ok{background:var(--accent-soft);color:var(--accent)}
+.tag.no{background:var(--bad-soft);color:var(--bad)}
+.tag.as{background:var(--warn-soft);color:var(--warn)}
+svg{display:block;width:100%;height:auto}
+.verdict{margin-top:14px;padding:11px 13px;border-radius:9px;font-size:.88rem;
+  border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink)}
+.verdict.miss{border-left-color:var(--bad);background:var(--bad-soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:24px 0}
+.tile{background:var(--surface);border:1px solid var(--hair);border-radius:11px;padding:15px}
+.tile .n{font-family:var(--display);font-size:1.85rem;font-weight:600;
+  font-variant-numeric:tabular-nums;line-height:1}
+.tile .l{font-size:.8rem;color:var(--ink-soft);margin-top:5px}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 9px;border-bottom:1px solid var(--hair)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.76rem;color:var(--ink-soft);font-weight:600}
+.scroll{overflow-x:auto}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:620px){.split{grid-template-columns:1fr}}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;border:1px solid var(--hair)}
+.bar i{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--ink-soft);margin-top:9px}
+.legend span{display:flex;align-items:center;gap:5px}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.callout{border-left:3px solid var(--warn);background:var(--warn-soft);padding:13px 15px;
+  border-radius:0 9px 9px 0;margin:20px 0;font-size:.92rem}
+ul.clean{margin:0 0 1rem;padding-left:1.15rem}
+ul.clean li{margin-bottom:.45rem}
+footer{padding:40px 0 70px;color:var(--ink-soft);font-size:.85rem}
+.toggle{display:inline-flex;background:var(--sunken);border-radius:8px;padding:3px;gap:3px}
+.toggle button{font:inherit;font-size:.82rem;padding:5px 13px;border:0;border-radius:6px;
+  background:transparent;color:var(--ink-soft);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:500;
+  box-shadow:0 1px 2px rgba(0,0,0,.08)}
+@media(prefers-reduced-motion:no-preference){
+  .animate{transition:d .18s ease,opacity .18s ease}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap col">
+    <p class="eyebrow">Final-year project &middot; review one</p>
+    <h1>From a molecule to a patient&rsquo;s blood concentration &mdash; with an interval we can defend</h1>
+    <p class="lede">Predicting a drug&rsquo;s concentration-time curve from its structure alone is well-trodden.
+    Our contribution is not the prediction. It is the interval around it, carried through to the curve, with its
+    coverage measured rather than asserted.</p>
+    <div class="meta">
+      <span><b>1218</b> compounds, human IV</span>
+      <span><b>852</b> train / <b>183</b> calibrate / <b>183</b> test</span>
+      <span><b>81</b> tests green</span>
+      <span>Stage 1 of 4 complete</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="col">
+      <p class="eyebrow">The idea, in one panel</p>
+      <h2>Two numbers set the whole curve</h2>
+      <p>A drug given intravenously falls away exponentially. Just two quantities decide the shape:
+      <b>clearance</b> (CL), how fast the body removes it, and <b>volume of distribution</b> (V), how widely it
+      spreads into tissue. Our model predicts those two from structure; the curve follows from arithmetic.</p>
+      <p>Pick a real drug from our test set, or drag the sliders. Watch which boxes stay green.</p>
+    </div>
+
+    <div class="panel">
+      <div class="chips" id="chips"></div>
+      <div class="sim">
+        <div>
+          <svg id="plot" viewBox="0 0 640 330" role="img" aria-labelledby="plotTitle">
+            <title id="plotTitle">Concentration against time, with the calibrated exposure interval</title>
+          </svg>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--accent)"></i>predicted curve</span>
+            <span><i class="sw" style="background:var(--ink-soft)"></i>measured (dashed)</span>
+            <span><i class="sw" style="background:var(--accent);opacity:.17"></i>envelope of the two intervals &mdash; <b>not</b> a guarantee at any one hour</span>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+
+        <div>
+          <label class="ctl">
+            <span class="row"><span>Clearance</span><b id="clOut"></b></span>
+            <input type="range" id="cl" min="-3.3" max="1.1" step="0.01" value="-0.312">
+            <span class="note">L/h/kg &middot; how fast it is removed</span>
+          </label>
+          <label class="ctl">
+            <span class="row"><span>Volume</span><b id="vdOut"></b></span>
+            <input type="range" id="vd" min="-1.3" max="1.4" step="0.01" value="0.155">
+            <span class="note">L/kg &middot; how far it spreads</span>
+          </label>
+
+          <div class="readout">
+            <div class="stat">
+              <span class="k">Total exposure, AUC <span class="tag ok">calibrated</span></span>
+              <span class="v" id="auc"></span>
+              <span class="sub" id="aucInt"></span>
+            </div>
+            <div class="stat">
+              <span class="k">Peak, C<sub>max</sub> <span class="tag ok">calibrated</span></span>
+              <span class="v" id="cmax"></span>
+              <span class="sub" id="cmaxInt"></span>
+            </div>
+            <div class="stat">
+              <span class="k">Concentration at 6 h <span class="tag no">no guarantee</span></span>
+              <span class="v" id="c6"></span>
+              <span class="sub">depends on CL <i>and</i> V together</span>
+            </div>
+            <div class="stat">
+              <span class="k">Half-life <span class="tag as">derived</span></span>
+              <span class="v" id="thalf"></span>
+              <span class="sub">ln2 &times; V / CL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="callout">
+        <b>The subtlety the whole project turns on.</b> AUC is <i>Dose/CL</i> and peak is <i>Dose/V</i> &mdash;
+        each depends on one parameter, so an interval on that parameter carries across exactly. But the
+        concentration at any particular hour depends on both at once, and two valid intervals do not combine into
+        a valid one. That is why the 6-hour box is marked honestly. Getting a guarantee there needs calibrating
+        against measured curves directly, which is the next stage.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="col">
+      <p class="eyebrow">Does the interval keep its promise?</p>
+      <h2>Claim 90%, deliver 91.8%</h2>
+      <p>An interval is only worth something if it covers the truth as often as it says. We measured it on 183
+      held-out drugs the model never saw. A perfectly honest method sits on the diagonal.</p>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <h3 style="margin:0">Promised against delivered</h3>
+        <div class="toggle" role="group" aria-label="Which split">
+          <button id="tB" aria-pressed="true">Balanced split</button>
+          <button id="tA" aria-pressed="false">First split</button>
+        </div>
+      </div>
+      <svg id="cal" viewBox="0 0 640 300" role="img" aria-labelledby="calTitle">
+        <title id="calTitle">Promised coverage against delivered coverage</title>
+      </svg>
+      <div class="legend"><span>Bars show how precisely 183 drugs can pin the number down: about &plusmn;4 points.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="col">
+      <p class="eyebrow">A finding we did not expect</p>
+      <h2>Our first split passed its own test and was still broken</h2>
+      <p>The standard check on a chemistry split asks whether any molecular scaffold appears on both sides.
+      Ours passed. It was still unusable: nearly half the test set shared a single benzene core, and every
+      chain-shaped molecule in the dataset landed in test with none in training.</p>
+      <p>The check asks whether scaffolds <i>cross</i> the split. It never asks how they are <i>spread</i>
+      within it.</p>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3>First split &mdash; test set</h3>
+        <div class="bar" id="barA"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--bad)"></i>one benzene core, 89</span>
+          <span><i class="sw" style="background:var(--warn)"></i>chain-shaped, 40</span>
+          <span><i class="sw" style="background:var(--accent)"></i>everything else, 56</span>
+        </div>
+        <p style="font-size:.88rem;color:var(--ink-soft);margin:12px 0 0">
+          45 distinct scaffolds. Training had none of the chain-shaped molecules at all, so 22% of this test set
+          was guesswork.</p>
+      </div>
+      <div class="panel">
+        <h3>Balanced split &mdash; test set</h3>
+        <div class="bar" id="barB"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--accent)"></i>122 scaffolds, largest 9</span>
+        </div>
+        <p style="font-size:.88rem;color:var(--ink-soft);margin:12px 0 0">
+          Oversized groups go to training first; chain-shaped molecules are keyed individually instead of being
+          treated as one giant family.</p>
+      </div>
+    </div>
+    <div class="col">
+      <p style="margin-top:22px">The cost was not merely a worse score. On the first split the 90% interval
+      delivered <b>84.9%</b> &mdash; the guarantee itself was failing, quietly, because the calibration set and
+      the test set were not drawn from the same chemistry. Same model, same code, balanced split:
+      <b>91.8%</b>.</p>
+      <p>We have not switched the project over. The original split stays frozen and the decision sits with the
+      project lead, which is how the team agreed to handle anything expensive to reverse.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="col">
+      <p class="eyebrow">Where we actually are</p>
+      <h2>Measured, not estimated</h2>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="n">0.34</div><div class="l">R&sup2; on clearance<br>(0.46 on volume)</div></div>
+      <div class="tile"><div class="n">91.8%</div><div class="l">delivered at a 90% promise</div></div>
+      <div class="tile"><div class="n">8.7&times;</div><div class="l">interval width, either side</div></div>
+      <div class="tile"><div class="n">50.3%</div><div class="l">clearance within 2-fold</div></div>
+    </div>
+    <div class="col">
+      <h3 style="margin-bottom:.5rem">What is honest about these</h3>
+      <ul class="clean">
+        <li><b>The accuracy is below the published ceiling, and expected to be.</b> Literature reports
+        R&sup2; 0.48&ndash;0.55 on clearance, mostly from graph neural networks on easier random splits. Ours is a
+        fingerprint baseline on a deliberately harder chemistry split. The neural ensemble is next.</li>
+        <li><b>The intervals are wide.</b> 8.7-fold either side is broader than our proposal anticipated. Width
+        is set by how large the errors are, so it narrows only when accuracy improves. We will not narrow it by
+        weakening the guarantee, which would destroy the only thing we are claiming.</li>
+        <li><b>This is the parameter tier, not the headline.</b> Coverage of the <i>curve itself</i> against
+        measured patient data is the real target, and needs hand-curated published profiles we are still
+        collecting.</li>
+        <li><b>Every number here regenerates from one command</b> and is stamped with the code version that
+        produced it. A number without that stamp does not go in the report.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap col">
+    <p class="eyebrow">Next</p>
+    <h2>Four things, in order</h2>
+    <ul class="clean">
+      <li><b>Graph neural network ensemble.</b> Timed on our real data: 3.3 minutes a model, about 17 minutes
+      for five. The compute is trivial; the value is a better-grounded spread for the calibration layer to
+      consume.</li>
+      <li><b>Curated human curves.</b> The gate on the headline result. Fewer than 40 would leave the coverage
+      number too imprecise to mean anything &mdash; we checked the arithmetic and wrote it into a test.</li>
+      <li><b>Calibrate on the curve directly</b>, which is what turns the green boxes above into a guarantee at
+      every time point.</li>
+      <li><b>The decision layer</b>, which reads the interval and declines to rank compounds it cannot separate.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap col">
+    Numbers from the committed results set, balanced split, baseline model. Coverage measured on 183 held-out
+    compounds; accuracy on the same. Example drugs are real test-set compounds with their published human values.
+  </div>
+</footer>
+
+<script>
+const DRUGS=[
+ {name:"Carvedilol",  clObs:-0.33, clPred:-0.312,vdObs:0.114, vdPred:0.155},
+ {name:"Midazolam",   clObs:-0.498,clPred:-0.685,vdObs:0.041, vdPred:0.124},
+ {name:"Diazepam",    clObs:-1.642,clPred:-0.892,vdObs:0.0,   vdPred:0.085},
+ {name:"Phenytoin",   clObs:-1.654,clPred:-0.824,vdObs:-0.367,vdPred:-0.167},
+ {name:"Clevidipine", clObs:0.93,  clPred:-0.517,vdObs:-0.237,vdPred:0.159},
+ {name:"Vismodegib",  clObs:-3.222,clPred:-1.167,vdObs:-0.638,vdPred:-0.027}
+];
+const Q_CL=0.941, Q_VD=0.830;          // 90% conformal half-widths, log10
+const DOSE=1.0, NG=1000.0;             // mg/kg, mg/L -> ng/mL
+const $=i=>document.getElementById(i);
+let picked=0;
+
+const fmt=v=>v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v.toFixed(3);
+function conc(cl,vd,t){return (DOSE/vd)*Math.exp(-(cl/vd)*t)*NG;}
+
+function cssv(n){return getComputedStyle(document.body).getPropertyValue(n).trim();}
+
+function drawCurve(){
+  const cl=10**(+$("cl").value), vd=10**(+$("vd").value);
+  const d=DRUGS[picked];
+  const W=640,H=330,L=54,R=14,T=16,B=40;
+  const tMax=24, c0=(DOSE/vd)*NG;
+  const hi=c0*(10**Q_VD);
+  const yTop=10**Math.ceil(Math.log10(hi)), yBot=yTop*1e-4;
+  const ly=v=>Math.log10(Math.max(v,yBot));
+  const X=t=>L+(t/tMax)*(W-L-R);
+  const Y=v=>T+(1-(ly(v)-ly(yBot))/(ly(yTop)-ly(yBot)))*(H-T-B);
+  const ink=cssv("--ink-soft"), hair=cssv("--hair"), ac=cssv("--accent");
+
+  let s=`<title id="plotTitle">Concentration against time with the calibrated exposure interval</title>`;
+  for(let k=0;k<=4;k++){
+    const y=T+k*(H-T-B)/4, val=10**(ly(yTop)-(k/4)*(ly(yTop)-ly(yBot)));
+    s+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="${hair}" stroke-width="1"/>`;
+    const lab=val>=1e6?(val/1e6)+"M":val>=1000?(val/1000)+"k":val>=1?String(Math.round(val)):
+      val.toPrecision(1);
+    s+=`<text x="${L-7}" y="${y+3.5}" text-anchor="end" font-size="10" fill="${ink}">${lab}</text>`;
+  }
+  for(let t=0;t<=24;t+=6){
+    s+=`<text x="${X(t)}" y="${H-18}" text-anchor="middle" font-size="10" fill="${ink}">${t} h</text>`;
+  }
+  s+=`<text x="${L-7}" y="${T-4}" text-anchor="end" font-size="9.5" fill="${ink}">ng/mL</text>`;
+
+  // Exposure band: valid because each bound is a monotone map of one parameter.
+  let up="",dn="";
+  for(let i=0;i<=120;i++){
+    const t=i*tMax/120;
+    up+=`${i?"L":"M"}${X(t).toFixed(1)},${Y(conc(cl/(10**Q_CL),vd/(10**Q_VD),t)).toFixed(1)}`;
+  }
+  for(let i=120;i>=0;i--){
+    const t=i*tMax/120;
+    dn+=`L${X(t).toFixed(1)},${Y(conc(cl*(10**Q_CL),vd*(10**Q_VD),t)).toFixed(1)}`;
+  }
+  s+=`<path d="${up}${dn}Z" fill="${ac}" opacity="0.17"/>`;
+
+  const line=(c,v,col,dash)=>{
+    let p="";
+    for(let i=0;i<=160;i++){const t=i*tMax/160;p+=`${i?"L":"M"}${X(t).toFixed(1)},${Y(conc(c,v,t)).toFixed(1)}`;}
+    return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${dash?1.8:2.4}"
+      ${dash?'stroke-dasharray="5 4"':''} stroke-linecap="round"/>`;
+  };
+  s+=line(10**d.clObs,10**d.vdObs,ink,true);
+  s+=line(cl,vd,ac,false);
+  s+=`<line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="${hair}"/>`;
+  s+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="${hair}"/>`;
+  $("plot").innerHTML=s;
+
+  const auc=DOSE/cl*NG, cmax=DOSE/vd*NG, th=Math.LN2*vd/cl;
+  $("clOut").textContent=fmt(cl)+" L/h/kg";
+  $("vdOut").textContent=fmt(vd)+" L/kg";
+  $("auc").textContent=fmt(auc)+" ng\u00b7h/mL";
+  $("aucInt").textContent="90%: "+fmt(auc/(10**Q_CL))+" to "+fmt(auc*(10**Q_CL));
+  $("cmax").textContent=fmt(cmax)+" ng/mL";
+  $("cmaxInt").textContent="90%: "+fmt(cmax/(10**Q_VD))+" to "+fmt(cmax*(10**Q_VD));
+  $("c6").textContent=fmt(conc(cl,vd,6))+" ng/mL";
+  $("thalf").textContent=th<1?(th*60).toFixed(0)+" min":fmt(th)+" h";
+
+  const err=Math.abs(Math.log10(cl)-d.clObs), inside=err<=Q_CL;
+  const fold=10**err;
+  const v=$("verdict");
+  v.className="verdict"+(inside?"":" miss");
+  v.innerHTML=inside
+    ? (fold<1.15
+      ? `<b>${d.name}:</b> clearance predicted almost exactly, and the measured value sits well inside the
+         90% interval. The interval is still this wide, because it has to be honest about the drugs below too.`
+      : `<b>${d.name}:</b> the point estimate is off by ${fold.toFixed(1)}-fold on clearance, and the measured
+         value still falls inside the 90% interval. That is the interval doing its job.`)
+    : `<b>${d.name}:</b> off by ${fold.toFixed(1)}-fold &mdash; outside the interval. About 8 in 100 land here,
+       which is exactly what a 90% promise means. ${d.name==="Clevidipine"
+       ? "It is broken down by enzymes in the blood itself, which structure alone does not reveal."
+       : "Its very slow clearance is driven by protein binding a fingerprint cannot see."}`;
+}
+
+function drawCal(which){
+  const data={
+    B:{cl:[[.70,.678,.607,.741],[.80,.820,.758,.869],[.90,.918,.869,.950],[.95,.967,.930,.985]]},
+    A:{cl:[[.70,.676,.606,.739],[.80,.735,.667,.793],[.90,.849,.793,.893],[.95,.946,.903,.970]]}
+  }[which].cl;
+  const W=640,H=300,L=52,R=16,T=14,B=38;
+  const X=v=>L+((v-.65)/(.35))*(W-L-R), Y=v=>T+(1-(v-.60)/(.42))*(H-T-B);
+  const ink=cssv("--ink-soft"),hair=cssv("--hair"),ac=cssv("--accent"),bad=cssv("--bad");
+  const good=which==="B";
+  let s=`<title id="calTitle">Promised coverage against delivered coverage</title>`;
+  s+=`<path d="M${X(.65)},${Y(.65)}L${X(1)},${Y(1)}L${X(1)},${Y(.60)}L${X(.65)},${Y(.60)}Z"
+      fill="${ink}" opacity="0.07"/>`;
+  s+=`<line x1="${X(.65)}" y1="${Y(.65)}" x2="${X(.99)}" y2="${Y(.99)}" stroke="${ink}"
+      stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  [.7,.8,.9,1].forEach(g=>{
+    s+=`<line x1="${X(g)}" y1="${T}" x2="${X(g)}" y2="${H-B}" stroke="${hair}"/>`;
+    s+=`<text x="${X(g)}" y="${H-16}" text-anchor="middle" font-size="10.5" fill="${ink}">${(g*100).toFixed(0)}%</text>`;
+    s+=`<line x1="${L}" y1="${Y(g)}" x2="${W-R}" y2="${Y(g)}" stroke="${hair}"/>`;
+    s+=`<text x="${L-7}" y="${Y(g)+3.5}" text-anchor="end" font-size="10.5" fill="${ink}">${(g*100).toFixed(0)}%</text>`;
+  });
+  s+=`<text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="10.5" fill="${ink}">what the interval promises</text>`;
+  const col=good?ac:bad;
+  let path="";
+  data.forEach(([nom,emp,lo,hi],i)=>{
+    path+=`${i?"L":"M"}${X(nom)},${Y(emp)}`;
+    s+=`<line x1="${X(nom)}" y1="${Y(lo)}" x2="${X(nom)}" y2="${Y(hi)}" stroke="${col}" stroke-width="1.4"/>`;
+    s+=`<line x1="${X(nom)-4}" y1="${Y(lo)}" x2="${X(nom)+4}" y2="${Y(lo)}" stroke="${col}" stroke-width="1.4"/>`;
+    s+=`<line x1="${X(nom)-4}" y1="${Y(hi)}" x2="${X(nom)+4}" y2="${Y(hi)}" stroke="${col}" stroke-width="1.4"/>`;
+  });
+  s=s.replace("</title>","</title>")+`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
+  data.forEach(([nom,emp])=>{
+    s+=`<circle cx="${X(nom)}" cy="${Y(emp)}" r="4.6" fill="${col}" stroke="${cssv("--surface")}" stroke-width="1.6"/>`;
+  });
+  const p90=data[2];
+  s+=`<text x="${L+8}" y="${T+16}" font-size="12.5" font-weight="600" fill="${cssv("--ink")}">
+      ${good?"Balanced split":"First split"}: promises 90%, delivers ${(p90[1]*100).toFixed(1)}%</text>`;
+  s+=`<text x="${L+8}" y="${T+33}" font-size="11" fill="${ink}">${good
+      ?"Keeps its promise at every level."
+      :"Five points short. The guarantee is failing."}</text>`;
+  s+=`<text x="${W-R-6}" y="${H-B-7}" text-anchor="end" font-size="10" font-style="italic" fill="${ink}">covers less than it claims</text>`;
+  $("cal").innerHTML=s;
+}
+
+DRUGS.forEach((d,i)=>{
+  const b=document.createElement("button");
+  b.className="chip"; b.type="button"; b.textContent=d.name;
+  b.setAttribute("aria-pressed", i===0?"true":"false");
+  b.onclick=()=>{
+    picked=i;
+    [...document.querySelectorAll("#chips .chip")].forEach((c,j)=>
+      c.setAttribute("aria-pressed", j===i?"true":"false"));
+    $("cl").value=d.clPred; $("vd").value=d.vdPred; drawCurve();
+  };
+  $("chips").appendChild(b);
+});
+$("cl").oninput=$("vd").oninput=drawCurve;
+$("tB").onclick=()=>{$("tB").setAttribute("aria-pressed","true");$("tA").setAttribute("aria-pressed","false");drawCal("B");};
+$("tA").onclick=()=>{$("tA").setAttribute("aria-pressed","true");$("tB").setAttribute("aria-pressed","false");drawCal("A");};
+
+$("barA").innerHTML=`<i style="flex:89;background:var(--bad)"></i><i style="flex:40;background:var(--warn)"></i><i style="flex:56;background:var(--accent)"></i>`;
+$("barB").innerHTML=Array.from({length:26},(_,i)=>
+  `<i style="flex:${i<4?9-i:Math.max(1,6-Math.floor(i/4))};background:var(--accent);opacity:${1-i*0.028}"></i>`).join("");
+
+drawCurve(); drawCal("B");
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{drawCurve();drawCal($("tB").getAttribute("aria-pressed")==="true"?"B":"A");});
+</script>
+</body>
+</html>

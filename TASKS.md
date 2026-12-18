@@ -134,6 +134,17 @@ clearance is success.**
 
 ---
 
+## Reviews and write-ups
+
+- [x] **Review one explainer** — `review/index.html`, an interactive page:
+      live PK simulator over six real test drugs, the calibration plot with
+      a first-split/balanced-split toggle, and the split-degeneracy bars.
+      Published as a Claude artifact, private to P1 until shared.
+      Its numbers are COPIED from `results/` and `studies/`, so re-check it
+      after `make results` — the file header lists exactly which values
+
+---
+
 ## Needs a decision from both leads
 
 - [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as
