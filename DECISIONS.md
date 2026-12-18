@@ -441,6 +441,40 @@ starts.
 
 ---
 
+## D-019 · rdkit bumped to 2024.9.6 for Python 3.13
+**Date** 2026-12-18 · **Status** ACCEPTED · **Decided by** P1
+
+`requirements.txt` pins `rdkit==2024.9.6`, was `2024.3.5`.
+
+**Why, precisely.** Not because 2024.3.5 was missing from PyPI - it is
+there, 25 files. It ships wheels for cp38 to cp312 only. 2024.9.6 ships
+cp39 to cp313. Anyone installing under **Python 3.13** gets "no matching
+distribution found", which reads like the version does not exist. The pin
+was fine; the Python version was the problem.
+
+**Checked before bumping, because this pin decides the splits.** rdkit does
+the standardisation, the InChIKeys and the Murcko scaffolds the frozen
+splits were built from (I-2, D-013). A version that standardised even
+slightly differently would mean the splits could no longer be reproduced,
+and that new compounds would key differently from the frozen ones. Re-ran
+the whole pipeline under 2024.9.6 against the committed splits:
+
+| check | result |
+|---|---|
+| stored SMILES giving a different InChIKey | 0 of 1218 |
+| stored SMILES not stable under re-standardisation | 0 |
+| scaffold groups spanning more than one split | 0 |
+| compounds kept by a full rebuild | 1218, identical set |
+
+Nothing moved, so the splits stay valid and stay frozen.
+
+**Consequence.** Anyone already working can keep Python 3.12; 3.13 now works
+too. If rdkit is ever bumped again, repeat that four-row check before
+committing. A bump that changes one InChIKey silently decouples new data
+from the frozen splits.
+
+---
+
 ## Template for new entries
 
 ```

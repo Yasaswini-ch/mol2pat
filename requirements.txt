@@ -7,7 +7,7 @@ matplotlib==3.9.2
 pytest==8.3.3
 
 # Chemistry and ML - Track A and Track C
-rdkit==2024.3.5
+rdkit==2024.9.6  # 2024.3.5 has no cp313 wheel (DECISIONS.md D-019)
 molvs==0.1.1
 # PyTDC lives in requirements-data.txt: every release caps numpy<2 and
 # rdkit<2024.3.1, so it cannot share this environment (DECISIONS.md D-011).
