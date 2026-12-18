@@ -115,6 +115,29 @@ def murcko_scaffold(smiles: str) -> str:
         return ""
 
 
+def split_group_key(smiles: str, inchikey: str) -> str:
+    """The unit a split assigns as a whole: scaffold, or acyclic identity.
+
+    `murcko_scaffold` returns "" for every molecule with no ring system,
+    which lumps unrelated acyclic structures into one enormous group. In
+    the first split that put all 40 acyclic compounds in test and none in
+    train (D-020). Here each acyclic molecule is keyed by its own
+    connectivity block instead, so they distribute.
+
+    Stereoisomers still group together either way: they share a scaffold
+    when cyclic (Murcko ignores chirality), and share an InChIKey
+    connectivity block when not. That matters — two enantiomers differ in a
+    handful of fingerprint bits, so splitting them across train and test
+    would be a near-duplicate leak. Note this is the FIRST BLOCK, not
+    `match_key`, which is the full key and deliberately tells
+    stereoisomers apart for identity and deduplication (D-015).
+    """
+    scaffold = murcko_scaffold(smiles)
+    if scaffold:
+        return scaffold
+    return f"acyclic:{str(inchikey).split('-')[0]}"
+
+
 def standardize_table(frame, smiles_col: str = "smiles"):
     """Standardise a table of structures.
 

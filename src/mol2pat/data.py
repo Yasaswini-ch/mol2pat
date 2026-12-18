@@ -71,6 +71,9 @@ CL_ML_MIN_KG_TO_L_H_KG = 0.06
 
 MANIFEST = RAW / "MANIFEST.csv"
 
+# The v2 experiment of D-021. data/splits/ stays frozen and untouched.
+SPLITS_BALANCED = DATA / "splits_scaffold_balanced"
+
 SPLIT_FRACTIONS = {"train": 0.70, "calib": 0.15, "test": 0.15}
 SPLIT_SEED = 20261218  # record any change in DECISIONS.md
 
@@ -210,6 +213,54 @@ def load_lombardo():
     ).reset_index(drop=True)
 
 
+# A group larger than this share of the smallest split would dominate it, so
+# it goes to train first. Anything from 0.10 to 0.35 gives the identical
+# split on this dataset, so the value is not knife-edge; 0.25 is the middle
+# of that plateau. See DECISIONS.md D-021.
+MAX_GROUP_SHARE_OF_SPLIT = 0.25
+
+
+def _assign_scaffold_groups_balanced(group_keys, fractions, seed):
+    """Size-aware assignment. The v2 experiment; see DECISIONS.md D-021.
+
+    Same guarantee as the greedy version — a group is never divided, so a
+    test molecule never shares a core with a training one — but a group too
+    big to fit in a small split goes to train before anything is placed,
+    instead of swallowing a whole split.
+
+    Without that, the two largest groups filled the 15% test share by
+    themselves and left it with 45 scaffolds against train's 641 (D-020).
+    This is the standard "scaffold balanced" approach.
+    """
+    import numpy as np
+
+    groups: dict[str, list[int]] = {}
+    for i, key in enumerate(group_keys):
+        groups.setdefault(key, []).append(i)
+
+    total = len(group_keys)
+    smallest_share = min(f for name, f in fractions.items() if name != "train")
+    cutoff = max(1, int(smallest_share * total * MAX_GROUP_SHARE_OF_SPLIT))
+
+    oversized, rest = [], []
+    for key, members in sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        (oversized if len(members) > cutoff else rest).append((key, members))
+
+    rng = np.random.default_rng(seed)
+    rng.shuffle(rest)
+
+    assignment: dict[str, list[int]] = {name: [] for name in fractions}
+    for _, members in oversized:
+        assignment["train"].extend(members)
+    for _, members in rest:
+        deficit = {
+            name: fractions[name] * total - len(assignment[name]) for name in fractions
+        }
+        target = max(sorted(deficit), key=lambda name: deficit[name])
+        assignment[target].extend(members)
+    return assignment
+
+
 def _assign_scaffold_groups(scaffolds, fractions, seed):
     """Deterministically assign whole scaffold groups to splits.
 
@@ -240,13 +291,24 @@ def _assign_scaffold_groups(scaffolds, fractions, seed):
     return assignment
 
 
-def build_splits(force: bool = False) -> None:
-    """Standardise, deduplicate, scaffold-split, write to data/splits/.
+def build_splits(
+    force: bool = False,
+    out_dir=None,
+    strategy: str = "greedy",
+) -> None:
+    """Standardise, deduplicate, scaffold-split, write the splits out.
 
-    Refuses to run if the splits already exist. They are frozen (I-2,
-    D-003); regenerating them invalidates every result reported against
-    them. `force` exists only so a half-written run can be cleaned up
-    before anything has been reported.
+    Refuses to run if the target splits already exist. They are frozen
+    (I-2, D-003); regenerating them invalidates every result reported
+    against them. `force` exists only so a half-written run can be cleaned
+    up before anything has been reported.
+
+    `strategy` picks how whole groups are assigned:
+      "greedy"   the original, which produced data/splits/ (D-013)
+      "balanced" size-aware, the v2 experiment (D-021)
+
+    A different `strategy` or `out_dir` is a NEW experiment under a new
+    name, never a regeneration of an existing one.
     """
     import numpy as np
 
@@ -254,13 +316,17 @@ def build_splits(force: bool = False) -> None:
         assert_no_leakage,
         murcko_scaffold,
         reconcile_duplicates,
+        split_group_key,
         standardize_table,
     )
 
-    existing = [name for name in SPLIT_FRACTIONS if (SPLITS / f"{name}.csv").exists()]
+    destination = Path(out_dir) if out_dir else SPLITS
+    existing = [
+        name for name in SPLIT_FRACTIONS if (destination / f"{name}.csv").exists()
+    ]
     if existing and not force:
         raise RuntimeError(
-            f"{existing} already exist in {SPLITS}. Splits are FROZEN "
+            f"{existing} already exist in {destination}. Splits are FROZEN "
             f"(DECISIONS.md D-003) and are never regenerated."
         )
 
@@ -272,10 +338,17 @@ def build_splits(force: bool = False) -> None:
         f"{len(discarded) + len(dropped)} discarded"
     )
 
+    if strategy == "balanced":
+        group = [
+            split_group_key(s, k)
+            for s, k in zip(kept["smiles_std"], kept["inchikey"])
+        ]
+    else:
+        group = [murcko_scaffold(s) for s in kept["smiles_std"]]
     kept = kept.assign(
         cl_log10=np.log10(kept["cl_l_h_kg"]),
         vdss_log10=np.log10(kept["vdss_l_kg"]),
-        scaffold=[murcko_scaffold(s) for s in kept["smiles_std"]],
+        scaffold=group,
     )
 
     # I-3 and D-004: evaluation compounds never appear in train or calib.
@@ -289,9 +362,11 @@ def build_splits(force: bool = False) -> None:
         evaluation_keys = set(pd.read_csv(profiles_path)["inchikey"])
         print(f"  holding out {len(evaluation_keys)} evaluation compounds")
 
-    assignment = _assign_scaffold_groups(
-        kept["scaffold"].tolist(), SPLIT_FRACTIONS, SPLIT_SEED
-    )
+    assigner = {
+        "greedy": _assign_scaffold_groups,
+        "balanced": _assign_scaffold_groups_balanced,
+    }[strategy]
+    assignment = assigner(kept["scaffold"].tolist(), SPLIT_FRACTIONS, SPLIT_SEED)
 
     columns = ["inchikey", "smiles", "cl_log10", "vdss_log10", "source"]
     frames = {}
@@ -304,10 +379,10 @@ def build_splits(force: bool = False) -> None:
 
     assert_no_leakage(*(frames[n]["inchikey"] for n in ("train", "calib", "test")))
 
-    SPLITS.mkdir(parents=True, exist_ok=True)
+    destination.mkdir(parents=True, exist_ok=True)
     for name, part in frames.items():
-        part.to_csv(SPLITS / f"{name}.csv", index=False)
-        print(f"  {name:6s} {len(part):5d} compounds -> {SPLITS / f'{name}.csv'}")
+        part.to_csv(destination / f"{name}.csv", index=False)
+        print(f"  {name:6s} {len(part):5d} compounds -> {destination / f'{name}.csv'}")
 
 
 def load_split(name: str):

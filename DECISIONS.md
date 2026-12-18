@@ -542,6 +542,81 @@ stop it causing this.
 
 ---
 
+## D-021 · the v2 scaffold-balanced split, built as a separate experiment
+**Date** 2026-12-19 · **Status** built, NOT adopted · **Decided by** P2, needs P1
+
+Built in response to D-020. `data/splits/` is untouched and still frozen:
+this is a new experiment under a new name, as I-2 requires, in
+`data/splits_scaffold_balanced/`. Same data, same seed (20261218), same
+70/15/15 fractions as v1, so every difference is the assignment algorithm
+and nothing else.
+
+**Two changes.**
+1. A group larger than `MAX_GROUP_SHARE_OF_SPLIT` (0.25) of the smallest
+   split goes to train before anything else is placed, so it cannot swallow
+   a split. On this dataset any threshold from 0.10 to 0.35 gives the
+   identical split, so the value is not knife-edge; 0.25 is the middle of
+   that plateau.
+2. Acyclic molecules are keyed by their InChIKey connectivity block rather
+   than all sharing the empty Murcko scaffold, so they distribute instead
+   of travelling as one 40-compound lump.
+
+**Composition.**
+
+| | v1 train | v1 calib | v1 test | v2 train | v2 calib | v2 test |
+|---|---|---|---|---|---|---|
+| compounds | 852 | 181 | **185** | 852 | 183 | **183** |
+| scaffolds | 641 | 150 | **45** | 571 | 145 | **122** |
+| largest group | 9 | 6 | **89** | 89 | 9 | **9** |
+| acyclic | 0 | 0 | **40** | 34 | 3 | **3** |
+
+The 89-compound benzene group now sits in train, which is where an
+oversized group belongs: it makes train more heterogeneous rather than
+making a small split meaningless.
+
+**Effect on the baseline** (same model, same code, commit of this entry):
+
+| | v1 test | v2 test |
+|---|---|---|
+| clearance R2 (log10) | 0.073 | **0.336** |
+| clearance GMFE | 2.93 | **2.48** |
+| clearance within 2-fold | 41.1% | **50.3%** |
+| VDss R2 (log10) | 0.422 | **0.460** |
+
+Most of the deficit was the split, not the model. 0.336 is still below the
+0.48-0.55 of CLAUDE.md section 4, and expected to be: those are mostly
+random-split numbers from a D-MPNN, and this is a fingerprint random forest
+on a scaffold split. Track C's Chemprop ensemble is the next step and is
+not mine to build. No architecture change is proposed here.
+
+**Integrity, asserted in `tests/test_splits_balanced.py`.** No compound, no
+group and no InChIKey connectivity block appears in two splits. No split
+other than train is more than 20% one scaffold. Clearance medians are
+checked for the 0.06 slip exactly as `test_splits.py` checks v1 (I-5).
+
+**A bug this found in my own code.** The first version keyed acyclic
+molecules with `match_key`, which under D-015 is the FULL InChIKey and so
+deliberately tells stereoisomers apart. That gave two acyclic enantiomers
+different group keys, letting them fall in different splits - a
+near-duplicate leak, since enantiomers differ in a handful of fingerprint
+bits. Now keyed by the connectivity block. The test that caught it is
+`test_acyclic_stereoisomers_still_share_a_group`. No acyclic enantiomer
+pair exists in this dataset, so the composition above is unchanged either
+way, but the guard was wrong and is now right.
+
+**Not adopted.** The contract in CLAUDE.md section 6 still points at
+`data/splits/`, nothing is switched over, and no result has been moved onto
+v2. Adoption is D-020's open question and needs P1. If v2 is adopted, v1
+stays in the repository and D-013, D-020 and this entry all stand.
+
+**This touches P1's module.** `data.py` and `standardize.py` are P1's under
+section 5, and the split is P1's work. The additions are strictly
+additive - `build_splits()` defaults to the old behaviour and still refuses
+to overwrite `data/splits/` - but P1 should review before anything is
+adopted.
+
+---
+
 ## Template for new entries
 
 ```

@@ -1,6 +1,7 @@
 """Fit and score the Stage 1 baseline. Track C, week 1.
 
-    python scripts/07_fit_baseline.py
+    python scripts/07_fit_baseline.py                          # frozen splits
+    python scripts/07_fit_baseline.py data/splits_scaffold_balanced
 
 Morgan fingerprints into a random forest, one forest per target, fitted on
 `train.csv` and scored on `test.csv`. `calib.csv` is never opened: invariant
@@ -9,6 +10,9 @@ I-4, enforced in `predict._assert_not_calibration`.
 R2 around 0.5 on clearance is the published ceiling and the target. Read
 CLAUDE.md section 4 before trying to beat it.
 """
+import sys
+from pathlib import Path
+
 from mol2pat.data import SPLITS
 from mol2pat.evaluate import LITERATURE
 from mol2pat.predict import (
@@ -22,21 +26,26 @@ from mol2pat.predict import (
 
 
 def main() -> None:
+    splits = Path(sys.argv[1]) if len(sys.argv) > 1 else SPLITS
+    suffix = "" if splits == SPLITS else f"_{splits.name}"
+    model = Path("models") / f"baseline_rf{suffix}.joblib"
     print(
         f"Morgan {FINGERPRINT_BITS} bits, radius {FINGERPRINT_RADIUS}, "
         f"chirality {FINGERPRINT_CHIRALITY} -> random forest"
     )
-    print(f"train: {SPLITS / 'train.csv'}   test: {SPLITS / 'test.csv'}")
+    print(f"train: {splits / 'train.csv'}   test: {splits / 'test.csv'}")
     print("calib.csv is not opened (I-4)\n")
 
-    fitted = fit_baseline()
+    fitted = fit_baseline(train_csv=str(splits / "train.csv"), out_path=str(model))
     print(f"fitted on {fitted['n_train']} compounds -> {fitted['path']}")
     print(
         f"  out-of-bag R2   cl {fitted['oob_r2']['cl']:.3f}   "
         f"vdss {fitted['oob_r2']['vdss']:.3f}"
     )
 
-    results = evaluate_baseline()
+    results = evaluate_baseline(
+        test_csv=str(splits / "test.csv"), model_path=str(model)
+    )
     print("\nTEST SPLIT")
     header = f"{'':6s} {'n':>4s} {'R2_log':>7s} {'RMSE_log':>9s} {'R2_lin':>8s} {'GMFE':>6s} {'AFE':>6s} {'<2fold':>7s} {'<3fold':>7s}"
     print(header)

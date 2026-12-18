@@ -49,6 +49,10 @@ clearance is success.**
 - [x] Morgan fingerprint + random forest baseline — `fit_baseline()`,
       `scripts/07_fit_baseline.py`. Test R2: clearance 0.073, VDss 0.422 —
       but see D-020 before reading anything into those numbers
+- [~ P2] **D-021: v2 scaffold-balanced split built** in
+      `data/splits_scaffold_balanced/`, frozen splits untouched. Same
+      baseline scores clearance R2 0.336 on it against 0.073 on v1.
+      Waiting on P1 to review and on the D-020 decision
 - [!] **BLOCKED on D-020: the frozen test split is chemically degenerate**
       (45 scaffolds, 89 of 185 on one scaffold, all 40 acyclic compounds in
       test and none in train). Needs both leads before any further Track C

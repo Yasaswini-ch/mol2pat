@@ -97,7 +97,9 @@ def _assert_not_calibration(path: Path) -> None:
     compounds. Breaking this voids every coverage number in the project,
     silently, so it is checked rather than remembered.
     """
-    if path.resolve() == (SPLITS / "calib.csv").resolve():
+    # Matched by name, not by one known path: a new split experiment brings
+    # a new calib.csv with it, and the guard has to cover that one too.
+    if path.name == "calib.csv":
         raise ValueError(
             "refusing to train on calib.csv: invariant I-4. The calibration "
             "split must stay disjoint from training, or split conformal "
