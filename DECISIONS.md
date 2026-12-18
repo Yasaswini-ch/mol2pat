@@ -238,6 +238,9 @@ Bemis-Murcko scaffold split, 70 / 15 / 15, seed 20261218, built by
 between any two splits, and `assert_no_leakage` runs before anything is
 written. `build_splits()` refuses to run again while the files exist.
 
+Built and committed by `bcd5839d96b8cfdc6cd4c67c9b7f34209c101455`, seed 20261218 (CLAUDE.md section 8: a
+number without a hash is not a result).
+
 **Consequence for Track B.** `data/profiles/profiles.csv` does not exist
 yet, so no evaluation compound could be held out at freeze time. Track B
 must therefore curate its concentration-time profiles **only for compounds
