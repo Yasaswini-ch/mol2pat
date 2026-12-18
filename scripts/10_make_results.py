@@ -260,8 +260,12 @@ def main() -> None:
         ["git", "rev-parse", "--short", "HEAD"],
         capture_output=True, text=True,
     ).stdout.strip() or "UNKNOWN"
+    # Whether the CODE that produced these numbers is committed. The
+    # results directory is this script's own output, so its own files
+    # being new or changed does not make the result uncitable.
     dirty = subprocess.run(
-        ["git", "status", "--porcelain"], capture_output=True, text=True
+        ["git", "status", "--porcelain", "--", ".", f":(exclude){RESULTS}"],
+        capture_output=True, text=True,
     ).stdout.strip()
 
     literature = "\n".join(
