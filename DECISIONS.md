@@ -617,6 +617,81 @@ adopted.
 
 ---
 
+## D-022 · the v1 split was costing the guarantee, not just the accuracy
+**Date** 2026-12-19 · **Status** measured · **Decided by** P2, for P1 and the D-020 decision
+
+Split-conformal coverage of the Stage 1 baseline, calibrated on calib,
+scored on test, model fitted on train only. Under I-1 this is one of the
+two places parameter propagation is exactly valid, so the CL rows ARE the
+AUC(0->inf) coverage and the VDss rows ARE the Cmax(bolus) coverage.
+
+**Clearance, i.e. AUC. Empirical coverage against nominal.**
+
+| nominal | v1 frozen | v2 balanced |
+|---|---|---|
+| 95% | 94.6% | 96.7% |
+| 90% | **84.9%** | **91.8%** |
+| 80% | 73.5% | 82.0% |
+| 70% | 67.6% | 67.8% |
+| worst gap | **-6.5 pts** | **-2.2 pts** |
+
+**VDss, i.e. Cmax.**
+
+| nominal | v1 frozen | v2 balanced |
+|---|---|---|
+| 95% | 99.5% | 96.7% |
+| 90% | 92.4% | 90.7% |
+| 80% | 83.2% | 83.6% |
+| 70% | 78.9% | 71.6% |
+| worst gap | **+8.9 pts** | **+3.6 pts** |
+
+**This is the finding.** On v1, clearance coverage at 90% is 84.9% - the
+interval claims 90% and delivers 85%. That is the project's central claim
+failing, not a weak accuracy number. On v2 it is 91.8%, valid with a little
+to spare, and every level is within about 2 points. VDss on v1 was
+over-covering by up to 9 points, which is not invalid but is badly
+calibrated; v2 brings it inside 4.
+
+T-8 says a scaffold split breaks exchangeability and coverage degrades, and
+that this is a finding rather than a defect. That remains true. But v1's
+shortfall was not T-8: calib held 0 acyclic compounds and test held 40
+(D-020), so calibration and test were not even drawn from the same pool.
+The honest out-of-distribution result is what v2 shows.
+
+**Interval width, and it is wider than CLAUDE.md section 4 anticipates.**
+At 90% on v2, clearance half-width is 0.941 in log10, so the interval runs
+from point/8.7 to point*8.7 - an 8.7-fold factor either side, 76-fold end
+to end. Section 4 anticipates "possibly 3-5 fold at 90%". We are at roughly
+double that, because the point predictor is a fingerprint random forest and
+the residuals it leaves are large. Narrowing it by weakening the guarantee
+is explicitly forbidden there and is not proposed. The width should fall
+when Track C's Chemprop ensemble replaces the baseline, since width is set
+by residual size. Until then, 8.7-fold is the honest number and section 4's
+3-5 fold should be read as an aspiration, not a current result.
+
+**T-6, the normalised variant.** Scaling residuals by the forest's
+ensemble spread holds marginal coverage (91.8% on v2 clearance, identical
+to fixed-width) while the half-width varies from 0.376 to 1.778 instead of
+sitting at 0.941 for every molecule. So it buys adaptivity at no cost to
+the guarantee, which is the comparison conformal.py says to report.
+
+**What this is NOT.** Not the project's headline number. That is coverage
+of C(t) and AUC(0->t_last) against measured human curves, which depend on
+CL AND V together and must be calibrated on curve residuals directly - the
+"where it fails" list in conformal.py. Those need Track B's profiles, still
+uncurated (D-017, D-018). This is the parameter tier: it shows the
+calibration layer works, and what the split costs it.
+
+Also T-5: Lombardo reports population means, so these residuals are error
+about the typical patient, not spread across patients. These intervals are
+not population bands.
+
+**Bearing on D-020.** D-020 asked whether to rebuild. This answers the part
+that matters: on v1 the headline mechanism does not hold at 90% on
+clearance. Still P1's call.
+
+---
+
 ## Template for new entries
 
 ```

@@ -183,22 +183,38 @@ def _load_bundle(model_path=None) -> dict:
     return joblib.load(path)
 
 
-def predict_log10(smiles_list, model_path=None) -> dict[str, np.ndarray]:
-    """Batch prediction. Returns point estimates per target, in log10.
+def predict_batch(smiles_list, model_path=None) -> dict[str, dict]:
+    """Batch prediction with per-compound ensemble spread, in log10.
 
     Internal to Track C - the frozen contract is `predict_params`, which is
     one molecule per call. This exists so evaluating 185 test compounds
     does not mean 185 separate model loads.
+
+    `spread` is the standard deviation across the forest's trees. It is the
+    raw difficulty signal that `normalised_conformal_quantile` scales by,
+    never an interval in itself.
     """
     bundle = _load_bundle(model_path)
     features, usable = featurise(smiles_list)
     out = {}
     for target in TARGETS:
-        predictions = np.full(len(usable), np.nan)
+        point = np.full(len(usable), np.nan)
+        spread = np.full(len(usable), np.nan)
         if features.size:
-            predictions[usable] = bundle["models"][target].predict(features)
-        out[target] = predictions
+            forest = bundle["models"][target]
+            per_tree = np.stack(
+                [tree.predict(features) for tree in forest.estimators_]
+            )
+            point[usable] = per_tree.mean(axis=0)
+            spread[usable] = per_tree.std(axis=0)
+        out[target] = {"point": point, "spread": spread}
     return out
+
+
+def predict_log10(smiles_list, model_path=None) -> dict[str, np.ndarray]:
+    """Batch point estimates per target, in log10."""
+    batch = predict_batch(smiles_list, model_path)
+    return {target: batch[target]["point"] for target in TARGETS}
 
 
 def predict_params(smiles: list[str], model_path=None) -> dict[str, ParamPrediction]:

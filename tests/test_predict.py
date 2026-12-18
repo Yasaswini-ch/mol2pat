@@ -104,3 +104,25 @@ def test_batch_calls_are_rejected(tiny_model):
 def test_unparseable_input_raises(tiny_model):
     with pytest.raises(ValueError, match="could not parse"):
         predict_params(["not_a_molecule"], model_path=str(tiny_model))
+
+
+def test_predict_batch_returns_point_and_spread(tiny_model):
+    from mol2pat.predict import predict_batch
+
+    batch = predict_batch([ASPIRIN, "not_a_molecule", NICOTINE], str(tiny_model))
+    for target in TARGETS:
+        assert batch[target]["point"].shape == (3,)
+        assert np.isnan(batch[target]["point"][1])  # unparseable stays NaN
+        assert np.isfinite(batch[target]["point"][[0, 2]]).all()
+        assert (batch[target]["spread"][[0, 2]] >= 0).all()
+
+
+def test_batch_and_single_prediction_agree(tiny_model):
+    """predict_batch must not drift from the frozen contract's answer."""
+    from mol2pat.predict import predict_batch
+
+    single = predict_params([ASPIRIN], model_path=str(tiny_model))
+    batch = predict_batch([ASPIRIN], str(tiny_model))
+    for target in TARGETS:
+        assert batch[target]["point"][0] == pytest.approx(single[target].point)
+        assert batch[target]["spread"][0] == pytest.approx(single[target].spread)
