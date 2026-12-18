@@ -9,3 +9,7 @@ models/
 # Raw downloads are reproducible; the frozen splits are NOT ignored.
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/MANIFEST.csv
+data/interim/*
+!data/interim/.gitkeep
+!data/interim/discards.csv

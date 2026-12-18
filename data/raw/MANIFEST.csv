@@ -1,0 +1,4 @@
+file,dataset,url,sha256,bytes,downloaded
+vdss_lombardo.tab,VDss_Lombardo,https://dataverse.harvard.edu/api/access/datafile/4267387,00bb7e0dea19f78c4c1887e27ecf476135d9de2ef5ecc26d7c645c37bd9cb7af,89914,2026-12-18
+clearance_hepatocyte_az.tab,Clearance_Hepatocyte_AZ,https://dataverse.harvard.edu/api/access/datafile/4266187,2c217f46600c22e107b72faa2bfb1d9bf799213aee47b601f6e0d6d73b68f274,91565,2026-12-18
+half_life_obach.tab,Half_Life_Obach,https://dataverse.harvard.edu/api/access/datafile/4266799,79fb8c943b64a9488bce588d747b59af1a782f1ce46bc51137c61fb895ede1df,53583,2026-12-18

@@ -1,18 +1,23 @@
 """Pull raw datasets into data/raw/. Track A, week 1.
 
 Append-only. Never edit a file in data/raw/ after it lands.
+
+Downloads straight from TDC's Harvard Dataverse files; PyTDC is not needed
+and is not installable alongside our pins (DECISIONS.md D-011).
 """
-from mol2pat.data import RAW, TDC_DATASETS
+from mol2pat.data import RAW, TDC_DATASETS, TDC_UNITS, pull_raw
 
 
 def main() -> None:
-    RAW.mkdir(parents=True, exist_ok=True)
     print(f"Target: {RAW}")
+    pull_raw()
+    print("\nWhat the Y column of each file actually holds:")
     for name in TDC_DATASETS:
-        print(f"  TODO pull {name}")
-    print("\nTrack A week 1: implement with PyTDC, e.g.")
-    print("  from tdc.single_pred import ADME")
-    print("  ADME(name='VDss_Lombardo').get_data().to_csv(RAW / 'vdss_lombardo.csv')")
+        print(f"  {name:26s} {TDC_UNITS[name]}")
+    print(
+        "\nNote: Clearance_Hepatocyte_AZ is an IN VITRO measurement and is not\n"
+        "the human in vivo clearance this project reports. See DECISIONS.md D-012."
+    )
 
 
 if __name__ == "__main__":

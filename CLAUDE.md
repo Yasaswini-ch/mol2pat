@@ -175,8 +175,8 @@ weakening the guarantee.
 ```
 src/mol2pat/
   types.py        shared types, frozen units            P1   DONE
-  data.py         dataset loading, frozen splits        P1   stub
-  standardize.py  InChIKey standardisation, leakage     P1   stub
+  data.py         dataset loading, frozen splits        P1   DONE (splits blocked, D-012)
+  standardize.py  InChIKey standardisation, leakage     P1   DONE
   predict.py      structure → CL, VDss                  P2   stub
   conformal.py    split conformal at the endpoint       P2   DONE
   simulate.py     one-compartment IV simulator          P3   DONE
@@ -230,8 +230,8 @@ data/profiles/profiles.csv
 ## 7. Commands
 
 ```bash
-make test      # 26 tests, no data required. Must be green on main at all times.
-make data      # pull, standardise, split  (P1, not yet implemented)
+make test      # 33 tests, no data required. Must be green on main at all times.
+make data      # pull, standardise, split  (split blocked on D-012)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```
 

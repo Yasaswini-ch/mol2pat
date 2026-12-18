@@ -29,13 +29,13 @@ the reported exposure, and measures whether the guarantee actually holds.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 26 tests, no data needed
+make test          # 33 tests, no data needed
 make data          # Track A: pull, standardise, split  (not yet implemented)
 ```
 
-PyTDC is not in `requirements.txt`: every release caps numpy below 2 and
-rdkit below 2024.3.1. Install `requirements-data.txt` in a separate virtual
-environment for the TDC download only. See `DECISIONS.md` D-011.
+PyTDC is not a dependency: `make data` downloads TDC's files straight from
+Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
+`DECISIONS.md` D-011.
 
 `make test` passes on a clean clone today. The simulator and the conformal
 machinery are complete and validated against closed forms; the predictor and
