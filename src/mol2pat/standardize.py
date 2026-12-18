@@ -95,6 +95,24 @@ def match_key(inchikey: str) -> str:
     return inchikey[:INCHIKEY_MATCH_CHARS]
 
 
+def murcko_scaffold(smiles: str) -> str:
+    """Bemis-Murcko scaffold SMILES; "" for a molecule with no ring system.
+
+    Acyclic molecules all return "", so they form one group and stay
+    together in a single split rather than leaking across.
+    """
+    from rdkit import Chem
+    from rdkit.Chem.Scaffolds import MurckoScaffold
+
+    mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) else None
+    if mol is None:
+        return ""
+    try:
+        return MurckoScaffold.MurckoScaffoldSmiles(mol=mol, includeChirality=False)
+    except Exception:
+        return ""
+
+
 def standardize_table(frame, smiles_col: str = "smiles"):
     """Standardise a table of structures.
 

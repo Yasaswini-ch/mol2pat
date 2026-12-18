@@ -60,7 +60,7 @@ sampling inside parameter intervals. See `DECISIONS.md` D-001.
 
 ### I-2. Frozen splits are never regenerated
 
-`data/splits/` is committed. Regenerating invalidates every result reported
+`data/splits/` is committed (frozen 2026-12-18, D-013). Regenerating invalidates every result reported
 against it. If more data arrives, that is a new experiment under a new name.
 
 ### I-3. Evaluation compounds are removed from training by InChIKey
@@ -175,7 +175,7 @@ weakening the guarantee.
 ```
 src/mol2pat/
   types.py        shared types, frozen units            P1   DONE
-  data.py         dataset loading, frozen splits        P1   DONE (splits blocked, D-012)
+  data.py         dataset loading, frozen splits        P1   DONE
   standardize.py  InChIKey standardisation, leakage     P1   DONE
   predict.py      structure → CL, VDss                  P2   stub
   conformal.py    split conformal at the endpoint       P2   DONE
@@ -230,8 +230,8 @@ data/profiles/profiles.csv
 ## 7. Commands
 
 ```bash
-make test      # 33 tests, no data required. Must be green on main at all times.
-make data      # pull, standardise, split  (split blocked on D-012)
+make test      # 39 tests, no data required. Must be green on main at all times.
+make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```
 

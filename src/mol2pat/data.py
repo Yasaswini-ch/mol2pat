@@ -46,6 +46,20 @@ TDC_UNITS = {
     "Half_Life_Obach": "hours, human in vivo terminal half-life (Obach 2008)",
 }
 
+# The CL and VDss training table: Lombardo, Berellini & Obach 2018, human
+# intravenous PK for 1352 drugs. The paper's own supplement is paywalled;
+# this is the curated copy redistributed by PKSmart (Seal et al.), Apache-2.0.
+# Columns used: smiles_r, human_CL_mL_min_kg, human_VDss_L_kg.
+LOMBARDO = "Lombardo2018_Human_PK"
+LOMBARDO_URL = (
+    "https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/Human_PK_data.csv"
+)
+
+# Lombardo reports CL in mL/min/kg; invariant I-5 fixes our CL at L/h/kg.
+# 1 mL/min/kg = 60/1000 L/h/kg. Applied once, here at the ingestion
+# boundary, and nowhere else. See DECISIONS.md D-012.
+CL_ML_MIN_KG_TO_L_H_KG = 0.06
+
 MANIFEST = RAW / "MANIFEST.csv"
 
 SPLIT_FRACTIONS = {"train": 0.70, "calib": 0.15, "test": 0.15}
@@ -53,7 +67,9 @@ SPLIT_SEED = 20261218  # record any change in DECISIONS.md
 
 
 def raw_path(dataset: str) -> Path:
-    """Where a raw TDC download lands."""
+    """Where a raw download lands."""
+    if dataset == LOMBARDO:
+        return RAW / "lombardo2018_human_pk.csv"
     return RAW / f"{dataset.lower()}.tab"
 
 
@@ -82,8 +98,8 @@ def _append_manifest(row: dict[str, str]) -> None:
         writer.writerow(row)
 
 
-def pull_raw(datasets: tuple[str, ...] = TDC_DATASETS) -> None:
-    """Download TDC datasets into data/raw/. Append-only; never edit in place.
+def pull_raw(datasets: tuple[str, ...] = (LOMBARDO,) + TDC_DATASETS) -> None:
+    """Download the raw datasets into data/raw/. Append-only; never edit in place.
 
     A file that is already present is never re-downloaded or overwritten
     (invariant I-6). Its checksum is verified against data/raw/MANIFEST.csv
@@ -93,8 +109,8 @@ def pull_raw(datasets: tuple[str, ...] = TDC_DATASETS) -> None:
     manifest = _read_manifest()
 
     for name in datasets:
-        if name not in TDC_FILE_IDS:
-            raise KeyError(f"no Dataverse id recorded for {name!r}")
+        if name != LOMBARDO and name not in TDC_FILE_IDS:
+            raise KeyError(f"no download recorded for {name!r}")
         path = raw_path(name)
 
         if path.exists():
@@ -109,7 +125,11 @@ def pull_raw(datasets: tuple[str, ...] = TDC_DATASETS) -> None:
             print(f"  have {path.name}  sha256={digest[:12]}")
             continue
 
-        url = f"{DATAVERSE_URL}{TDC_FILE_IDS[name]}"
+        url = (
+            LOMBARDO_URL
+            if name == LOMBARDO
+            else f"{DATAVERSE_URL}{TDC_FILE_IDS[name]}"
+        )
         print(f"  pull {name} -> {path.name}")
         # Dataverse answers 403 to the default urllib user agent.
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
@@ -149,12 +169,133 @@ def load_raw(dataset: str):
     return frame.rename(columns={"ID": "name", "X": "smiles", "Y": "value"})
 
 
-def build_splits() -> None:
-    """Standardise, deduplicate, scaffold-split, write to data/splits/."""
-    raise NotImplementedError(
-        "Track A: week 3 deliverable. Blocked on the clearance source - "
-        "see DECISIONS.md D-012."
+def load_lombardo():
+    """Lombardo 2018 as (smiles, cl_l_h_kg, vdss_l_kg), both targets present.
+
+    This is the one place CL changes units: the source reports mL/min/kg and
+    invariant I-5 fixes ours at L/h/kg.
+    """
+    import pandas as pd
+
+    path = raw_path(LOMBARDO)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found - run `make data` first")
+    frame = pd.read_csv(path)
+    needed = {"smiles_r", "human_CL_mL_min_kg", "human_VDss_L_kg"}
+    missing = needed - set(frame.columns)
+    if missing:
+        raise ValueError(f"{path} is missing columns {sorted(missing)}")
+
+    frame = frame.dropna(subset=["smiles_r", "human_CL_mL_min_kg", "human_VDss_L_kg"])
+    frame = frame[(frame["human_CL_mL_min_kg"] > 0) & (frame["human_VDss_L_kg"] > 0)]
+    return pd.DataFrame(
+        {
+            "smiles": frame["smiles_r"],
+            "cl_l_h_kg": frame["human_CL_mL_min_kg"] * CL_ML_MIN_KG_TO_L_H_KG,
+            "vdss_l_kg": frame["human_VDss_L_kg"],
+            "source": "lombardo",
+        }
+    ).reset_index(drop=True)
+
+
+def _assign_scaffold_groups(scaffolds, fractions, seed):
+    """Deterministically assign whole scaffold groups to splits.
+
+    Every molecule sharing a Murcko scaffold lands in the same split, so a
+    test molecule never shares its core with a training one (trap T-8: this
+    deliberately breaks exchangeability, and the coverage loss is the
+    finding). Groups are shuffled with the frozen seed, then each goes to
+    whichever split is furthest below its target share.
+    """
+    import numpy as np
+
+    groups: dict[str, list[int]] = {}
+    for i, scaffold in enumerate(scaffolds):
+        groups.setdefault(scaffold, []).append(i)
+
+    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    rng = np.random.default_rng(seed)
+    rng.shuffle(ordered)
+
+    total = len(scaffolds)
+    assignment: dict[str, list[int]] = {name: [] for name in fractions}
+    for _, members in ordered:
+        deficit = {
+            name: fractions[name] * total - len(assignment[name]) for name in fractions
+        }
+        target = max(sorted(deficit), key=lambda name: deficit[name])
+        assignment[target].extend(members)
+    return assignment
+
+
+def build_splits(force: bool = False) -> None:
+    """Standardise, deduplicate, scaffold-split, write to data/splits/.
+
+    Refuses to run if the splits already exist. They are frozen (I-2,
+    D-003); regenerating them invalidates every result reported against
+    them. `force` exists only so a half-written run can be cleaned up
+    before anything has been reported.
+    """
+    import numpy as np
+
+    from .standardize import (
+        assert_no_leakage,
+        murcko_scaffold,
+        reconcile_duplicates,
+        standardize_table,
     )
+
+    existing = [name for name in SPLIT_FRACTIONS if (SPLITS / f"{name}.csv").exists()]
+    if existing and not force:
+        raise RuntimeError(
+            f"{existing} already exist in {SPLITS}. Splits are FROZEN "
+            f"(DECISIONS.md D-003) and are never regenerated."
+        )
+
+    frame = load_lombardo()
+    kept, discarded = standardize_table(frame)
+    kept, dropped = reconcile_duplicates(kept)
+    print(
+        f"  {len(frame)} compounds -> {len(kept)} standardised, "
+        f"{len(discarded) + len(dropped)} discarded"
+    )
+
+    kept = kept.assign(
+        cl_log10=np.log10(kept["cl_l_h_kg"]),
+        vdss_log10=np.log10(kept["vdss_l_kg"]),
+        scaffold=[murcko_scaffold(s) for s in kept["smiles_std"]],
+    )
+
+    # I-3 and D-004: evaluation compounds never appear in train or calib.
+    # Until Track B curates data/profiles/profiles.csv, Track B must draw
+    # its evaluation drugs from the test split; see DECISIONS.md D-013.
+    evaluation_keys: set[str] = set()
+    profiles_path = PROFILES / "profiles.csv"
+    if profiles_path.exists():
+        import pandas as pd
+
+        evaluation_keys = set(pd.read_csv(profiles_path)["inchikey"])
+        print(f"  holding out {len(evaluation_keys)} evaluation compounds")
+
+    assignment = _assign_scaffold_groups(
+        kept["scaffold"].tolist(), SPLIT_FRACTIONS, SPLIT_SEED
+    )
+
+    columns = ["inchikey", "smiles", "cl_log10", "vdss_log10", "source"]
+    frames = {}
+    for name, rows in assignment.items():
+        part = kept.iloc[sorted(rows)].copy()
+        part["smiles"] = part["smiles_std"]
+        if name != "test" and evaluation_keys:
+            part = part[~part["inchikey"].isin(evaluation_keys)]
+        frames[name] = part[columns].reset_index(drop=True)
+
+    assert_no_leakage(*(frames[n]["inchikey"] for n in ("train", "calib", "test")))
+
+    SPLITS.mkdir(parents=True, exist_ok=True)
+    for name, part in frames.items():
+        part.to_csv(SPLITS / f"{name}.csv", index=False)
+        print(f"  {name:6s} {len(part):5d} compounds -> {SPLITS / f'{name}.csv'}")
 
 
 def load_split(name: str):

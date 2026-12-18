@@ -179,43 +179,73 @@ files, update `TDC_FILE_IDS`; every download is checksummed into
 
 ---
 
-## D-012 · OPEN - the clearance target has no source yet
-**Date** 2026-12-18 · **Status** OPEN · **Decided by** unresolved, needs both leads
+## D-012 · The CL target is Lombardo 2018, via the PKSmart copy
+**Date** 2026-12-18 · **Status** FROZEN · **Decided by** P1
 
-`Clearance_Hepatocyte_AZ`, named in `data.TDC_DATASETS`, cannot be the CL
-target. Verified against the downloaded file, not assumed:
+CL and VDss both come from Lombardo, Berellini & Obach 2018 (human
+intravenous PK, 1352 drugs). `Clearance_Hepatocyte_AZ` is NOT the CL target
+and is not used for training.
 
-- its IDs are CHEMBL ids, not drug names, so it is **not** Lombardo 2018;
-- its values run 3 to 150 with median 19 - in vitro hepatocyte intrinsic
-  clearance in uL/min/1e6 cells, an AstraZeneca assay;
-- invariant I-5 requires CL as human **in vivo** plasma clearance in L/h/kg.
+**Why.** Checked against the downloaded file rather than assumed from the
+dataset name: `Clearance_Hepatocyte_AZ` carries CHEMBL ids, not drug names,
+and values of 3 to 150 with median 19 - in vitro hepatocyte intrinsic
+clearance in uL/min/1e6 cells, an AstraZeneca assay. Invariant I-5 requires
+human **in vivo** plasma clearance in L/h/kg. Training on it would have
+broken I-5 silently and made the leakage argument in I-3 and D-004 false,
+since that set does not share Lombardo's lineage.
 
-Using it as CL would silently break I-5 and would also make the leakage
-argument in I-3 and D-004 false, since that set does not share Lombardo's
-lineage. It only overlaps 79 compounds with `VDss_Lombardo`.
+**Where the data comes from.** The DMD supplement is paywalled. We use the
+curated copy redistributed in the PKSmart repository (Seal et al.,
+Apache-2.0): `data/Human_PK_data.csv`, 1283 compounds with
+`human_CL_mL_min_kg`, `human_VDss_L_kg`, fu, MRT and half-life. Its VDss
+agrees with TDC's `VDss_Lombardo` (median 1.00 against 0.95 L/kg), which is
+the same underlying dataset. The URL and sha256 are in
+`data/raw/MANIFEST.csv`.
 
-**Consequence until resolved.** `data.build_splits()` raises. No split is
-frozen, because freezing the wrong target would poison every later result.
+**Units - the one conversion.** Lombardo reports CL in **mL/min/kg**, not
+L/h/kg. `CL_ML_MIN_KG_TO_L_H_KG = 0.06` in `data.py` is applied once, in
+`load_lombardo()`, at the ingestion boundary. Median CL becomes 0.288
+L/h/kg, which is physiologically sensible.
+`tests/test_splits.py::test_targets_are_log10_and_physiologically_sane`
+catches a whole-dataset unit slip, which would move the median by 1.22 log
+units.
 
-**Options, with the numbers measured on the standardised data.**
+**Rejected.** Deriving CL as `ln2 * VDss / t_half` from the TDC files: only
+331 compounds, and terminal half-life pairs with Vz rather than VDss, so it
+is biased for multi-compartment drugs. Keeping the AZ in vitro set as the
+target: wrong quantity, wrong units.
 
-1. Derive CL from VDss and half-life, `CL = ln2 * VDss / t_half`, on the
-   331 compounds present in both `VDss_Lombardo` and `Half_Life_Obach`.
-   All human in vivo; derived CL has median 0.24 L/h/kg and 98% of values
-   fall in 0.001 to 2 L/h/kg, which is physiologically sensible. The
-   approximation is that terminal half-life pairs with Vz rather than VDss,
-   so CL is biased for strongly multi-compartment drugs. 331 compounds is
-   thin for the R2 ~ 0.5 that section 4 expects.
-2. Use the measured human CL in Lombardo 2018 itself, which TDC does not
-   expose. The right source, around 1350 compounds; somebody has to obtain
-   the supplementary table.
-3. Keep `Clearance_Hepatocyte_AZ` as an auxiliary multi-task label only,
-   never as the reported CL - the fallback already sketched in section 4.
+**Two corrections the leads should make to CLAUDE.md.** Neither was changed
+here, because both are invariant text.
 
-**Note for the leads.** CLAUDE.md I-3 states that TDC's clearance set
-derives from Lombardo 2018. That is true of `VDss_Lombardo` and false of
-`Clearance_Hepatocyte_AZ`. The sentence should be corrected once this is
-decided.
+1. I-3 says TDC's clearance set derives from Lombardo 2018. True of
+   `VDss_Lombardo`, false of `Clearance_Hepatocyte_AZ`.
+2. I-5 says "Lombardo uses L/h/kg". Lombardo reports mL/min/kg. The 0.06
+   factor the same paragraph warns about is exactly the one we now apply.
+   I-5 also says `NG_PER_ML_FROM_MG_PER_L` is the only conversion constant;
+   ingesting this source needs a second one. It lives in `data.py`, not
+   `types.py`, and is used in exactly one function.
+
+---
+
+## D-013 · Splits frozen, and what Track B must do about evaluation drugs
+**Date** 2026-12-18 · **Status** FROZEN · **Decided by** P1
+
+Bemis-Murcko scaffold split, 70 / 15 / 15, seed 20261218, built by
+`data.build_splits()` and committed: train 852, calib 181, test 185, from
+1247 Lombardo compounds with both targets, of which 29 were discarded
+(unparseable, above 900 Da, or duplicate structures). No scaffold is shared
+between any two splits, and `assert_no_leakage` runs before anything is
+written. `build_splits()` refuses to run again while the files exist.
+
+**Consequence for Track B.** `data/profiles/profiles.csv` does not exist
+yet, so no evaluation compound could be held out at freeze time. Track B
+must therefore curate its concentration-time profiles **only for compounds
+in `test.csv`**. That satisfies I-3 and D-004 by construction. If a profile
+is ever needed for a compound in train or calib, that is a new experiment
+under a new name (I-2), not a regenerated split. `build_splits()` already
+drops profile compounds from train and calib when the file exists, for that
+future run.
 
 ---
 
