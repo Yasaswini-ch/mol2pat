@@ -1,9 +1,12 @@
-.PHONY: help test lint data splits profiles pipeline clean
+.PHONY: help test lint data splits profiles pipeline baseline results study clean
 
 help:
 	@echo "make test      run the test suite (no data needed)"
 	@echo "make data      pull raw data and build the frozen splits"
 	@echo "make splits    rebuild splits only - DO NOT run after week 3"
+	@echo "make baseline  fit the Stage 1 baseline on both splits"
+	@echo "make results   regenerate results/ (headline, one split)"
+	@echo "make study     regenerate studies/ (the split comparison)"
 	@echo "make pipeline  end-to-end demo run"
 	@echo "make clean     remove caches, never data"
 
@@ -23,6 +26,18 @@ splits:
 	@echo "Rebuilding invalidates every result reported against them."
 	@read -p "Type FROZEN to continue: " ok; [ "$$ok" = "FROZEN" ] || exit 1
 	python scripts/03_make_splits.py
+
+baseline:
+	python scripts/07_fit_baseline.py
+	python scripts/07_fit_baseline.py data/splits_scaffold_balanced
+
+# Both read the committed splits and models, so their numbers agree. Run
+# `make baseline` first if the model code changed.
+results:
+	python scripts/10_make_results.py
+
+study:
+	python scripts/11_make_split_study.py
 
 pipeline:
 	python scripts/04_run_pipeline.py

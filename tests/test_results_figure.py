@@ -1,10 +1,11 @@
-"""The results generator's statistics helper.
+"""The reporting helpers shared by `results/` and `studies/`.
 
-The figure itself is not tested - a rendered PNG is checked by looking at
-it. The Wilson interval drawn on it is tested, because a wrong error bar
-would quietly misstate how much the coverage numbers can be trusted.
+The figures themselves are not tested - a rendered PNG is checked by
+looking at it. The Wilson interval drawn on them is tested, because a wrong
+error bar would quietly misstate how much the coverage numbers can be
+trusted.
 """
-import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,15 +13,19 @@ import pytest
 pytest.importorskip("matplotlib")
 pytest.importorskip("pandas")
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "10_make_results.py"
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
 
 @pytest.fixture(scope="module")
 def results_module():
-    spec = importlib.util.spec_from_file_location("make_results", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """`scripts/_report.py`, which is on sys.path only when a script runs."""
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        import _report
+
+        return _report
+    finally:
+        sys.path.remove(str(SCRIPTS))
 
 
 def test_wilson_matches_the_published_value(results_module):
