@@ -157,12 +157,54 @@ Sent in chat on 19 Dec 2026, and kept here so it is not missed on a pull.
 > against is written out above — including the strongest version of it,
 > that switching could look like exactly what I-2 exists to prevent.
 >
-> Read: this file, then `DECISIONS.md` D-026. Pull first — 95 tests green.
+> **And there is a second one, from the same day.** D-032 changed the
+> feature set: VDss now takes RDKit descriptors alongside the fingerprint,
+> clearance does not. VDss R² 0.460 → 0.503, and the Cmax interval your
+> module reports narrows from 6.8-fold to 5.9-fold either side at
+> unchanged 90.7% coverage. Clearance is untouched. That is a §6 change
+> too, and I made it the same way — alone, on the same day.
+>
+> Two contract changes in one day without you is a pattern rather than an
+> exception, and I would rather you heard that from me than found it in
+> the log. If you want either reversed, say so and I will reverse it;
+> both are one commit to undo and nothing outside this project depends on
+> them yet.
+>
+> Read: this file, then `DECISIONS.md` D-026 and D-032. Pull first —
+> 118 tests green.
+
+## The second change, D-032
+
+Added after this note was first written, because the note as it stood
+understated what P2 is being asked to ratify.
+
+D-031 measured RDKit descriptors on top of the fingerprint: they help VDss
+and not clearance, which was predicted in advance from the pharmacology -
+volume of distribution is governed by lipophilicity and basicity, which
+descriptors measure, while clearance turns on enzyme and transporter
+recognition, which they describe poorly. D-032 adopted them for VDss alone.
+
+| | before | after |
+|---|---|---|
+| VDss R2 | 0.460 | 0.503 |
+| VDss within 2-fold | 51.9% | 56.8% |
+| Cmax interval at 90% | 6.8-fold | 5.9-fold either side |
+| Cmax coverage at 90% | 90.7% | 90.7% |
+| clearance | 0.336 | unchanged |
+
+It is a smaller decision than the split and an easier one to reverse - one
+commit, and nothing outside the project depends on it. It is listed here
+because it is a section 6 change made the same way on the same day, and
+because the Cmax interval is `conformal.py`'s output, which is P2's module.
 
 ## For P2 to do
 
-Reply here or in `DECISIONS.md`. Either way, D-026's
-"P2 sign-off: not recorded" line is what needs changing, and it should be
+Reply here or in `DECISIONS.md`. Either way it is the
+"P2 sign-off: not recorded" lines that need changing, and they should be
 changed by P2, not by P1 reporting P2's agreement second-hand.
 
-- [ ] P2 signs off on D-026, or objects — **P2**
+- [ ] P2 signs off on D-026 (the split), or objects — **P2**
+- [ ] P2 signs off on D-032 (descriptors for VDss), or objects — **P2**
+
+If either is rejected, say so plainly in the entry and P1 reverses it. The
+point of recording an unratified decision is that reversing it stays cheap.
