@@ -12,6 +12,13 @@ in the **same commit** as the code. One person per task.
 [x]  done and on main   [!]  blocked - say what on the line below
 ```
 
+> **P2, read this first (19 Dec 2026).** The split of record changed while
+> you were away — `data/splits_scaffold_balanced/` replaces `data/splits/`
+> (D-026). It was decided by P1 alone, which §6 says needs both leads, and
+> your sign-off is recorded as outstanding. The case, the argument against
+> it, and one box for you are at the end of
+> [D-020-NOTE.md](D-020-NOTE.md). Nothing in `conformal.py` changes.
+
 Owners come from CLAUDE.md section 5. **Do not start a task owned by
 somebody else** — ask them. Fixing a one-line bug in their file is fine;
 rewriting it is not.

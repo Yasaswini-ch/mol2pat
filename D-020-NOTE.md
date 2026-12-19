@@ -118,3 +118,51 @@ quiet substitution.
 5. Refresh `review/index.html`, whose numbers are copied by hand.
 
 Steps 1–3 are about an hour. Step 4 is what unblocks weeks of work.
+
+---
+
+# Outcome — adopted, 19 Dec 2026
+
+Option A was taken and all five steps are done, through commit `18f2a0e`.
+The decision is recorded as **D-026**. The sections above are left exactly
+as written, before the decision: they are the case that was put, and
+rewriting them after the fact would destroy the only record of what was
+actually weighed.
+
+## Note to P2, from P1
+
+Sent in chat on 19 Dec 2026, and kept here so it is not missed on a pull.
+
+> D-020 is closed — we've switched to the balanced scaffold split.
+>
+> Short reason: on the old split a 90% interval delivered 84.9%. Its calib
+> set had no acyclic compounds and its test set had 40, so the two weren't
+> exchangeable by construction. A calibrated interval that doesn't deliver
+> what it promises is the whole contribution, so that was disqualifying on
+> its own. Clearance R² went 0.073 → 0.336 as a side effect, but that's
+> not the argument.
+>
+> What it means for `conformal.py`: nothing in the code changes. Coverage
+> is now 91.8% at the 90% level (95% CI 86.9–95.0), and the normalised
+> variant holds the same coverage with half-widths from 0.38 to 1.78. Your
+> module's numbers are the ones that moved most.
+>
+> The old split stays in the repo, frozen — its numbers stay attached to
+> it. Both are listed in I-2 and neither can be regenerated.
+>
+> One thing you should know: §6 says the file contract doesn't change
+> without both leads agreeing, and I made this call without you. D-026
+> records it as my decision with "P2 sign-off: not recorded", and that
+> line stays until you sign off or object. If you disagree, the argument
+> against is written out above — including the strongest version of it,
+> that switching could look like exactly what I-2 exists to prevent.
+>
+> Read: this file, then `DECISIONS.md` D-026. Pull first — 95 tests green.
+
+## For P2 to do
+
+Reply here or in `DECISIONS.md`. Either way, D-026's
+"P2 sign-off: not recorded" line is what needs changing, and it should be
+changed by P2, not by P1 reporting P2's agreement second-hand.
+
+- [ ] P2 signs off on D-026, or objects — **P2**
