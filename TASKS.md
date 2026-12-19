@@ -59,8 +59,11 @@ rewriting it is not.
       DrugBank-approved test compounds against v1's 98, versus the 40 the
       project needs. Both databases re-checked and both still fail; CvTdb
       is a 327 MB toxicology set, do not download it again
-- [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
-      sits in `train.csv` or `calib.csv` (the splits already allow for this)
+- [x] Confirm no profile compound sits in `train.csv` or `calib.csv` —
+      implemented and tested (D-034). `disjointness_errors` checks both by
+      name, not by implication, and two tests pin it. It runs automatically
+      on any file given to `06_check_profiles.py`; there is nothing left to
+      do here once `profiles.csv` exists
 
 ## Track C · structure to CL and VDss — P1
 

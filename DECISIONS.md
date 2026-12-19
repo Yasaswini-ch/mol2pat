@@ -1323,6 +1323,73 @@ digitisation still has to happen from the papers.
 
 ---
 
+## D-034 · Profile curation harness: the traps are checked against the frozen parameters
+**Date** 2026-12-19 · **Status** implemented · **By** P1
+
+`src/mol2pat/profiles.py`, wired into `scripts/06_check_profiles.py`.
+Profiles are the only measured curves in the project, so they are what the
+coverage claim is finally tested against - and they are hand-curated, which
+makes them the one input where a careful person produces a plausible wrong
+file and nothing raises.
+
+**The idea the harness rests on.** Every profile compound is in the test
+split, and the split carries that compound's frozen CL and VDss, measured by
+other people from other studies. So a curated curve can be checked against
+an independent number. What makes it a usable check rather than a vague one
+is the SIZE of the disagreement:
+
+| | factor |
+|---|---|
+| ug/mL or mg/L recorded as ng/mL | 1000x |
+| minutes recorded as hours | 60x |
+| a real one- versus multi-compartment drug | 2-10x |
+
+Those ranges do not overlap. A threshold set between them catches the unit
+slip and stays silent on honest pharmacology - which is the whole
+requirement, since a validator that cries wolf is one people route around.
+The thresholds are 30x on concentration and time, and 5x downward.
+
+**The band is asymmetric, and that is pharmacology not fudging.** Trap T-3:
+an IV curve's true initial concentration is set by the CENTRAL volume, which
+is smaller than VDss, so observed C(0) runs systematically ABOVE Dose/VDss
+for any drug that distributes. Generous upward, where real drugs live;
+tight downward, where a bolus cannot go.
+
+**Coverage of the five traps.** T-A was already checked (peak after dosing
+ends). Added: T-B on both axes, T-C partly (a half-life far from the adult
+value is flagged and names T-C), T-D partly (`source` must state a subject
+count), T-E partly (an identical tail). The partial ones cannot be settled
+without the paper - a neonatal cohort with an ordinary half-life passes.
+PROFILES.md now says that outright, because a harness that is trusted
+further than it goes is worse than none.
+
+**I-3 and I-4 are now checked by name.** `disjointness_errors` tests the
+profile keys against `train.csv` and `calib.csv` explicitly rather than
+relying on "is in test.csv" to imply it. The splits are disjoint so the
+implication holds, but an implied check is not one a reader can verify, and
+this is the check that protects every coverage number in the project.
+Reading calib's identifiers is not fitting on calib: I-4 forbids training on
+it, and measuring disjointness is the split's purpose. This closes the board
+item P1 asked about earlier today - the check existed for test membership
+only, and the file it guards still does not exist.
+
+**Every test curve is generated, not written.** The eleven tests in
+`tests/test_profile_harness.py` build a correct curve from a real test
+compound's frozen parameters with `simulate()`, then break it in exactly one
+way. A hand-written curve would only have tested the numbers in the test;
+a generated one tests the claim. `test_a_correct_curve_raises_nothing`
+guards the thresholds from drifting tight enough to become noise, and
+`test_half_life_matches_the_frozen_parameters` pins the identity the unit
+checks depend on.
+
+**One test of mine was wrong before the code was.** The minutes-as-hours
+test first simulated at 15-480 h, which is a correct long curve rather than
+a mislabelled short one - the trap is hour-spaced CONCENTRATIONS against
+minute numbers in `time_h`. The check was right; the test was not. Worth
+recording because it is the same confusion the trap itself exploits.
+
+---
+
 ## Template for new entries
 
 ```

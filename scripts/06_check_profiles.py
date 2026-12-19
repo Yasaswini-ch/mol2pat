@@ -21,17 +21,12 @@ import numpy as np
 import pandas as pd
 
 from mol2pat.data import PROFILES, SPLITS, SPLITS_BALANCED, SPLITS_OF_RECORD
-
-COLUMNS = [
-    "inchikey",
-    "name",
-    "time_h",
-    "conc_ng_ml",
-    "dose_mg_kg",
-    "infusion_min",
-    "source",
-]
-MIN_POINTS = 4
+from mol2pat.profiles import (
+    COLUMNS,
+    MIN_POINTS,
+    disjointness_errors,
+    physical_warnings,
+)
 
 
 def check(path: Path, splits: Path = SPLITS_OF_RECORD) -> tuple[list[str], list[str]]:
@@ -46,18 +41,15 @@ def check(path: Path, splits: Path = SPLITS_OF_RECORD) -> tuple[list[str], list[
         bad = frame.columns[frame.isna().any()].tolist()
         errors.append(f"missing values in {bad}")
 
-    # I-3: an evaluation compound must never have been trained or
+    # I-3 and I-4: an evaluation compound must never have been trained or
     # calibrated on. The splits are frozen, so the profile set has to fit
     # them, not the other way round.
-    test_path = splits / "test.csv"
-    if test_path.exists():
-        allowed = set(pd.read_csv(test_path)["inchikey"])
-        stray = sorted(set(frame["inchikey"]) - allowed)
-        if stray:
-            errors.append(
-                f"{len(stray)} compounds are not in test.csv of "
-                f"{splits.name}, which breaks I-3: {stray[:3]}"
-            )
+    errors.extend(disjointness_errors(frame, splits))
+
+    # T-B, T-C, T-E and T-D, checked against the frozen CL and VDss for
+    # these same compounds. See mol2pat/profiles.py for why a factor of a
+    # thousand is a unit and a factor of two is pharmacology.
+    warnings.extend(physical_warnings(frame, splits))
 
 
     for key, curve in frame.groupby("inchikey"):
@@ -117,10 +109,17 @@ def survival_note(path: Path, splits: Path) -> None:
     survives = len(keys & set(pd.read_csv(other_test)["inchikey"]))
     if survives == len(keys):
         return
+    adopted = splits == SPLITS_OF_RECORD
     print(
-        f"  NOTE  {survives} of {len(keys)} compounds are also in {other.name}. "
-        f"If D-020 adopts that split, the other {len(keys) - survives} become "
-        f"training compounds and their curation is wasted."
+        f"  NOTE  {survives} of {len(keys)} compounds are also in {other.name}."
+        + (
+            f" {len(keys) - survives} of them are training or calibration "
+            f"compounds there, so this curation does not transfer."
+            if adopted
+            else f" You are checking against {splits.name}, which is NOT the "
+            f"split of record - {len(keys) - survives} of these are training "
+            f"compounds in {SPLITS_OF_RECORD.name} (D-026)."
+        )
     )
 
 

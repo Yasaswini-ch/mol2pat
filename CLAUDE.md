@@ -219,6 +219,7 @@ src/mol2pat/
   conformal.py    split conformal at the endpoint       P2   DONE
   simulate.py     one-compartment IV simulator          P3   DONE
   evaluate.py     fold error, GMFE, coverage            P4   DONE
+  profiles.py     curated curves: loading, trap checks  P4   DONE
   pipeline.py     end-to-end integration                all
   agent.py        tool-calling agent                    P4   stub
 ```
@@ -269,7 +270,7 @@ data/profiles/profiles.csv
 ## 7. Commands
 
 ```bash
-make test      # 118 tests, no data required. Must be green on main at all times.
+make test      # 129 tests, no data required. Must be green on main at all times.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```

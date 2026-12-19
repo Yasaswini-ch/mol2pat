@@ -94,6 +94,46 @@ every time; do not assume the units from the last paper you did.
 
 ---
 
+## 3b. The harness checks four of the five traps for you
+
+`src/mol2pat/profiles.py`, run through
+`python scripts/06_check_profiles.py <file>`. Errors block a commit;
+warnings need a human look.
+
+**What makes it possible.** Every profile compound is in the test split, and
+the split carries that compound's frozen CL and VDss - measured by other
+people, from other studies. So a curated curve can be checked against an
+independent number. The useful part is the SIZE of a disagreement:
+
+| | factor |
+|---|---|
+| ug/mL or mg/L recorded as ng/mL | 1000x |
+| minutes recorded as hours | 60x |
+| a real one- versus multi-compartment drug | 2-10x |
+
+Those ranges do not overlap, so a threshold between them catches the unit
+slip and stays quiet on honest pharmacology. The band is deliberately
+asymmetric: trap T-3 in CLAUDE.md means observed C(0) sits systematically
+ABOVE Dose/VDss, so the check is generous upward and tight downward.
+
+What it catches, and what it cannot:
+
+| Trap | Checked | How |
+|---|---|---|
+| T-A analyte is not the drug | yes | peak after dosing ends |
+| T-B units | yes | first point against Dose/VDss; half-life against ln2*VDss/CL |
+| T-C wrong population | partly | a half-life far from the adult value is flagged with T-C named |
+| T-D individual vs mean | partly | `source` must state a subject count |
+| T-E below the limit | partly | an identical tail is flagged |
+| I-3 / I-4 leakage | yes | checked against train.csv and calib.csv by name |
+
+The partial ones cannot be settled without the paper. A neonatal cohort with
+an ordinary half-life passes; a prodrug measured as its metabolite passes if
+it still falls from the first point. **The harness narrows what you have to
+remember. It does not replace reading the paper.**
+
+---
+
 ## 4. The five traps
 
 Each produces a plausible wrong answer rather than an error.
