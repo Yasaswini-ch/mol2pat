@@ -13,12 +13,12 @@ Comparisons BETWEEN splits are not here. They are a methods study and live
 in `studies/split_degeneracy/`, built by `scripts/11_make_split_study.py`.
 This file reports the pipeline as the paper will present it, on one split.
 
-WHICH SPLIT. The default is the scaffold-balanced v2 experiment, because
-on v1 the calibration layer does not hold at 90% on clearance (D-022).
-That is a REPORTING choice and adopts nothing: the contract in CLAUDE.md
-section 6 still points at `data/splits/`, and whether the project switches
-is D-020's open question and P1's call. RESULTS.md names the split it used
-on its first line so a table can never travel without it.
+WHICH SPLIT. The default is the scaffold-balanced split, which has been
+the project's split of record since 19 Dec 2026 (D-026), because on the
+superseded v1 the calibration layer does not hold at 90% on clearance
+(D-022). RESULTS.md names the split it used on its first line so a table
+can never travel without it. Pass another split to report on it instead;
+the first line will say so.
 
 Every number is produced from the committed splits and committed model
 code, and RESULTS.md records the commit, per CLAUDE.md section 8.
@@ -122,10 +122,11 @@ Model: Morgan fingerprints (2048 bits, radius 2, chirality kept) into a
 random forest, one per target, fitted on `train.csv` only. `calib.csv`
 supplies calibration residuals and is never fitted on (I-4).
 
-Reporting on this split adopts nothing. The contract in CLAUDE.md \u00a76 still
-points at `data/splits/`; whether the project switches is open (D-020) and
-P1's. Why these numbers are reported on {name} rather than the other split
-is the subject of `studies/split_degeneracy/`.
+This is the project's split of record, adopted 19 Dec 2026 (D-026), and the
+contract in CLAUDE.md \u00a76 points at it. The superseded v1 split stays in the
+repository, frozen, and the numbers reported against it stay attached to it.
+Why {name} is reported rather than that one is the subject of
+`studies/split_degeneracy/`, and the decision is argued in `D-020-NOTE.md`.
 
 ## What these numbers are, and what they are not
 
