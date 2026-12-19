@@ -164,7 +164,12 @@ clearance is success.**
       vacuous, so late `C(t)` is not reportable at this accuracy (D-028).
       AUC and early `C(t)` are. Affects the paper and what the Stage 3 agent
       may rank on. **Both leads**
-- [ ] Report constant-width vs normalised conformal side by side (trap T-6)
+- [x] Report constant-width vs normalised conformal side by side (trap T-6)
+      — `studies/adaptive_intervals/`. Same marginal guarantee, so the
+      result is about WIDTH: the ensemble spread ranks difficulty correctly
+      in advance, and the confident quartile gets 4.3-fold either side
+      against the fixed 8.7-fold. Conditional coverage moves the right way
+      but n=46 per quartile cannot settle it. D-029
 - [ ] Report how coverage degrades out-of-distribution (trap T-8). This is
       a finding, not a defect
 

@@ -1018,6 +1018,66 @@ names explicitly.
 
 ---
 
+## D-029 · normalised conformal earns its place, on width rather than coverage
+**Date** 2026-12-19 · **Status** measured · **By** P1
+
+Trap T-6 says a fixed-width conformal interval gives every compound the same
+half-width and so cannot widen for unfamiliar chemistry, that
+`normalised_conformal_quantile()` is the fix, and that the comparison is a
+result we report. `scripts/14_adaptive_intervals.py`, written up in
+`studies/adaptive_intervals/`.
+
+**Both methods hold the same marginal guarantee**, so marginal coverage
+cannot separate them and reporting only marginal coverage would hide the
+question. Measured: clearance 91.8% either way, VDss 90.7% fixed against
+92.3% normalised. As expected, and uninformative on its own.
+
+**The test is conditional coverage**, measured in quartiles of the model's
+own ensemble spread - known before any truth is, so ranking by it is not
+circular. Ranking by realised error would be.
+
+| quartile | mean \|error\| | fixed half-width | normalised |
+|---|---|---|---|
+| Q1 easiest | 0.284 | 0.941 | 0.630 |
+| Q2 | 0.342 | 0.941 | 0.801 |
+| Q3 | 0.446 | 0.941 | 0.918 |
+| Q4 hardest | 0.503 | 0.941 | 1.144 |
+
+(clearance; VDss is the same shape)
+
+**What is solid.** Mean error rises monotonically across the quartiles in
+both targets, so the ensemble spread ranks difficulty correctly in advance.
+The normalised half-width follows it and the fixed one cannot. For the most
+confident quartile of clearance the interval is 4.3-fold either side against
+the fixed 8.7-fold, at the same marginal guarantee - materially tighter
+exactly where the model has earned it, and wider where it has not.
+
+**What is NOT solid, and must not be claimed.** Quartile coverage moves the
+right way - most visibly VDss, where fixed width runs 97.8% on the easiest
+quartile down to 82.6% on the hardest while normalised stays near 90% - but
+n = 46 per quartile gives roughly +/- 10 points and the confidence intervals
+overlap. This is suggestive of better conditional coverage and does not
+establish it. Neither method guarantees conditional coverage anyway (T-7).
+
+So the reportable claim is about **width allocation**, which the data
+supports firmly, rather than about conditional coverage, which it only
+hints at. The same distinction as D-028: state the claim the evidence
+carries, not the one the experiment was designed to find.
+
+**The prediction written beforehand held this time**: both marginal
+coverages near 90%, fixed under-covering the hard quartile and over-covering
+the easy one, and normalisation flattening it only partly because a spread
+correlating with error at Spearman +0.31 (D-025) is a weak difficulty
+estimate. Recorded because the two previous predictions (D-025, D-028) did
+not hold, and a method that only ever reports its hits is not evidence.
+
+**Consequence for the Stage 3 agent.** An agent that declines to rank
+compounds it cannot be confident about needs a per-compound width, which
+fixed-width conformal cannot give it - every compound would look equally
+uncertain. The normalised interval is what makes declining possible at all.
+
+---
+
 ## Template for new entries
 
 ```

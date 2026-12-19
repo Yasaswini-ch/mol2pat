@@ -37,3 +37,16 @@ write-up keeps it visible rather than quietly correcting it.
 
 A second finding came out of it: past about 8 h both routes go vacuous, so
 late C(t) is not a reportable endpoint at this accuracy. See D-028.
+
+## adaptive_intervals
+
+Trap T-6: a fixed-width conformal interval cannot widen for unfamiliar
+chemistry. Does normalising by the ensemble spread fix that?
+
+Both methods hold the same marginal guarantee, so the result is about where
+the width goes. The spread ranks difficulty correctly in advance, and the
+most confident quartile gets 4.3-fold either side against the fixed
+8.7-fold. Conditional coverage moves the right way too, but n=46 per
+quartile cannot settle it, and the write-up says so rather than claiming it.
+
+See D-029.
