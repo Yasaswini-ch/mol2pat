@@ -1,16 +1,17 @@
 # Stage 1 results — baseline predictor and calibration layer
 
 **Split: v2 balanced** (`C:\Opensource\Moltopa\molecule-to-patient\data\splits_scaffold_balanced`) · produced by
-`scripts/10_make_results.py` at commit **553c98b** on 2026-12-19.
+`scripts/10_make_results.py` at commit **7900c63** on 2026-12-19.
 
 Model: Morgan fingerprints (2048 bits, radius 2, chirality kept) into a
 random forest, one per target, fitted on `train.csv` only. `calib.csv`
 supplies calibration residuals and is never fitted on (I-4).
 
-Reporting on this split adopts nothing. The contract in CLAUDE.md §6 still
-points at `data/splits/`; whether the project switches is open (D-020) and
-P1's. Why these numbers are reported on v2 balanced rather than the other split
-is the subject of `studies/split_degeneracy/`.
+This is the project's split of record, adopted 19 Dec 2026 (D-026), and the
+contract in CLAUDE.md §6 points at it. The superseded v1 split stays in the
+repository, frozen, and the numbers reported against it stay attached to it.
+Why v2 balanced is reported rather than that one is the subject of
+`studies/split_degeneracy/`, and the decision is argued in `D-020-NOTE.md`.
 
 ## What these numbers are, and what they are not
 
