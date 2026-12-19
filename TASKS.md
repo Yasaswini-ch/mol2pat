@@ -37,11 +37,16 @@ rewriting it is not.
 - [x] Settle the clearance source — `DECISIONS.md` D-012
 - [x] Decide the stereoisomer question: full InChIKey kept, stereoisomers
       stay distinct — `DECISIONS.md` D-015
-- [!] **Profile curation is BLOCKED on D-020 (D-024).** The two test sets
-      share only 13 compounds; 157 of v1 test are v2 train. Curating against
-      the wrong split wastes the most expensive manual work in the project.
-      `scripts/06_check_profiles.py` now takes the split as an argument and
-      reports how much of a curated file survives the other one
+- [x] **UNBLOCKED.** D-020 is closed: the balanced scaffold split is the
+      split of record (D-026). **Curate only from
+      `data/splits_scaffold_balanced/test.csv`** - 183 compounds, all named.
+      Check with `python scripts/06_check_profiles.py <file>`, which now
+      defaults to that split. **Do not curate phenacetin**: the worked
+      example was built against v1, where it was a test compound, and it is
+      a TRAINING compound in the adopted split
+- [ ] Re-check the D-017 profile count against the adopted split: the
+      earlier sizing of publishable IV curves was done on v1 test, and 157
+      of those compounds are now training compounds (D-026). **P4**
 - [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
       sits in `train.csv` or `calib.csv` (the splits already allow for this)
 
