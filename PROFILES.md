@@ -120,6 +120,13 @@ them as zero or as half the limit without saying so.
 
 ## 5. The worked example
 
+> **The worked example shows the format only — do not curate phenacetin.**
+> It was curated against the v1 split, where phenacetin is a test compound.
+> v2 is now the split of record (D-026) and phenacetin is a *training*
+> compound there, so putting it in `profiles.csv` would be leakage. The
+> checker refuses it, and a test pins that refusal. Curate only compounds
+> in `data/splits_scaffold_balanced/test.csv`.
+
 `data/profiles/example_phenacetin.csv`, from Raaflaub 1975 (PMID 1233222),
 via EPA CvTdb series 90–95: six healthy adults, 3.56 mg/kg IV bolus,
 concentrations in µg/mL converted to ng/mL, individuals averaged per time

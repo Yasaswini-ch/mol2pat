@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mol2pat.data import PROFILES, SPLITS, SPLITS_BALANCED
+from mol2pat.data import PROFILES, SPLITS, SPLITS_BALANCED, SPLITS_OF_RECORD
 
 COLUMNS = [
     "inchikey",
@@ -34,7 +34,7 @@ COLUMNS = [
 MIN_POINTS = 4
 
 
-def check(path: Path, splits: Path = SPLITS) -> tuple[list[str], list[str]]:
+def check(path: Path, splits: Path = SPLITS_OF_RECORD) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     frame = pd.read_csv(path)
@@ -109,7 +109,7 @@ def survival_note(path: Path, splits: Path) -> None:
     split it was curated for. It is a risk the curator has to see, because
     the two test sets share only 13 compounds and D-020 is still open.
     """
-    other = SPLITS_BALANCED if splits == SPLITS else SPLITS
+    other = SPLITS if splits == SPLITS_BALANCED else SPLITS_BALANCED
     other_test = other / "test.csv"
     if not other_test.exists():
         return
@@ -131,7 +131,7 @@ def main() -> None:
         print("Start from data/profiles/TEMPLATE.csv; see PROFILES.md.")
         raise SystemExit(1)
 
-    splits = Path(sys.argv[2]) if len(sys.argv) > 2 else SPLITS
+    splits = Path(sys.argv[2]) if len(sys.argv) > 2 else SPLITS_OF_RECORD
     print(f"checking against {splits}")
     errors, warnings = check(target, splits)
     survival_note(target, splits)

@@ -13,7 +13,7 @@ CLAUDE.md section 4 before trying to beat it.
 import sys
 from pathlib import Path
 
-from mol2pat.data import SPLITS
+from mol2pat.data import SPLITS, SPLITS_OF_RECORD
 from mol2pat.evaluate import LITERATURE
 from mol2pat.predict import (
     FINGERPRINT_BITS,
@@ -26,7 +26,7 @@ from mol2pat.predict import (
 
 
 def main() -> None:
-    splits = Path(sys.argv[1]) if len(sys.argv) > 1 else SPLITS
+    splits = Path(sys.argv[1]) if len(sys.argv) > 1 else SPLITS_OF_RECORD
     suffix = "" if splits == SPLITS else f"_{splits.name}"
     model = Path("models") / f"baseline_rf{suffix}.joblib"
     print(

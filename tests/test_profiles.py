@@ -10,7 +10,7 @@ import pytest
 
 pd = pytest.importorskip("pandas")
 
-from mol2pat.data import PROFILES, SPLITS  # noqa: E402
+from mol2pat.data import PROFILES, SPLITS, SPLITS_OF_RECORD  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = PROFILES / "example_phenacetin.csv"
@@ -52,7 +52,14 @@ def test_template_matches_the_contract():
 
 
 def test_worked_example_passes_cleanly():
-    errors, warnings = _checker()(EXAMPLE)
+    """Checked against v1, which is the split it was curated for.
+
+    Phenacetin is in v1 test and in v2 TRAIN, so the example is a valid
+    demonstration of the format and NOT a compound that may go into
+    profiles.csv now that v2 is the split of record (D-026). The checker
+    refuses it against v2, which is the behaviour we want.
+    """
+    errors, warnings = _checker()(EXAMPLE, SPLITS)
     assert errors == []
     assert warnings == []
 
@@ -88,13 +95,20 @@ def test_an_infusion_may_peak_after_time_zero(tmp_path):
 
 
 def test_compounds_outside_the_test_split_are_an_error(tmp_path):
-    train_key = pd.read_csv(SPLITS / "train.csv")["inchikey"].iloc[0]
+    train_key = pd.read_csv(SPLITS_OF_RECORD / "train.csv")["inchikey"].iloc[0]
     rows = [
         _row(inchikey=train_key, time_h=t, conc_ng_ml=c)
         for t, c in ((0.25, 2000.0), (1.0, 900.0), (2.0, 400.0), (4.0, 100.0))
     ]
     errors, _ = _checker()(_write(tmp_path, rows))
     assert any("not in test.csv" in e for e in errors)
+
+
+def test_the_worked_example_is_refused_against_the_adopted_split():
+    """The example's compound became a training compound when v2 was
+    adopted. Anyone copying it into profiles.csv must be stopped."""
+    errors, _ = _checker()(EXAMPLE, SPLITS_OF_RECORD)
+    assert any("breaks I-3" in e for e in errors)
 
 
 def test_too_few_points_is_an_error(tmp_path):

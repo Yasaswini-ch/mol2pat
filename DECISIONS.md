@@ -841,6 +841,57 @@ unasked.
 
 ---
 
+## D-026 · the balanced scaffold split is adopted as the split of record
+**Date** 2026-12-19 · **Status** frozen · **Decided by** P1
+· **P2 sign-off: not recorded**
+
+Closes D-020. The reasoning, the options and the argument against are in
+`D-020-NOTE.md`, written for both leads.
+
+`data/splits_scaffold_balanced/` becomes the split the project reports on.
+`data/splits/` stays in the repository, frozen and unmodified, and the
+numbers reported against it stay reported against it — adopting a different
+split is not permission to rewrite history. Both are listed in I-2; neither
+may be regenerated.
+
+**On the decision rights.** Section 6 says the file contract does not change
+without both leads agreeing, and the note was addressed to P1 and P2
+together. P1 decided. P2's agreement is not recorded, and this line stays
+here until it is. Recording whose call it was is the point of this file.
+
+**The ground for it, narrowly.** On v1 a 90% interval delivered 84.9%
+(95% CI 79.0-89.3). A calibrated interval that delivers what it promises is
+the entire contribution, so that is disqualifying on its own. The accuracy
+gain (clearance R2 0.073 to 0.336) is real but secondary, and leading with
+it would be the goalpost-moving that I-2 exists to prevent. v1's calib held
+no acyclic compounds while its test held 40, so the two were not
+exchangeable by construction rather than by bad luck.
+
+**What changed in the code.** `SPLITS_OF_RECORD` in `data.py` names the
+adopted split and every default follows it: `fit_baseline`,
+`fit_chemprop_ensemble`, `evaluate_baseline`, and scripts 06, 07, 09 and 12.
+`SPLITS` and `SPLITS_BALANCED` stay as the two named experiments, so code
+that needs a specific one still says which.
+
+**A consequence worth stating, because it was not in the note.** The Track B
+worked example, `data/profiles/example_phenacetin.csv`, is real curated data
+from Raaflaub 1975. Phenacetin is in v1 test and in v2 **train**. So the
+example P4 was told to copy now demonstrates leakage. The file is kept —
+the curve and its provenance are genuine and the format lesson still holds —
+but PROFILES.md now warns against curating that compound, and
+`test_the_worked_example_is_refused_against_the_adopted_split` pins the
+checker's refusal of it. This is the general shape of the switch's cost: 157
+of v1's test compounds are v2 training compounds, so anything curated or
+chosen against v1 test needs rechecking, not assuming.
+
+**Unblocks** Track B (D-024). P4 curates from
+`data/splits_scaffold_balanced/test.csv`, 183 compounds, all named.
+
+**Does not touch** D-025 — the Chemprop ensemble is still measured and still
+not adopted, and `results/` reports the forest.
+
+---
+
 ## Template for new entries
 
 ```

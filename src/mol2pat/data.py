@@ -74,6 +74,13 @@ MANIFEST = RAW / "MANIFEST.csv"
 # The v2 experiment of D-021. data/splits/ stays frozen and untouched.
 SPLITS_BALANCED = DATA / "splits_scaffold_balanced"
 
+# The split the project reports on, adopted 2026-12-19 (D-026, D-020-NOTE.md).
+# SPLITS remains in the repository, frozen, and every number reported against
+# it stays reported against it - adopting a different split is not permission
+# to rewrite history. Code that must name one split explicitly should say
+# which and why; defaults point here.
+SPLITS_OF_RECORD = SPLITS_BALANCED
+
 SPLIT_FRACTIONS = {"train": 0.70, "calib": 0.15, "test": 0.15}
 SPLIT_SEED = 20261218  # record any change in DECISIONS.md
 

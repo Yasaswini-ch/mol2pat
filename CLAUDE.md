@@ -60,8 +60,27 @@ sampling inside parameter intervals. See `DECISIONS.md` D-001.
 
 ### I-2. Frozen splits are never regenerated
 
-`data/splits/` is committed (frozen 2026-12-18, D-013). Regenerating invalidates every result reported
-against it. If more data arrives, that is a new experiment under a new name.
+A frozen split is never rebuilt in place. Regenerating invalidates every
+result reported against it. If more data arrives, or a split turns out to be
+chemically degenerate, that is a **new experiment under a new name** — the
+old one stays in the repository, untouched, and its numbers stay attached to
+it.
+
+Two exist. Both are frozen; neither may be regenerated.
+
+| Directory | Frozen | Status |
+|---|---|---|
+| `data/splits/` | 2026-12-18, D-013 | kept, superseded |
+| `data/splits_scaffold_balanced/` | 2026-12-19, D-026 | **split of record** |
+
+`SPLITS_OF_RECORD` in `data.py` names the second, and every default points
+there. Code that must use v1 names it explicitly and says why — the profile
+worked example is the one such case.
+
+Why the change: v1's calibration and test sets were not exchangeable by
+construction (its calib held no acyclic compounds and its test held 40), so
+a 90% interval delivered 84.9%. The guarantee failing is the one thing the
+project cannot ship. See D-020, D-022, D-026 and `D-020-NOTE.md`.
 
 ### I-3. Evaluation compounds are removed from training by InChIKey
 
@@ -191,7 +210,7 @@ src/mol2pat/
   types.py        shared types, frozen units            P1   DONE
   data.py         dataset loading, frozen splits        P1   DONE
   standardize.py  InChIKey standardisation, leakage     P1   DONE
-  predict.py      structure → CL, VDss                  P1   baseline DONE
+  predict.py      structure → CL, VDss                  P1   baseline + Chemprop DONE
   conformal.py    split conformal at the endpoint       P2   DONE
   simulate.py     one-compartment IV simulator          P3   DONE
   evaluate.py     fold error, GMFE, coverage            P4   DONE
@@ -232,7 +251,8 @@ fold_error / gmfe / within_fold / coverage
 File contracts:
 
 ```
-data/splits/{train,calib,test}.csv
+data/splits_scaffold_balanced/{train,calib,test}.csv      <- split of record
+data/splits/{train,calib,test}.csv                        <- kept, superseded
     inchikey, smiles, cl_log10, vdss_log10, source
 
 data/profiles/profiles.csv

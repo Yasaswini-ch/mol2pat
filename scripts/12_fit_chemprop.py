@@ -21,7 +21,7 @@ import sys
 import time
 from pathlib import Path
 
-from mol2pat.data import SPLITS
+from mol2pat.data import SPLITS, SPLITS_OF_RECORD
 from mol2pat.predict import (
     CHEMPROP_DIR,
     ENSEMBLE_SIZE,
@@ -31,7 +31,7 @@ from mol2pat.predict import (
 
 
 def main() -> None:
-    splits = Path(sys.argv[1]) if len(sys.argv) > 1 else SPLITS
+    splits = Path(sys.argv[1]) if len(sys.argv) > 1 else SPLITS_OF_RECORD
     suffix = "" if splits == SPLITS else f"_{splits.name}"
     out = Path(str(CHEMPROP_DIR) + suffix)
 

@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .data import SPLIT_SEED, SPLITS
+from .data import SPLIT_SEED, SPLITS, SPLITS_OF_RECORD
 from .types import ParamPrediction
 
 TARGETS = ("cl", "vdss")
@@ -135,7 +135,7 @@ def fit_baseline(
     import pandas as pd
     from sklearn.ensemble import RandomForestRegressor
 
-    train_path = Path(train_csv) if train_csv else SPLITS / "train.csv"
+    train_path = Path(train_csv) if train_csv else SPLITS_OF_RECORD / "train.csv"
     _assert_not_calibration(train_path)
     destination = Path(out_path) if out_path else BASELINE_PATH
 
@@ -298,7 +298,7 @@ def evaluate_baseline(test_csv=None, model_path=None) -> dict:
 
     from .evaluate import afe, gmfe, within_fold
 
-    path = Path(test_csv) if test_csv else SPLITS / "test.csv"
+    path = Path(test_csv) if test_csv else SPLITS_OF_RECORD / "test.csv"
     _assert_not_calibration(path)
     frame = pd.read_csv(path)
     predicted = predict_log10(frame["smiles"], model_path)
@@ -397,7 +397,7 @@ def fit_chemprop_ensemble(
     from chemprop import data as cpdata
     from chemprop import featurizers, models, nn as cpnn
 
-    train_path = Path(train_csv) if train_csv else SPLITS / "train.csv"
+    train_path = Path(train_csv) if train_csv else SPLITS_OF_RECORD / "train.csv"
     _assert_not_calibration(train_path)
     destination = Path(out_dir) if out_dir else CHEMPROP_DIR
     destination.mkdir(parents=True, exist_ok=True)
