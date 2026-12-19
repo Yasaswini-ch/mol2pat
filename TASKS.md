@@ -170,8 +170,15 @@ clearance is success.**
       in advance, and the confident quartile gets 4.3-fold either side
       against the fixed 8.7-fold. Conditional coverage moves the right way
       but n=46 per quartile cannot settle it. D-029
-- [ ] Report how coverage degrades out-of-distribution (trap T-8). This is
-      a finding, not a defect
+- [x] Report how coverage degrades out-of-distribution (trap T-8) —
+      `studies/ood_degradation/`. It does NOT degrade: nearest-neighbour
+      Tanimoto to train or calib carries no information about this model's
+      error (Spearman -0.00 and -0.08) while its own ensemble spread does
+      (+0.31). A fingerprint applicability domain would flag the wrong
+      compounds. Read as evidence D-026 worked. D-030
+- [ ] Consider an applicability domain built on ensemble spread rather than
+      structural similarity, now that only the first has signal (D-030).
+      **Both leads** — it changes what the Stage 3 agent declines on
 
 ---
 

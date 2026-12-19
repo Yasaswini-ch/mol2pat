@@ -171,7 +171,10 @@ the two is a result we report, not a bug to hide.
 a particular compound has 90% coverage. The guarantee is across the
 population.
 
-**T-8. Scaffold splits break exchangeability.** Conformal assumes calibration
+**T-8. Scaffold splits break exchangeability.** (Measured: the degradation
+is real in principle but is NOT detectable by structural similarity here -
+nearest-neighbour Tanimoto carries no information about this model's error,
+Spearman -0.00. Do not build an applicability domain on it. See D-030.) Conformal assumes calibration
 and test come from the same pool; a scaffold split deliberately violates this.
 Coverage will degrade out-of-distribution. That is the finding, not a defect.
 
@@ -264,7 +267,7 @@ data/profiles/profiles.csv
 ## 7. Commands
 
 ```bash
-make test      # 108 tests, no data required. Must be green on main at all times.
+make test      # 113 tests, no data required. Must be green on main at all times.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```

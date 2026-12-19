@@ -1078,6 +1078,75 @@ uncertain. The normalised interval is what makes declining possible at all.
 
 ---
 
+## D-030 · structural similarity does not predict this model's error (T-8)
+**Date** 2026-12-19 · **Status** measured, NULL result · **By** P1
+
+`scripts/15_ood_degradation.py`, written up in `studies/ood_degradation/`.
+
+T-8 says a scaffold split breaks exchangeability and coverage will degrade
+out of distribution. The board asked for that degradation to be reported.
+It is not there.
+
+**Out of WHICH distribution.** T-8 and the board both say "out of
+distribution" without saying out of which, and the two candidates answer
+different questions. Distance to TRAIN is the model's applicability domain:
+a far compound is predicted worse, which inflates error without necessarily
+invalidating the interval, since calibration pays the same penalty. Distance
+to CALIB is the conformal assumption itself, and T-8 is about that one. Both
+were measured, by nearest-neighbour Tanimoto on the model's own Morgan
+fingerprints.
+
+**Coverage is flat along both**, in quartiles, for fixed and normalised
+intervals alike.
+
+**The firm evidence is the correlation, not the quartiles**, since it uses
+all 183 test compounds and does not depend on bin edges:
+
+| predictor of absolute error | Spearman |
+|---|---|
+| nearest-neighbour Tanimoto to train | **-0.002** |
+| nearest-neighbour Tanimoto to calib | -0.076 |
+| the model's own ensemble spread | **+0.307** |
+
+Zero, not weak. And not for want of range: similarity to train runs 0.09 to
+0.90, from an unrelated structure to a close analogue, and the error does
+not move across it.
+
+**The pharmacology, which makes it unsurprising.** Clearance is set by
+metabolic enzymes and transporters, and those respond to features a
+structural fingerprint represents badly. One fluorine blocking a site of
+metabolism can shift clearance several fold while barely moving a Morgan
+fingerprint; two unrelated compounds cleared by the same CYP behave alike.
+Structural neighbourhood is a poor proxy for pharmacokinetic neighbourhood.
+
+**Consequences.**
+
+1. **An applicability domain built on fingerprint similarity would not work
+   here.** It would flag the wrong compounds. If the project wants one, the
+   ensemble spread is the candidate that has signal (D-029).
+2. **T-8 stays in CLAUDE.md.** It describes a real failure mode that this
+   project was bitten by once already. What should go is the assumption
+   that nearest-neighbour similarity is how you detect it.
+3. **This is evidence that D-026 worked.** v1's failure was a composition
+   hole - no acyclic compounds in calibration, forty in test - not a smooth
+   similarity gradient. The balanced split closed the hole, coverage holds
+   at 91.8%, and there is no gradient left for this study to find.
+
+**The prediction written beforehand failed**, and the script had already
+said what to do if it did. Three of the four predictions recorded today
+(D-025, D-028, D-030) were wrong and one (D-029) held. They are all on the
+record, because a project that only reports its correct predictions is not
+reporting evidence.
+
+**Sensitivity, since this is a null.** At 46 compounds per quartile a
+coverage difference under roughly 15 points would not be reliably detected,
+so a small degradation could hide. The Spearman correlations are the
+stronger claim and at n = 183 they exclude anything beyond a very weak
+relationship. One model, one split: this is not a general claim about
+applicability domains.
+
+---
+
 ## Template for new entries
 
 ```

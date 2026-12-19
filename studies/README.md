@@ -50,3 +50,15 @@ most confident quartile gets 4.3-fold either side against the fixed
 quartile cannot settle it, and the write-up says so rather than claiming it.
 
 See D-029.
+
+## ood_degradation
+
+Trap T-8: coverage is supposed to degrade out of distribution. Measured, it
+does not - along structural distance at least. Nearest-neighbour Tanimoto to
+train or calib carries no information about this model's error (Spearman
+-0.00 and -0.08) while the ensemble spread does (+0.31).
+
+So a fingerprint-based applicability domain would flag the wrong compounds.
+Keep T-8, which describes a real failure mode; drop the assumption that
+similarity is how you spot it. Also read as evidence that the balanced split
+closed v1's composition hole. See D-030.
