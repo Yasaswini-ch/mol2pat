@@ -8,7 +8,44 @@ from __future__ import annotations
 import numpy as np
 
 from . import conformal, simulate
+from .data import SPLITS_OF_RECORD
 from .types import REFERENCE_DOSE_MG_PER_KG
+
+
+def auc_calibration_residuals(model_path=None, calib_csv=None):
+    """Absolute residuals on log10 AUC, measured on the calibration split.
+
+    WHY CL RESIDUALS ARE AUC RESIDUALS HERE. `AUC(0->inf) = Dose/CL`, so
+    `log10 AUC = log10 Dose - log10 CL`. The dose is identical in prediction
+    and observation, so it cancels in a residual and
+
+        |log10 AUC_pred - log10 AUC_obs| == |log10 CL_pred - log10 CL_obs|
+
+    exactly, not approximately. This is the case I-1 calls valid
+    propagation: AUC is monotone in CL alone. So calibrating on these
+    residuals IS calibrating on the reported endpoint, which is what I-1
+    demands. It would NOT be for `C(t)` at finite t, for `AUC(0->t_last)`,
+    or for an infusion Cmax - those depend on CL and V together, and for
+    them the residual has to be computed on the endpoint itself.
+
+    ON READING calib.csv. I-4 forbids FITTING on the calibration split.
+    Measuring an already-fitted model's residuals on it is the split's
+    entire purpose, and is what gives the interval its guarantee.
+    """
+    import pandas as pd
+
+    from .predict import predict_batch
+
+    path = calib_csv or (SPLITS_OF_RECORD / "calib.csv")
+    frame = pd.read_csv(path)
+    predicted = predict_batch(frame["smiles"], model_path)["cl"]["point"]
+    observed = frame["cl_log10"].to_numpy(dtype=float)
+
+    residuals = np.abs(predicted - observed)
+    usable = np.isfinite(residuals)
+    if not usable.any():
+        raise ValueError(f"no usable calibration residuals from {path}")
+    return residuals[usable]
 
 
 def predict_curve_with_band(

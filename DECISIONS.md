@@ -892,6 +892,65 @@ not adopted, and `results/` reports the forest.
 
 ---
 
+## D-027 · the integration demo runs on real predictions and real residuals
+**Date** 2026-12-19 · **Status** done · **By** P1
+
+`scripts/04_run_pipeline.py` is the script the 13 January handover test
+runs. Until now it had two stand-ins, and only one of them was on the board.
+
+**The one on the board.** `_mock_predict` returned deterministic fake
+parameters so Tracks B and D could build before C landed. Deleted;
+`predict_params` is wired in with the fitted model.
+
+**The one that was not, and mattered more.** The demo built its calibration
+residuals as `rng.standard_normal(300) * 0.30`. A fabricated calibration set
+produces an interval that *looks* calibrated and carries no guarantee at
+all - a mock predictor is obviously a mock, while a mock calibration set is
+invisible in the output. Replaced by
+`pipeline.auc_calibration_residuals()`, measured on `calib.csv`.
+
+**Why CL residuals are AUC residuals, which is what let this be exact.**
+`AUC(0->inf) = Dose/CL`, so `log10 AUC = log10 Dose - log10 CL` and the dose
+cancels in a residual:
+
+    |log10 AUC_pred - log10 AUC_obs| == |log10 CL_pred - log10 CL_obs|
+
+exactly. This is the case I-1 calls valid propagation, since AUC is monotone
+in CL alone, so calibrating on these residuals IS calibrating on the
+reported endpoint. It would NOT hold for `C(t)` at finite t, for
+`AUC(0->t_last)`, or for an infusion Cmax - each depends on CL and V
+together, and for those the residual must be computed on the endpoint
+itself. The derivation is in the function's docstring so nobody
+"simplifies" it later.
+
+Reading `calib.csv` here is not an I-4 breach. I-4 forbids *fitting* on the
+calibration split; measuring an already-fitted model's residuals on it is
+the split's whole purpose.
+
+**The demo compound changed, and the reason generalises.** It was
+paracetamol, a test compound under v1 and a TRAINING compound under the
+adopted split - so the handover demo would have shown a flattering
+prediction and called it held out. It is now diazepam, which is in the
+adopted test split, and `_assert_held_out` fails the script loudly if the
+compound ever lands in train or calib again. Three compounds were caught by
+this check today (phenacetin, the six review drugs, paracetamol), all from
+the same cause: adopting v2 moved 157 of v1's test compounds into training.
+Anything chosen against the old test split needs rechecking, not assuming.
+
+**What the demo now prints, and why it is worth keeping.** On diazepam the
+point estimate is 5.6-fold too high on clearance and the 90% interval, 893
+to 68172 ng*h/mL, still contains the measured 43860. That is the project's
+claim in a single compound: the predictor is mediocre and the interval is
+honest about it. The output says in the same breath that one compound
+proves nothing - the guarantee is marginal, not conditional (T-7) - and
+points at the measured 91.8%.
+
+**On a clean clone** `models/` is build output and is not committed, so the
+script now exits with the command to run (`make baseline`) instead of
+failing on a missing file.
+
+---
+
 ## Template for new entries
 
 ```

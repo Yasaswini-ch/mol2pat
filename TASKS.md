@@ -77,34 +77,36 @@ clearance is success.**
       Clearance at 90%: v1 84.9% (under nominal, the claim failing), v2
       91.8%. Intervals are 8.7-fold either side, wider than CLAUDE.md §4's
       3-5 fold. See D-022
-- [~ P1] **D-021: v2 scaffold-balanced split built** in
-      `data/splits_scaffold_balanced/`, frozen splits untouched. Same
-      baseline scores clearance R2 0.336 on it against 0.073 on v1.
-      Waiting on P1 to review and on the D-020 decision
-- [!] **BLOCKED on D-020: the frozen test split is chemically degenerate**
-      (45 scaffolds, 89 of 185 on one scaffold, all 40 acyclic compounds in
-      test and none in train). Needs both leads before any further Track C
-      work is worth doing
+- [x] **D-021: v2 scaffold-balanced split built and ADOPTED** as the split
+      of record, 19 Dec (D-026). v1 stays frozen in the repository and its
+      numbers stay attached to it. The degeneracy that forced this: v1 test
+      had 45 scaffolds, 89 of 185 on one, and all 40 acyclic compounds with
+      none in train, so calib and test were not exchangeable and a 90%
+      interval delivered 84.9%. Argued in `D-020-NOTE.md`
 - [x] Chemprop v2 D-MPNN — `fit_chemprop_ensemble()`,
       `scripts/12_fit_chemprop.py`. Five members, 13.9 min on CPU. Clearance
       R2 0.301 against the forest's 0.336; VDss 0.517 against 0.460. Its
       ensemble spread tracks error WORSE than the forest's tree variance
       (Spearman +0.15 / −0.06 against +0.31 / +0.29), which was the reason
       to build it. Kept, not adopted. See D-025
-- [ ] ~~Chemprop v2 D-MPNN~~ — superseded by the line above. **P1** (moved from
-      P2, D-023). Timed on the real training split: one model is 3.3 min on
-      CPU (50 epochs, 3.97 s/epoch, 852 compounds), so a 5-model ensemble is
-      about 17 min. Compute is not the constraint; the wiring and tests are.
-      Hold out part of TRAIN for validation and early stopping — never
-      calib (I-4)
-- [ ] Ensemble of 5–10 seeds; the spread is what the calibration consumes.
-      **P1**. Expect a modest accuracy gain at n=852, if any — graph models
-      need more data to beat a tuned fingerprint forest. The reason to do it
-      here is a better-grounded uncertainty signal for the normalised
-      conformal variant (T-6), which is the contribution
-- [ ] Wire up `predict_params()` and delete `_mock_predict`
+- [x] Ensemble of five members, the spread feeding the calibration. **P1**.
+      The expectation written here beforehand was a modest accuracy gain at
+      n=852 and a better-grounded uncertainty signal for the normalised
+      conformal variant (T-6). The accuracy call was right. The uncertainty
+      one was WRONG, and that was the reason to build it: the ensemble
+      spread tracks error worse than the forest's tree variance. D-025
+- [x] Wire up `predict_params()` and delete `_mock_predict`.
+      `scripts/04_run_pipeline.py` now runs on the fitted model and on
+      residuals measured from `calib.csv`, via
+      `pipeline.auc_calibration_residuals()`. It previously used fabricated
+      residuals (`standard_normal(300) * 0.30`), which printed an interval
+      that looked calibrated and guaranteed nothing - the more dangerous of
+      the two stand-ins. The demo compound moved from paracetamol, now a
+      training compound under the adopted split, to diazepam, which is held
+      out, and a guard fails the script if that ever stops being true
 - [ ] Optional: concatenate RDKit descriptors (Li 2024 found it helped)
-- [ ] Report test R² for `cl` and `vdss`, with the commit hash
+- [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
+      0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
       (ensemble), both below 0.4. The fallback below is the prepared plan;
       starting it is a decision for the leads (D-025)
@@ -180,5 +182,8 @@ clearance is success.**
       as P1, which is also where the Chemprop work now sits (D-023)
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
-- [ ] **D-020: rebuild the splits, or keep and document?** Decide before
+- [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
+      the balanced split is adopted, v1 kept frozen (D-026). Decided by P1;
+      P2's sign-off is outstanding and recorded as such
+- [ ] ~~D-020~~ superseded by the line above. Decide before
       any result is reported against them. Still cheap today

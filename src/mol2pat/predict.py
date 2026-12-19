@@ -543,20 +543,3 @@ def predict_chemprop_batch(smiles_list, model_dir=None) -> dict[str, dict]:
             members[:, usable] = values
         out[target] = {"point": point, "spread": spread, "members": members}
     return out
-
-
-def _mock_predict(smiles: list[str], seed: int = 0) -> dict[str, ParamPrediction]:
-    """Deterministic fake predictions so other tracks can build before C lands.
-
-    DELETE THIS once predict_params is real. It exists only to unblock
-    integration tests in weeks 1 to 3.
-    """
-    rng = np.random.default_rng(seed)
-    out = {}
-    for target, centre in (("cl", -0.7), ("vdss", 0.2)):
-        point = centre + 0.1 * rng.standard_normal()
-        out[target] = ParamPrediction(
-            point=float(point),
-            ensemble=point + 0.15 * rng.standard_normal(5),
-        )
-    return out
