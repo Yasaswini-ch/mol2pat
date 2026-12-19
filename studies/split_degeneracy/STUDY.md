@@ -1,6 +1,6 @@
 # A scaffold split can pass its leakage test and still be degenerate
 
-Produced by `scripts/11_make_split_study.py` at commit **83b4e79** on 2026-12-19.
+Produced by `scripts/11_make_split_study.py` at commit **553c98b** on 2026-12-19.
 
 ## The claim
 

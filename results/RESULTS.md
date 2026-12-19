@@ -1,7 +1,7 @@
 # Stage 1 results — baseline predictor and calibration layer
 
 **Split: v2 balanced** (`C:\Opensource\Moltopa\molecule-to-patient\data\splits_scaffold_balanced`) · produced by
-`scripts/10_make_results.py` at commit **83b4e79** on 2026-12-19.
+`scripts/10_make_results.py` at commit **553c98b** on 2026-12-19.
 
 Model: Morgan fingerprints (2048 bits, radius 2, chirality kept) into a
 random forest, one per target, fitted on `train.csv` only. `calib.csv`
