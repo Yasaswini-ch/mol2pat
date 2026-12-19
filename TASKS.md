@@ -37,6 +37,11 @@ rewriting it is not.
 - [x] Settle the clearance source — `DECISIONS.md` D-012
 - [x] Decide the stereoisomer question: full InChIKey kept, stereoisomers
       stay distinct — `DECISIONS.md` D-015
+- [!] **Profile curation is BLOCKED on D-020 (D-024).** The two test sets
+      share only 13 compounds; 157 of v1 test are v2 train. Curating against
+      the wrong split wastes the most expensive manual work in the project.
+      `scripts/06_check_profiles.py` now takes the split as an argument and
+      reports how much of a curated file survives the other one
 - [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
       sits in `train.csv` or `calib.csv` (the splits already allow for this)
 
@@ -68,7 +73,13 @@ clearance is success.**
       (45 scaffolds, 89 of 185 on one scaffold, all 40 acyclic compounds in
       test and none in train). Needs both leads before any further Track C
       work is worth doing
-- [ ] Chemprop v2 D-MPNN — `fit_chemprop_ensemble()`. **P1** (moved from
+- [x] Chemprop v2 D-MPNN — `fit_chemprop_ensemble()`,
+      `scripts/12_fit_chemprop.py`. Five members, 13.9 min on CPU. Clearance
+      R2 0.301 against the forest's 0.336; VDss 0.517 against 0.460. Its
+      ensemble spread tracks error WORSE than the forest's tree variance
+      (Spearman +0.15 / −0.06 against +0.31 / +0.29), which was the reason
+      to build it. Kept, not adopted. See D-025
+- [ ] ~~Chemprop v2 D-MPNN~~ — superseded by the line above. **P1** (moved from
       P2, D-023). Timed on the real training split: one model is 3.3 min on
       CPU (50 epochs, 3.97 s/epoch, 852 compounds), so a 5-model ensemble is
       about 17 min. Compute is not the constraint; the wiring and tests are.
@@ -82,6 +93,9 @@ clearance is success.**
 - [ ] Wire up `predict_params()` and delete `_mock_predict`
 - [ ] Optional: concatenate RDKit descriptors (Li 2024 found it helped)
 - [ ] Report test R² for `cl` and `vdss`, with the commit hash
+- [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
+      (ensemble), both below 0.4. The fallback below is the prepared plan;
+      starting it is a decision for the leads (D-025)
 - [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
 

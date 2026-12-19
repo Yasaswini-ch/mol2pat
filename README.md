@@ -29,7 +29,7 @@ the reported exposure, and measures whether the guarantee actually holds.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 81 tests, no data needed
+make test          # 94 tests, no data needed
 make data          # pull, standardise, split
 ```
 

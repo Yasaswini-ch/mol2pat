@@ -39,6 +39,18 @@ TARGET_COLUMNS = {"cl": "cl_log10", "vdss": "vdss_log10"}
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
 BASELINE_PATH = MODELS / "baseline_rf.joblib"
+CHEMPROP_DIR = MODELS / "chemprop_ensemble"
+
+# Each ensemble member is a separate D-MPNN with its own seed. Five is the
+# low end of what gives a usable spread; more members narrow the spread's
+# own sampling error but cost linearly (about 3.3 min a model on CPU here).
+ENSEMBLE_SIZE = 5
+CHEMPROP_EPOCHS = 50
+
+# Held out of TRAIN for early stopping. Never calib: that split exists to
+# calibrate, and a model that has been early-stopped on it has seen it
+# (I-4). Grouped by scaffold so a core cannot sit on both sides.
+VAL_FRACTION = 0.1
 
 FINGERPRINT_BITS = 2048
 FINGERPRINT_RADIUS = 2
@@ -183,6 +195,11 @@ def _load_bundle(model_path=None) -> dict:
     return joblib.load(path)
 
 
+def _is_chemprop(path) -> bool:
+    """A directory holding ensemble.json is a Chemprop ensemble."""
+    return path is not None and Path(path).is_dir()
+
+
 def predict_batch(smiles_list, model_path=None) -> dict[str, dict]:
     """Batch prediction with per-compound ensemble spread, in log10.
 
@@ -194,6 +211,9 @@ def predict_batch(smiles_list, model_path=None) -> dict[str, dict]:
     raw difficulty signal that `normalised_conformal_quantile` scales by,
     never an interval in itself.
     """
+    if _is_chemprop(model_path):
+        return predict_chemprop_batch(smiles_list, model_path)
+
     bundle = _load_bundle(model_path)
     features, usable = featurise(smiles_list)
     out = {}
@@ -236,6 +256,18 @@ def predict_params(smiles: list[str], model_path=None) -> dict[str, ParamPredict
             f"Use predict_log10 for batches."
         )
 
+    if _is_chemprop(model_path):
+        batch = predict_chemprop_batch(smiles_list, model_path)
+        if not np.isfinite(batch[TARGETS[0]]["point"][0]):
+            raise ValueError(f"could not parse SMILES {smiles_list[0]!r}")
+        return {
+            target: ParamPrediction(
+                point=float(batch[target]["point"][0]),
+                ensemble=batch[target]["members"][:, 0].astype(float),
+            )
+            for target in TARGETS
+        }
+
     bundle = _load_bundle(model_path)
     features, usable = featurise(smiles_list)
     if not usable[0]:
@@ -252,7 +284,11 @@ def predict_params(smiles: list[str], model_path=None) -> dict[str, ParamPredict
 
 
 def evaluate_baseline(test_csv=None, model_path=None) -> dict:
-    """Score the baseline on a held-out split, in log10 and linear space.
+    """Score a fitted model on a held-out split, in log10 and linear space.
+
+    Works for either model: pass the forest's .joblib or the ensemble's
+    directory. Named for the baseline because that is what it was written
+    for; the metrics are identical either way.
 
     Fold-error metrics come from `mol2pat.evaluate`, so they stay
     comparable with the published numbers. Nothing is redefined here.
@@ -300,9 +336,213 @@ def evaluate_baseline(test_csv=None, model_path=None) -> dict:
     return results
 
 
-def fit_chemprop_ensemble(train_csv: str, out_dir: str, n_models: int = 5) -> None:
-    """Chemprop v2 D-MPNN ensemble on the frozen splits."""
-    raise NotImplementedError("Track C: week 3 deliverable")
+def _grouped_validation_split(frame, fraction: float, seed: int):
+    """Split TRAIN into fit and validation parts, whole scaffolds together.
+
+    Early stopping needs data the weights never saw. It has to come out of
+    train: using calib would mean the model was tuned on the split that
+    certifies its intervals, which is I-4 and voids every coverage number.
+    """
+    import numpy as np
+
+    from .standardize import split_group_key
+
+    keys = [
+        split_group_key(s, k) for s, k in zip(frame["smiles"], frame["inchikey"])
+    ]
+    groups: dict[str, list[int]] = {}
+    for i, key in enumerate(keys):
+        groups.setdefault(key, []).append(i)
+
+    order = sorted(groups)
+    rng = np.random.default_rng(seed)
+    rng.shuffle(order)
+
+    target = int(round(fraction * len(frame)))
+    val: list[int] = []
+    for key in order:
+        if len(val) >= target:
+            break
+        val.extend(groups[key])
+    val_set = set(val)
+    fit = [i for i in range(len(frame)) if i not in val_set]
+    return fit, sorted(val_set)
+
+
+def fit_chemprop_ensemble(
+    train_csv: str = None,
+    out_dir: str = None,
+    n_models: int = ENSEMBLE_SIZE,
+    epochs: int = CHEMPROP_EPOCHS,
+    seed: int = SPLIT_SEED,
+) -> dict:
+    """Chemprop v2 D-MPNN ensemble, fitted on the training split only.
+
+    One multi-task model per seed, each predicting log10 CL and log10 VDss
+    together. The point estimate is the mean across members and the spread
+    across members is the uncertainty signal the conformal layer scales by
+    (T-6) - a better-grounded one than a single forest's tree variance,
+    because the members differ in initialisation and data order, not just
+    in which rows they bagged.
+
+    Expectation, before anyone reads the number: at this training size a
+    D-MPNN does not reliably beat a tuned fingerprint forest. Published
+    0.546 on clearance comes from larger, mostly random-split setups. See
+    CLAUDE.md section 4; do not tune towards 0.8.
+    """
+    import lightning.pytorch as pl
+    import numpy as np
+    import pandas as pd
+    import torch
+    from chemprop import data as cpdata
+    from chemprop import featurizers, models, nn as cpnn
+
+    train_path = Path(train_csv) if train_csv else SPLITS / "train.csv"
+    _assert_not_calibration(train_path)
+    destination = Path(out_dir) if out_dir else CHEMPROP_DIR
+    destination.mkdir(parents=True, exist_ok=True)
+
+    frame = pd.read_csv(train_path)
+    fit_rows, val_rows = _grouped_validation_split(frame, VAL_FRACTION, seed)
+    targets = frame[[TARGET_COLUMNS[t] for t in TARGETS]].to_numpy(float)
+    featurizer = featurizers.SimpleMoleculeMolGraphFeaturizer()
+
+    def dataset(rows):
+        return cpdata.MoleculeDataset(
+            [
+                cpdata.MoleculeDatapoint.from_smi(frame["smiles"].iloc[i], targets[i])
+                for i in rows
+            ],
+            featurizer,
+        )
+
+    fit_set, val_set = dataset(fit_rows), dataset(val_rows)
+    scaler = fit_set.normalize_targets()
+    val_set.normalize_targets(scaler)
+    print(f"  {len(fit_rows)} fit / {len(val_rows)} validation (grouped, out of train)")
+
+    paths = []
+    for member in range(n_models):
+        torch.manual_seed(seed + member)
+        model = models.MPNN(
+            cpnn.BondMessagePassing(),
+            cpnn.MeanAggregation(),
+            cpnn.RegressionFFN(
+                n_tasks=len(TARGETS),
+                output_transform=cpnn.UnscaleTransform.from_standard_scaler(scaler),
+            ),
+            batch_norm=True,
+            metrics=[cpnn.metrics.RMSE()],
+        )
+        trainer = pl.Trainer(
+            max_epochs=epochs,
+            accelerator="cpu",
+            devices=1,
+            logger=False,
+            enable_checkpointing=False,
+            enable_progress_bar=False,
+            enable_model_summary=False,
+            callbacks=[
+                pl.callbacks.EarlyStopping(monitor="val_loss", patience=10, mode="min")
+            ],
+        )
+        trainer.fit(
+            model,
+            cpdata.build_dataloader(fit_set, batch_size=50, num_workers=0, shuffle=True),
+            cpdata.build_dataloader(val_set, batch_size=50, num_workers=0, shuffle=False),
+        )
+        path = destination / f"member_{member}.pt"
+        models.save_model(path, model)
+        paths.append(str(path))
+        print(f"  member {member}: {trainer.current_epoch} epochs -> {path.name}")
+
+    import json
+
+    config = {
+        "members": [Path(p).name for p in paths],
+        "targets": list(TARGETS),
+        "epochs": epochs,
+        "seed": seed,
+        "trained_on": str(train_path),
+        "n_fit": len(fit_rows),
+        "n_val": len(val_rows),
+    }
+    (destination / "ensemble.json").write_text(json.dumps(config, indent=2))
+    return {"path": str(destination), "n_members": len(paths), **config}
+
+
+def predict_chemprop_batch(smiles_list, model_dir=None) -> dict[str, dict]:
+    """Per-member predictions from the ensemble, in log10.
+
+    Returns point (mean over members), spread (standard deviation over
+    members) and members (one row per model) for each target.
+    """
+    import json
+
+    import numpy as np
+    import torch
+    from chemprop import data as cpdata
+    from chemprop import featurizers, models
+
+    directory = Path(model_dir) if model_dir else CHEMPROP_DIR
+    manifest = directory / "ensemble.json"
+    if not manifest.exists():
+        raise FileNotFoundError(
+            f"{manifest} not found - fit it first with "
+            f"`python scripts/12_fit_chemprop.py`"
+        )
+    config = json.loads(manifest.read_text())
+
+    smiles_list = list(smiles_list)
+    usable, points = [], []
+    for smiles in smiles_list:
+        from rdkit import Chem, RDLogger
+
+        RDLogger.DisableLog("rdApp.*")
+        mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) else None
+        usable.append(mol is not None)
+        if mol is not None:
+            points.append(cpdata.MoleculeDatapoint.from_smi(smiles))
+    usable = np.asarray(usable, dtype=bool)
+
+    stacked = []
+    if points:
+        dataset = cpdata.MoleculeDataset(
+            points, featurizers.SimpleMoleculeMolGraphFeaturizer()
+        )
+        # chemprop's build_dataloader sets drop_last=True when
+        # len(dataset) % batch_size == 1, to keep batch norm from seeing a
+        # batch of one while TRAINING. At inference that silently discards
+        # the final batch: one molecule in, nothing out. Pick a batch size
+        # that cannot trigger it. Inference is batch-independent, so this
+        # changes no prediction.
+        # Shrink rather than grow: for a single molecule n % b == 1 holds
+        # for every b above 1, so only b = 1 escapes. Batch norm is in eval
+        # mode here and uses running statistics, so a batch of one is fine.
+        batch_size = min(50, len(points))
+        while batch_size > 1 and len(points) % batch_size == 1:
+            batch_size -= 1
+        loader = cpdata.build_dataloader(
+            dataset, batch_size=batch_size, num_workers=0, shuffle=False
+        )
+        for name in config["members"]:
+            model = models.load_model(directory / name).eval()
+            with torch.no_grad():
+                batches = [model(batch.bmg) for batch in loader]
+            stacked.append(torch.cat(batches).numpy())
+
+    out = {}
+    for index, target in enumerate(TARGETS):
+        point = np.full(len(usable), np.nan)
+        spread = np.full(len(usable), np.nan)
+        members = np.full((len(stacked), len(usable)), np.nan)
+        if stacked:
+            values = np.stack([s[:, index] for s in stacked])
+            point[usable] = values.mean(axis=0)
+            spread[usable] = values.std(axis=0)
+            members[:, usable] = values
+        out[target] = {"point": point, "spread": spread, "members": members}
+    return out
 
 
 def _mock_predict(smiles: list[str], seed: int = 0) -> dict[str, ParamPrediction]:

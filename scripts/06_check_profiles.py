@@ -1,6 +1,11 @@
 """Check a curated profile file before it is committed. Track B, week 4+.
 
     python scripts/06_check_profiles.py data/profiles/profiles.csv
+    python scripts/06_check_profiles.py data/profiles/profiles.csv data/splits_scaffold_balanced
+
+The second argument is the split the profiles must sit inside. It matters:
+the two splits share only 13 of their test compounds, so a profile set
+curated against one is almost entirely invalid against the other (D-024).
 
 Errors must be fixed. Warnings need a human look: each one is a real trap
 that produces a plausible-looking wrong answer rather than an exception.
@@ -15,7 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mol2pat.data import PROFILES, SPLITS
+from mol2pat.data import PROFILES, SPLITS, SPLITS_BALANCED
 
 COLUMNS = [
     "inchikey",
@@ -29,7 +34,7 @@ COLUMNS = [
 MIN_POINTS = 4
 
 
-def check(path: Path) -> tuple[list[str], list[str]]:
+def check(path: Path, splits: Path = SPLITS) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     frame = pd.read_csv(path)
@@ -41,15 +46,19 @@ def check(path: Path) -> tuple[list[str], list[str]]:
         bad = frame.columns[frame.isna().any()].tolist()
         errors.append(f"missing values in {bad}")
 
-    test_path = SPLITS / "test.csv"
+    # I-3: an evaluation compound must never have been trained or
+    # calibrated on. The splits are frozen, so the profile set has to fit
+    # them, not the other way round.
+    test_path = splits / "test.csv"
     if test_path.exists():
         allowed = set(pd.read_csv(test_path)["inchikey"])
         stray = sorted(set(frame["inchikey"]) - allowed)
         if stray:
             errors.append(
-                f"{len(stray)} compounds are not in test.csv, which breaks I-3: "
-                f"{stray[:3]}"
+                f"{len(stray)} compounds are not in test.csv of "
+                f"{splits.name}, which breaks I-3: {stray[:3]}"
             )
+
 
     for key, curve in frame.groupby("inchikey"):
         label = f"{curve['name'].iloc[0]} ({key[:14]})"
@@ -93,6 +102,28 @@ def check(path: Path) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def survival_note(path: Path, splits: Path) -> None:
+    """Say how much of this curation survives the other split (D-024).
+
+    Not a validity warning - the file can be perfectly valid against the
+    split it was curated for. It is a risk the curator has to see, because
+    the two test sets share only 13 compounds and D-020 is still open.
+    """
+    other = SPLITS_BALANCED if splits == SPLITS else SPLITS
+    other_test = other / "test.csv"
+    if not other_test.exists():
+        return
+    keys = set(pd.read_csv(path)["inchikey"])
+    survives = len(keys & set(pd.read_csv(other_test)["inchikey"]))
+    if survives == len(keys):
+        return
+    print(
+        f"  NOTE  {survives} of {len(keys)} compounds are also in {other.name}. "
+        f"If D-020 adopts that split, the other {len(keys) - survives} become "
+        f"training compounds and their curation is wasted."
+    )
+
+
 def main() -> None:
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILES / "profiles.csv"
     if not target.exists():
@@ -100,7 +131,10 @@ def main() -> None:
         print("Start from data/profiles/TEMPLATE.csv; see PROFILES.md.")
         raise SystemExit(1)
 
-    errors, warnings = check(target)
+    splits = Path(sys.argv[2]) if len(sys.argv) > 2 else SPLITS
+    print(f"checking against {splits}")
+    errors, warnings = check(target, splits)
+    survival_note(target, splits)
     frame = pd.read_csv(target)
     print(f"{target}: {len(frame)} rows, {frame['inchikey'].nunique()} compounds")
     for w in warnings:

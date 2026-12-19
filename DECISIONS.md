@@ -727,6 +727,120 @@ of train, never calib (I-4). Compute is not the constraint on this task.
 
 ---
 
+## D-024 · URGENT · profile curation cannot start until D-020 is decided
+**Date** 2026-12-19 · **Status** OPEN, blocking Track B · **Raised by** P1
+
+D-013 told Track B to curate evaluation profiles only from `test.csv`,
+because the splits are frozen and an evaluation compound must never have
+been trained on (I-3). That instruction was written when there was one
+split. There are now two, and they barely overlap.
+
+| | compounds |
+|---|---|
+| v1 test | 185 |
+| v2 test | 183 |
+| in **both** test sets | **13** |
+| v1 test that are v2 **train** | **157** |
+| v1 test that are v2 **calib** | 15 |
+
+So a profile set curated against v1 test is 93% invalid if D-020 adopts v2:
+157 of those compounds become training data, and their curves become
+leakage rather than evaluation. The 13-compound intersection is far below
+the 40-curve floor established in D-017, so "curate only the safe ones" is
+not an option either.
+
+**Consequence.** Curating profiles before D-020 is decided risks throwing
+away the most expensive manual work in the project. Each curve is read out
+of a published figure by hand. D-020 was previously framed as "which
+numbers do we report"; it is now also "can Track B start at all", which
+moves it onto the critical path.
+
+**Not actioned, because it is not mine to action.** D-020 is still P1's and
+P2's together. This entry only records that the cost of leaving it open has
+changed.
+
+**Done meanwhile.** `scripts/06_check_profiles.py` took the split as given
+and hardcoded `data/splits/`. It now takes the split as an argument and
+prints, for any curated file, how many of its compounds survive the other
+split. The check the board asks for — that no profile compound sits in
+train or calib — was already implemented there; it has never run because
+`data/profiles/profiles.csv` does not exist yet.
+
+---
+
+## D-025 · the Chemprop ensemble does not earn its place yet
+**Date** 2026-12-19 · **Status** measured · **Decided by** P1
+
+Five Chemprop v2 D-MPNNs, multi-task on log10 CL and log10 VDss, fitted on
+the v2 training split with scaffold-grouped early stopping held out of
+TRAIN (never calib, I-4). 13.9 minutes for five members on CPU; members
+stopped between 16 and 40 epochs.
+
+**Accuracy: it splits.**
+
+| | forest | ensemble |
+|---|---|---|
+| clearance R2 | **0.336** | 0.301 |
+| clearance GMFE | **2.48** | 2.55 |
+| clearance within 2-fold | **50.3%** | 45.9% |
+| VDss R2 | 0.460 | **0.517** |
+| VDss GMFE | 2.29 | **2.17** |
+| VDss within 2-fold | 51.9% | **56.8%** |
+
+This is the expected shape at n = 852: a D-MPNN does not reliably beat a
+tuned fingerprint forest at this training size, and CLAUDE.md section 4
+says so in advance. Neither model is near the published 0.48-0.55, which
+comes from larger, mostly random-split work.
+
+**Uncertainty: the ensemble is WORSE, which was its whole justification.**
+
+The stated reason to build it was a better-grounded spread for the
+conformal layer to scale by (T-6). Measured on the test split:
+
+| | spread vs error (Spearman) | normalised coverage at 90% |
+|---|---|---|
+| forest, CL | **+0.307** | **91.8%** |
+| forest, VDss | **+0.291** | **92.3%** |
+| ensemble, CL | +0.151 | 87.4% |
+| ensemble, VDss | **−0.061** | 84.2% |
+
+The forest's tree variance tracks its own error about twice as well, and on
+VDss the ensemble spread tracks error not at all. Intervals normalised by
+the ensemble spread under-cover. At n = 183 each coverage figure carries
+about ±5 points, so the correlations are the firmer evidence of the two,
+and they point the same way.
+
+**A likely cause, stated as a hypothesis and not acted on.** Members early-
+stopped between 16 and 40 epochs, so they differ in how converged they are,
+not only in initialisation. Spread then partly measures training accident
+rather than chemical difficulty. Fixing the epoch count across members, or
+using more members, would test it. Neither is done here: tuning towards a
+better-looking spread is the kind of change section 4 warns against making
+without a reason agreed in advance.
+
+**A silent-data-loss trap found while wiring it.** chemprop's
+`build_dataloader` sets `drop_last=True` whenever
+`len(dataset) % batch_size == 1`. That guard exists so batch norm never
+sees a batch of one while TRAINING. At inference it discards the final
+batch instead: one molecule in, nothing out, and for 51 molecules at batch
+size 50 it would return 50 predictions for 51 inputs. Shrinking the batch
+size until the condition fails is the fix, and
+`test_every_molecule_comes_back` pins sizes 1, 51 and 101 against it.
+Anyone else calling chemprop for inference should check for this.
+
+**Status.** Kept in the repository, not adopted. `predict_params` dispatches
+on the path it is given, so either model is available and neither is the
+silent default. `results/` still reports the forest.
+
+**The section 4 trigger is now live.** Clearance is below 0.4 on both
+models. The prepared fallback recorded there is multi-task learning with
+fraction-unbound and Caco-2 permeability as auxiliary tasks, where far more
+data exists. That is the project's own plan, written before any of this was
+measured, and it is a decision for the leads rather than something to start
+unasked.
+
+---
+
 ## Template for new entries
 
 ```
