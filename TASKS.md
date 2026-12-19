@@ -151,11 +151,19 @@ clearance is success.**
 ## Integration · everyone, driven by the integration owner
 
 - [x] `make pipeline` runs end to end on mock predictions
-- [ ] Same, on real predictions from Track C
+- [x] Same, on real predictions from Track C, with residuals measured on
+      `calib.csv` rather than fabricated (D-027)
 - [ ] **The headline result:** empirical coverage against the measured
       profiles, reported separately from the population band (I-7)
-- [ ] Week-7 ablation: calibrating the endpoint vs propagating parameter
-      intervals (D-001). This figure is the contribution
+- [x] Week-7 ablation: calibrating the endpoint vs propagating parameter
+      intervals (D-001) — `studies/endpoint_vs_propagation/`. Both routes
+      clear 90%, so the argument for I-1 is about WIDTH, not validity: at
+      1 h, 44-fold against 30,122-fold. The prediction written beforehand
+      (propagation under-covers) was wrong and the study says so. D-028
+- [ ] **Decide which endpoints we report at all.** Past ~8 h both routes go
+      vacuous, so late `C(t)` is not reportable at this accuracy (D-028).
+      AUC and early `C(t)` are. Affects the paper and what the Stage 3 agent
+      may rank on. **Both leads**
 - [ ] Report constant-width vs normalised conformal side by side (trap T-6)
 - [ ] Report how coverage degrades out-of-distribution (trap T-8). This is
       a finding, not a defect

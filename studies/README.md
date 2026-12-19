@@ -23,3 +23,17 @@ models, so their numbers agree by construction.
 - Numbers quoted in a study must come from the same code path as
   `results/`. If a study needs its own metric, that is a sign it belongs in
   `src/mol2pat/` instead, where it can be tested.
+
+## endpoint_vs_propagation
+
+Does calibrating the reported endpoint actually beat propagating parameter
+intervals through the PK model? The experiment behind D-001 and I-1.
+
+Both routes clear their nominal 90%, so the case for I-1 is about width
+rather than validity: at 1 h the endpoint interval spans 44-fold against
+propagation's 30,122-fold. The prediction written into the script before
+running it - that propagation would under-cover - was wrong, and the
+write-up keeps it visible rather than quietly correcting it.
+
+A second finding came out of it: past about 8 h both routes go vacuous, so
+late C(t) is not a reportable endpoint at this accuracy. See D-028.

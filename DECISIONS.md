@@ -951,6 +951,73 @@ failing on a missing file.
 
 ---
 
+## D-028 · the endpoint-vs-propagation ablation, and a weaker claim than expected
+**Date** 2026-12-19 · **Status** measured · **By** P1
+
+The experiment behind D-001 and I-1, which TASKS.md calls the contribution.
+`scripts/13_ablation_endpoint_vs_propagation.py`, written up in
+`studies/endpoint_vs_propagation/`.
+
+**Three arms**, all promising 90% on `C(t)`: calibrate on the endpoint
+(I-1's rule); propagate conformal intervals on CL and VDss through the PK
+model and take the envelope of the box; the same with alpha split between
+the two parameters.
+
+**The correctness check passes exactly.** `AUC(0->inf) = Dose/CL` depends on
+CL alone, so both routes must agree. Their half-widths differ by 0.00e+00
+log10. If that ever moves, the script is wrong and nothing else in it counts.
+
+**The prediction written into the script beforehand was wrong.** It said
+propagation would UNDER-cover at about `(1-alpha)^2`, since the box contains
+the truth only when both parameters land inside their intervals. Measured,
+propagation OVER-covers, 92.3% to 98.4%. `P(both inside)` is not a ceiling
+on coverage: the envelope is so much wider than the both-inside region that
+it keeps containing the truth when one parameter escapes. The arithmetic was
+right and the premise was not.
+
+**So the argument for I-1 is about usefulness, not validity.** Both routes
+clear their nominal level; they differ in how much they say. At 1 h:
+
+| | endpoint | propagate | Bonferroni |
+|---|---|---|---|
+| median span | 44-fold | 30,122-fold | 77,328-fold |
+| lower bound below the assay floor | 0% | 61% | 99% |
+
+Roughly 700-fold more span, with a lower bound already under any plausible
+assay floor for most compounds. An interval that cannot be wrong cannot
+inform a decision either. That is a weaker claim than the one the experiment
+set out to make, and it is the one the numbers support. The Bonferroni arm
+is worse on both counts and can be dropped from the paper.
+
+**A finding nobody was looking for, and it changes what we report.** Past
+about 8 h BOTH routes go vacuous: at 24 h the endpoint-calibrated interval
+also sits below the assay floor for every compound, spanning 1e10-fold. The
+residual on `log10 C(t)` grows roughly linearly in t through the error in
+`CL/V`, so extrapolating a predicted one-compartment curve a day out at this
+accuracy says nothing at all.
+
+**Late `C(t)` is therefore not a reportable endpoint at this accuracy**, by
+either route. `AUC(0->inf)` is, and early `C(t)` out to about 4 h is. This
+belongs in the paper as a limitation, and it should constrain which
+endpoints the Stage 3 agent is allowed to rank on - an agent that declines
+when it cannot be confident should decline on 24 h concentrations as a
+matter of course.
+
+**What this is not.** Truth here is the one-compartment curve from
+Lombardo's measured CL and VDss, so this tests the statistical claim -
+whether two marginally valid intervals compose into a valid one - and not
+whether one compartment describes a real human curve. Coverage against
+measured profiles is a separate board item, blocked on Track B. This does
+not substitute for it and the write-up says so in its own words.
+
+**Fairness to the position argued against.** Propagation is done as the
+envelope of the box, the only version that retains any guarantee, so the
+comparison is against the strongest form of it. Sampling inside the box
+would be narrower and guarantee nothing, which is the simplification I-1
+names explicitly.
+
+---
+
 ## Template for new entries
 
 ```
