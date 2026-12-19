@@ -27,6 +27,7 @@ tuning further. See the risk register.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -61,6 +62,14 @@ FINGERPRINT_RADIUS = 2
 # carrying different labels.
 FINGERPRINT_CHIRALITY = True
 
+# Targets whose model takes RDKit descriptors alongside the fingerprint.
+# Adopted 2026-12-19 for VDss only (D-032), because descriptors measure the
+# lipophilicity and basicity that set volume of distribution and say little
+# about the enzyme recognition that sets clearance. Measured in D-031: VDss
+# R2 0.460 -> 0.503 with the interval narrowing at unchanged coverage;
+# clearance 0.336 -> 0.313.
+DESCRIPTOR_TARGETS = ("vdss",)
+
 # Liver blood flow, about 20.7 mL/min/kg = 1.24 L/h/kg. A drug cleared only
 # by the liver cannot exceed it. Higher total clearance is possible with
 # renal or other extrahepatic routes, so this is a flag to look at, never a
@@ -85,6 +94,52 @@ def morgan_fingerprint(smiles: str) -> np.ndarray | None:
     return np.asarray(generator.GetFingerprintAsNumPy(mol), dtype=np.uint8)
 
 
+_DESCRIPTOR_TABLE = None
+
+
+def _descriptor_table():
+    """RDKit's name -> function map, built once.
+
+    Rebuilding it per molecule tripled the test suite's runtime, and the
+    suite is what the team runs before every push.
+    """
+    global _DESCRIPTOR_TABLE
+    if _DESCRIPTOR_TABLE is None:
+        from rdkit.Chem import Descriptors
+
+        _DESCRIPTOR_TABLE = dict(Descriptors.descList)
+    return _DESCRIPTOR_TABLE
+
+
+@lru_cache(maxsize=8192)
+def _all_descriptor_values(smiles: str):
+    """Every RDKit descriptor for one molecule, computed once per molecule.
+
+    Cached because the same compounds are featurised repeatedly - fitting,
+    scoring, each study, every test - and the full descriptor set is the
+    slowest step in the pipeline by a wide margin. The cache changes no
+    number, only how often they are recomputed.
+    """
+    from rdkit import Chem, RDLogger
+
+    RDLogger.DisableLog("rdApp.*")
+    mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) else None
+    if mol is None:
+        return None
+
+    values = {}
+    for name, function in _descriptor_table().items():
+        try:
+            values[name] = float(function(mol))
+        except Exception:
+            # Several descriptors raise or overflow on particular
+            # structures (Ipc is the usual offender). A NaN here is
+            # filtered out by the column selection rather than imputed -
+            # a made-up descriptor is a made-up molecule.
+            values[name] = float("nan")
+    return values
+
+
 def rdkit_descriptors(smiles: str, names=None):
     """Physicochemical descriptors for one molecule, or None if unparseable.
 
@@ -92,27 +147,12 @@ def rdkit_descriptors(smiles: str, names=None):
     names are given; pass the stored names to reproduce a fitted model's
     features exactly.
     """
-    from rdkit import Chem, RDLogger
-    from rdkit.Chem import Descriptors
-
-    RDLogger.DisableLog("rdApp.*")
-    mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) else None
-    if mol is None:
+    computed = _all_descriptor_values(smiles) if isinstance(smiles, str) else None
+    if computed is None:
         return None, []
 
-    table = dict(Descriptors.descList)
-    wanted = list(names) if names is not None else list(table)
-    values = []
-    for name in wanted:
-        try:
-            value = float(table[name](mol))
-        except Exception:
-            # Several descriptors raise or overflow on particular
-            # structures (Ipc is the usual offender). A NaN here is
-            # filtered out by the column selection rather than imputed -
-            # a made-up descriptor is a made-up molecule.
-            value = float("nan")
-        values.append(value)
+    wanted = list(names) if names is not None else list(computed)
+    values = [computed.get(name, float("nan")) for name in wanted]
     return np.asarray(values, dtype=float), wanted
 
 
@@ -139,6 +179,25 @@ def choose_descriptors(smiles_list) -> list[str]:
     finite = np.isfinite(matrix).all(axis=0)
     varying = np.nanstd(matrix, axis=0) > 0
     return [n for n, keep in zip(names, finite & varying) if keep]
+
+
+def descriptor_names_for(config, target) -> list[str]:
+    """Which descriptor columns a fitted model uses for one target.
+
+    Three bundle shapes are in circulation and all must keep working, since
+    a bundle that silently featurises differently from how it was fitted
+    produces confident nonsense rather than an error:
+
+      missing   fitted before descriptors existed - fingerprint only
+      list      fitted with descriptors for every target (D-031's variant)
+      dict      per-target, which is what is written now (D-032)
+    """
+    stored = config.get("descriptors")
+    if not stored:
+        return []
+    if isinstance(stored, dict):
+        return list(stored.get(target) or [])
+    return list(stored)
 
 
 def featurise(smiles_list, descriptor_names=None) -> tuple[np.ndarray, np.ndarray]:
@@ -192,9 +251,14 @@ def fit_baseline(
     out_path: str = None,
     n_estimators: int = 500,
     seed: int = SPLIT_SEED,
-    use_descriptors: bool = False,
+    use_descriptors=DESCRIPTOR_TARGETS,
 ) -> dict:
-    """Morgan fingerprint + random forest. Start here, it takes two days.
+    """Morgan fingerprint + random forest, descriptors where they earn it.
+
+    `use_descriptors` takes False, True, or the target names that get RDKit
+    descriptors alongside the fingerprint. It defaults to the adopted set,
+    `DESCRIPTOR_TARGETS` - VDss only (D-032).
+ Start here, it takes two days.
 
     One forest per target, fitted on the training split only. The saved
     bundle carries the fingerprint settings so predictions can never be
@@ -209,19 +273,32 @@ def fit_baseline(
     destination = Path(out_path) if out_path else BASELINE_PATH
 
     frame = pd.read_csv(train_path)
-    descriptor_names = (
-        choose_descriptors(frame["smiles"]) if use_descriptors else []
-    )
-    if use_descriptors:
-        print(f"  {len(descriptor_names)} descriptors kept, chosen on train only")
-    features, usable = featurise(frame["smiles"], descriptor_names)
-    dropped = int((~usable).sum())
-    if dropped:
-        print(f"  dropped {dropped} unparseable structures")
-    frame = frame[usable]
 
-    models = {}
+    # `use_descriptors` is False, True for every target, or the target names
+    # that take them. The feature set is per target because descriptors earn
+    # their place for VDss and not for clearance (D-031, D-032).
+    if use_descriptors is True:
+        wanted = set(TARGETS)
+    elif not use_descriptors:
+        wanted = set()
+    else:
+        wanted = set(use_descriptors)
+
+    chosen = choose_descriptors(frame["smiles"]) if wanted else []
+    if wanted:
+        print(f"  {len(chosen)} descriptors kept, chosen on train only, "
+              f"for {', '.join(sorted(wanted))}")
+
+    models, descriptors, n_fitted = {}, {}, {}
     for target in TARGETS:
+        names = chosen if target in wanted else []
+        features, usable = featurise(frame["smiles"], names)
+        dropped = int((~usable).sum())
+        if dropped:
+            print(f"  {target}: dropped {dropped} structures that would not "
+                  f"featurise")
+        observed = frame[usable][TARGET_COLUMNS[target]].to_numpy(float)
+
         forest = RandomForestRegressor(
             n_estimators=n_estimators,
             random_state=seed,
@@ -231,8 +308,13 @@ def fit_baseline(
             oob_score=n_estimators >= 50,
             bootstrap=True,
         )
-        forest.fit(features, frame[TARGET_COLUMNS[target]].to_numpy(float))
+        forest.fit(features, observed)
         models[target] = forest
+        descriptors[target] = names
+        n_fitted[target] = int(usable.sum())
+
+    dropped = len(frame) - min(n_fitted.values())
+    frame = frame[featurise(frame["smiles"])[1]]
 
     bundle = {
         "models": models,
@@ -244,7 +326,8 @@ def fit_baseline(
             "seed": seed,
             "trained_on": str(train_path),
             "n_train": int(len(frame)),
-            "descriptors": descriptor_names,
+            "descriptors": descriptors,
+            "n_fitted": n_fitted,
         },
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -290,12 +373,22 @@ def predict_batch(smiles_list, model_path=None) -> dict[str, dict]:
         return predict_chemprop_batch(smiles_list, model_path)
 
     bundle = _load_bundle(model_path)
-    # .get, because bundles fitted before descriptors existed have no key.
-    features, usable = featurise(
-        smiles_list, bundle["config"].get("descriptors") or []
-    )
+    # Targets can take different features (D-032), so featurise once per
+    # distinct feature set and reuse it. `usable` can differ between them:
+    # a molecule whose descriptors will not compute is scoreable for
+    # clearance and not for VDss, and that must not silently misalign.
+    cache = {}
+
+    def features_for(target):
+        names = descriptor_names_for(bundle["config"], target)
+        key = tuple(names)
+        if key not in cache:
+            cache[key] = featurise(smiles_list, list(names))
+        return cache[key]
+
     out = {}
     for target in TARGETS:
+        features, usable = features_for(target)
         point = np.full(len(usable), np.nan)
         spread = np.full(len(usable), np.nan)
         if features.size:
@@ -347,15 +440,28 @@ def predict_params(smiles: list[str], model_path=None) -> dict[str, ParamPredict
         }
 
     bundle = _load_bundle(model_path)
-    # .get, because bundles fitted before descriptors existed have no key.
-    features, usable = featurise(
-        smiles_list, bundle["config"].get("descriptors") or []
-    )
-    if not usable[0]:
+    cache = {}
+
+    def features_for(target):
+        names = descriptor_names_for(bundle["config"], target)
+        key = tuple(names)
+        if key not in cache:
+            cache[key] = featurise(smiles_list, list(names))
+        return cache[key]
+
+    # Parsing is judged on the fingerprint alone, so the error says the
+    # SMILES is unreadable rather than blaming a descriptor.
+    if not featurise(smiles_list)[1][0]:
         raise ValueError(f"could not parse SMILES {smiles_list[0]!r}")
 
     out = {}
     for target in TARGETS:
+        features, usable = features_for(target)
+        if not usable[0]:
+            raise ValueError(
+                f"descriptors could not be computed for {smiles_list[0]!r}, "
+                f"which the {target} model was fitted with"
+            )
         forest = bundle["models"][target]
         per_tree = np.array(
             [tree.predict(features)[0] for tree in forest.estimators_], dtype=float

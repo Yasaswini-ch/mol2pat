@@ -32,7 +32,13 @@ import pandas as pd
 from mol2pat.conformal import conformal_quantile
 from mol2pat.data import SPLITS_OF_RECORD
 from mol2pat.evaluate import gmfe, within_fold
-from mol2pat.predict import TARGET_COLUMNS, TARGETS, fit_baseline, predict_batch
+from mol2pat.predict import (
+    DESCRIPTOR_TARGETS,
+    TARGET_COLUMNS,
+    TARGETS,
+    fit_baseline,
+    predict_batch,
+)
 from _report import provenance, wilson
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,23 +90,22 @@ def score(model_path):
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    models = {
-        "fingerprint": ROOT / "models" /
-            f"baseline_rf_{SPLITS_OF_RECORD.name}.joblib",
-        "fingerprint + descriptors": ROOT / "models" /
-            f"baseline_rf_{SPLITS_OF_RECORD.name}_descriptors.joblib",
+    # Every arm is fitted here explicitly rather than leaning on the
+    # default, so this comparison keeps meaning the same thing after D-032
+    # changed what the default is.
+    stem = ROOT / "models" / f"baseline_rf_{SPLITS_OF_RECORD.name}"
+    arms = {
+        "fingerprint only": (f"{stem}_fingerprint_only.joblib", False),
+        "descriptors everywhere": (f"{stem}_descriptors.joblib", True),
+        "adopted: descriptors for VDss": (f"{stem}.joblib", DESCRIPTOR_TARGETS),
     }
-
-    if not models["fingerprint"].exists():
-        raise SystemExit("No baseline model. Run: make baseline")
-
-    print("fitting the descriptor variant")
-    info = fit_baseline(
-        out_path=str(models["fingerprint + descriptors"]),
-        use_descriptors=True,
-    )
-    print(f"  oob R2  cl {info['oob_r2']['cl']:.3f}  "
-          f"vdss {info['oob_r2']['vdss']:.3f}")
+    models = {}
+    for label, (path, setting) in arms.items():
+        print(f"fitting {label}")
+        info = fit_baseline(out_path=path, use_descriptors=setting)
+        print(f"  oob R2  cl {info['oob_r2']['cl']:.3f}  "
+              f"vdss {info['oob_r2']['vdss']:.3f}")
+        models[label] = Path(path)
 
     rows = []
     for label, path in models.items():
@@ -162,10 +167,10 @@ def write_study(table, commit, dirty):
         "",
     ]
     for target in TARGETS:
-        base_r2 = get("fingerprint", target, "r2")
-        desc_r2 = get("fingerprint + descriptors", target, "r2")
-        base_w = get("fingerprint", target, "fold_either_side")
-        desc_w = get("fingerprint + descriptors", target, "fold_either_side")
+        base_r2 = get("fingerprint only", target, "r2")
+        desc_r2 = get("adopted: descriptors for VDss", target, "r2")
+        base_w = get("fingerprint only", target, "fold_either_side")
+        desc_w = get("adopted: descriptors for VDss", target, "fold_either_side")
         lines += [
             f"- **{target}**: R2 {base_r2:.3f} to {desc_r2:.3f} "
             f"({desc_r2 - base_r2:+.3f}); interval {base_w:.1f}-fold to "
@@ -195,6 +200,10 @@ def write_study(table, commit, dirty):
         "  not a tuning exercise: CLAUDE.md section 4 asks for exactly that",
         "  restraint, and repeating it until something improves would be the",
         "  failure mode it warns about.",
+        "- The descriptor set is RDKit's full list, filtered on train for",
+        "  finiteness and variance. It was NOT narrowed after seeing the",
+        "  result: picking a subset that improves the number is the tuning",
+        "  this item was not supposed to become.",
         "",
     ]
     (OUT / "STUDY.md").write_text("\n".join(lines), encoding="utf-8")
