@@ -14,3 +14,4 @@ data/interim/*
 !data/interim/.gitkeep
 !data/interim/discards.csv
 !data/interim/compound_names.csv
+!data/interim/pkdb_timecourse_shortlist.csv

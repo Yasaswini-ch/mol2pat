@@ -74,3 +74,10 @@ Predicted in advance from the pharmacology - VDss is driven by lipophilicity
 and basicity, which descriptors measure; clearance by enzyme recognition,
 which they do not. Contains a trap worth reading: on clearance the
 out-of-bag R2 rose while the test R2 fell. See D-031.
+
+## profile pool (not a study - a feasibility count)
+
+`scripts/17_profile_pool.py` answers how many test compounds can realistically
+get a measured human IV curve, on the adopted split. 106 DrugBank-approved
+against the 40 needed, so curation is feasible. Both candidate databases
+were re-checked and both still fail. See D-033.

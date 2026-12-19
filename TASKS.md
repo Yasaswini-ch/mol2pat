@@ -54,9 +54,11 @@ rewriting it is not.
       defaults to that split. **Do not curate phenacetin**: the worked
       example was built against v1, where it was a test compound, and it is
       a TRAINING compound in the adopted split
-- [ ] Re-check the D-017 profile count against the adopted split: the
-      earlier sizing of publishable IV curves was done on v1 test, and 157
-      of those compounds are now training compounds (D-026). **P4**
+- [x] Re-check the D-017 profile count against the adopted split — done,
+      D-033, `scripts/17_profile_pool.py`. The working pool GREW: 106
+      DrugBank-approved test compounds against v1's 98, versus the 40 the
+      project needs. Both databases re-checked and both still fail; CvTdb
+      is a 327 MB toxicology set, do not download it again
 - [ ] Once `data/profiles/profiles.csv` exists, confirm no profile compound
       sits in `train.csv` or `calib.csv` (the splits already allow for this)
 

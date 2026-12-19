@@ -1264,6 +1264,65 @@ comparison into a search.
 
 ---
 
+## D-033 · D-017 recounted on the adopted split; the pool grew
+**Date** 2026-12-19 · **Status** closes the D-017 re-check · **By** P1
+
+The board asked for D-017's count to be redone against the adopted split,
+and for the two rejected databases to be re-checked. `scripts/17_profile_pool.py`.
+
+| | v1 (D-017) | adopted split |
+|---|---|---|
+| test compounds | 185 | 183 |
+| with a searchable drug name | 145 | 116 |
+| DrugBank-approved | 98 | **106** |
+| with a ready-made human IV curve in CvTdb | 2 | 2 |
+
+**The working pool went up, 98 to 106**, against the 40 the project needs.
+The named count fell, 145 to 116, but that number was never the pool - the
+approved-drug count is, and matching it on InChIKey skeleton rather than on
+name is both stricter and more reliable, since name matching conflates
+salts, stereoisomers and trade names. So the thing D-026 could have broken,
+it did not break. Profiles remain feasible on the adopted split.
+
+**CvTdb is the wrong database, and this is now stated rather than implied.**
+It holds 144 environmentally-relevant chemicals and their metabolites, 187
+analytes over 567 studies, across humans AND test animals, by every route,
+in blood, tissue and excreta. Phenacetin is in it as a probe compound, which
+is the only reason our worked example could use it. It was never going to
+carry marketed drugs, and the v2.0.0 release is a 327 MB download to learn
+that. D-017's count of 2 stands.
+
+**PK-DB's API is partly back, which D-017 recorded as unreachable.** The
+`studies` endpoint answers - 803 studies, 448 substances, 2571
+substance-study pairs - while `substances`, `timecourses`, `outputs` and
+`interventions` are all still 404. So the migration has moved but is not
+finished. Responses are also truncated above about 32 kB, which is silent:
+pages come back byte-identical in length and fail to parse. Ten studies a
+page is under the cap.
+
+**11 test compounds have a PK-DB timecourse study. Exactly 1 is openly
+licensed** (midazolam). The other ten are marked `licence: closed`, and
+PK-DB's terms already made more than ten studies "substantial reuse"
+requiring its maintainer as a coauthor. Across the whole database only 344
+of 2571 substance-study pairs are open. So PK-DB does not solve curation
+either, and D-017's conclusion holds: profiles come from primary literature,
+one drug at a time.
+
+**THE 11 IS AN UPPER BOUND, NOT A COUNT OF IV CURVES.** The interventions
+endpoint is the one that carries route, and it is 404, so these are
+timecourses by ANY route - and most clinical PK is oral. Trap T-A in
+PROFILES.md is exactly this mistake, and it has caught this project once
+already with CvTdb's acetaminophen series. Each one needs its route checked
+before it is believed.
+
+**What is actually worth having here.** PK-DB is useful as an INDEX, not as
+a source: `data/interim/pkdb_timecourse_shortlist.csv` carries a PMID per
+compound, which is a starting point for retrieval. Reading the index to find
+papers is not reuse of the curve data, so the licence does not bite. The
+digitisation still has to happen from the papers.
+
+---
+
 ## Template for new entries
 
 ```

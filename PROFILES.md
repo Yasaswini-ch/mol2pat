@@ -64,8 +64,22 @@ n = 40 a measured 90% coverage carries a 95% confidence interval of roughly
 ## 3. Where to look
 
 There is no database to download. Both candidates were checked and both
-fail (D-017): EPA CvTdb holds 9 compounds with human IV curves, and PK-DB's
-terms require its maintainer as a coauthor beyond 10 studies.
+fail (D-017), and both were re-checked on the adopted split (D-033):
+
+- **EPA CvTdb** holds 9 compounds with human IV curves, only 2 of them in
+  our test split. It is a toxicology set - 144 environmentally-relevant
+  chemicals across humans and test animals - so marketed drugs were never
+  its remit. Phenacetin is in it as a probe compound, which is the only
+  reason the worked example below exists. Do not download it again: the
+  v2.0.0 release is 327 MB and the answer is 2.
+- **PK-DB** is human clinical PK and its `studies` endpoint is live again,
+  but 11 of our test compounds have a timecourse study and exactly **1** is
+  openly licensed. Its terms make more than 10 studies "substantial reuse"
+  requiring the maintainer as a coauthor. Useful as an INDEX to papers -
+  `data/interim/pkdb_timecourse_shortlist.csv` has a PMID per compound - and
+  not as a source of curves. Those 11 are timecourses by ANY route; PK-DB's
+  route field sits behind an endpoint that is still 404, so check each
+  against trap T-A below before believing it.
 
 So: primary literature, one drug at a time, as Jia 2025 and Li 2024 did.
 
