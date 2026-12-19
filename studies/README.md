@@ -62,3 +62,15 @@ So a fingerprint-based applicability domain would flag the wrong compounds.
 Keep T-8, which describes a real failure mode; drop the assumption that
 similarity is how you spot it. Also read as evidence that the balanced split
 closed v1's composition hole. See D-030.
+
+## descriptors
+
+Li 2024 reported that physicochemical descriptors on top of a fingerprint
+improved prediction. Measured here once: they help VDss (R2 0.460 to 0.503,
+interval 6.8-fold to 5.9-fold either side at unchanged coverage) and not
+clearance (0.336 to 0.313).
+
+Predicted in advance from the pharmacology - VDss is driven by lipophilicity
+and basicity, which descriptors measure; clearance by enzyme recognition,
+which they do not. Contains a trap worth reading: on clearance the
+out-of-bag R2 rose while the test R2 fell. See D-031.

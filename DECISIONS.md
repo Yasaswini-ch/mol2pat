@@ -1147,6 +1147,68 @@ applicability domains.
 
 ---
 
+## D-031 · RDKit descriptors help VDss and not clearance
+**Date** 2026-12-19 · **Status** measured, NOT adopted · **By** P1
+
+The optional Track C item, from Li 2024's report that concatenating
+physicochemical descriptors to a fingerprint improved prediction. One
+pre-registered comparison, run once. `scripts/16_descriptors.py`, written up
+in `studies/descriptors/`.
+
+| | clearance | | VDss | |
+|---|---|---|---|---|
+| | fingerprint | + descriptors | fingerprint | + descriptors |
+| R2 | **0.336** | 0.313 | 0.460 | **0.503** |
+| GMFE | **2.48** | 2.52 | 2.29 | **2.22** |
+| within 2-fold | 50.3% | 50.3% | 51.9% | **56.8%** |
+| interval, fold either side | 8.7 | 8.0 | 6.8 | **5.9** |
+| coverage | 91.8% | 89.6% | 90.7% | 90.7% |
+
+**VDss gains, on every metric at once.** The one that matters is the last
+pair: the interval narrows from 6.8-fold to 5.9-fold either side at
+unchanged coverage. A tighter interval for the same guarantee is exactly
+what this project is for. Any single metric here is within noise at n = 183;
+four moving together in the same direction is not.
+
+**Clearance does not.** Its interval looks narrower, 8.7 to 8.0, but
+coverage falls from 91.8% to 89.6% at the same time, so the width was bought
+rather than earned.
+
+**The prediction written beforehand held**, and for the stated reason. VDss
+is governed largely by lipophilicity and basicity, which is what logP, TPSA
+and the charge descriptors measure directly, and the classical Lombardo VDss
+models are built on those properties. Clearance depends on which enzymes and
+transporters recognise a molecule, which bulk physicochemistry describes
+poorly. Two of today's five pre-registered predictions held (D-029, D-031)
+and three did not (D-025, D-028, D-030).
+
+**A trap worth recording.** On clearance the out-of-bag R2 ROSE with
+descriptors, 0.187 to 0.246, while the test R2 FELL. Out-of-bag is scored
+on held-out samples of the training set and shares its scaffolds; the test
+split does not. The descriptors help the model interpolate within chemistry
+it has seen and not reach chemistry it has not. Reporting the out-of-bag
+number alone would have shown a gain that is not there - and out-of-bag is
+the number printed by default when fitting.
+
+**Leakage control in the feature set.** Descriptor columns are chosen on the
+training split only, kept when finite everywhere and non-constant, and the
+chosen names are stored in the model bundle so prediction uses the same
+columns in the same order. Choosing them with calib or test in view would
+put information about those splits into the feature set without raising any
+error. Bundles fitted before this change carry no descriptor key and still
+load, so nothing already reported moves.
+
+**NOT adopted, and why that is a decision rather than inertia.** Taking the
+gain means a per-target feature set - descriptors for VDss, fingerprint
+alone for clearance - which is a real modelling choice and touches the
+section 6 contract. The split adoption earlier today was made by P1 alone
+and D-026 still records P2's sign-off as outstanding; doing the same again
+in one day would make a habit of something that should be an exception. The
+measurement is here, the recommendation is to adopt for VDss, and the
+decision is on the board for both leads.
+
+---
+
 ## Template for new entries
 
 ```

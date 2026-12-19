@@ -85,18 +85,86 @@ def morgan_fingerprint(smiles: str) -> np.ndarray | None:
     return np.asarray(generator.GetFingerprintAsNumPy(mol), dtype=np.uint8)
 
 
-def featurise(smiles_list) -> tuple[np.ndarray, np.ndarray]:
-    """Fingerprint a list of SMILES.
+def rdkit_descriptors(smiles: str, names=None):
+    """Physicochemical descriptors for one molecule, or None if unparseable.
+
+    Returns (values, names). RDKit's full descriptor list is used when no
+    names are given; pass the stored names to reproduce a fitted model's
+    features exactly.
+    """
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import Descriptors
+
+    RDLogger.DisableLog("rdApp.*")
+    mol = Chem.MolFromSmiles(smiles) if isinstance(smiles, str) else None
+    if mol is None:
+        return None, []
+
+    table = dict(Descriptors.descList)
+    wanted = list(names) if names is not None else list(table)
+    values = []
+    for name in wanted:
+        try:
+            value = float(table[name](mol))
+        except Exception:
+            # Several descriptors raise or overflow on particular
+            # structures (Ipc is the usual offender). A NaN here is
+            # filtered out by the column selection rather than imputed -
+            # a made-up descriptor is a made-up molecule.
+            value = float("nan")
+        values.append(value)
+    return np.asarray(values, dtype=float), wanted
+
+
+def choose_descriptors(smiles_list) -> list[str]:
+    """Descriptor columns worth keeping, decided on TRAINING data only.
+
+    A column is kept when it is finite for every training molecule and not
+    constant. Both judgements must be made on train alone: deciding them
+    with the calibration or test split in view would leak information about
+    those splits into the feature set, which is the quiet kind of leakage
+    that never shows up as an error.
+    """
+    rows, names = [], None
+    for smiles in smiles_list:
+        values, used = rdkit_descriptors(smiles)
+        if values is None:
+            continue
+        names = names or used
+        rows.append(values)
+    if not rows:
+        return []
+
+    matrix = np.vstack(rows)
+    finite = np.isfinite(matrix).all(axis=0)
+    varying = np.nanstd(matrix, axis=0) > 0
+    return [n for n, keep in zip(names, finite & varying) if keep]
+
+
+def featurise(smiles_list, descriptor_names=None) -> tuple[np.ndarray, np.ndarray]:
+    """Fingerprint a list of SMILES, optionally with descriptors appended.
 
     Returns (X, usable) where `usable` is a boolean mask of the rows that
     parsed. Unparseable structures are dropped rather than imputed - a
     zero fingerprint is a different molecule, not a missing value.
+
+    `descriptor_names` must come from the fitted model's bundle, so that
+    prediction uses the same columns, in the same order, as fitting did.
     """
     rows, usable = [], []
     for smiles in smiles_list:
         fingerprint = morgan_fingerprint(smiles)
-        usable.append(fingerprint is not None)
-        if fingerprint is not None:
+        ok = fingerprint is not None
+        if ok and descriptor_names:
+            values, _ = rdkit_descriptors(smiles, descriptor_names)
+            if values is None or not np.isfinite(values).all():
+                # A molecule whose descriptors will not compute cannot be
+                # scored by a model that was fitted on them.
+                ok = False
+            else:
+                fingerprint = np.concatenate([fingerprint, values])
+        usable.append(ok)
+        if ok:
             rows.append(fingerprint)
     matrix = np.vstack(rows) if rows else np.empty((0, FINGERPRINT_BITS), dtype=np.uint8)
     return matrix, np.asarray(usable, dtype=bool)
@@ -124,6 +192,7 @@ def fit_baseline(
     out_path: str = None,
     n_estimators: int = 500,
     seed: int = SPLIT_SEED,
+    use_descriptors: bool = False,
 ) -> dict:
     """Morgan fingerprint + random forest. Start here, it takes two days.
 
@@ -140,7 +209,12 @@ def fit_baseline(
     destination = Path(out_path) if out_path else BASELINE_PATH
 
     frame = pd.read_csv(train_path)
-    features, usable = featurise(frame["smiles"])
+    descriptor_names = (
+        choose_descriptors(frame["smiles"]) if use_descriptors else []
+    )
+    if use_descriptors:
+        print(f"  {len(descriptor_names)} descriptors kept, chosen on train only")
+    features, usable = featurise(frame["smiles"], descriptor_names)
     dropped = int((~usable).sum())
     if dropped:
         print(f"  dropped {dropped} unparseable structures")
@@ -170,6 +244,7 @@ def fit_baseline(
             "seed": seed,
             "trained_on": str(train_path),
             "n_train": int(len(frame)),
+            "descriptors": descriptor_names,
         },
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -215,7 +290,10 @@ def predict_batch(smiles_list, model_path=None) -> dict[str, dict]:
         return predict_chemprop_batch(smiles_list, model_path)
 
     bundle = _load_bundle(model_path)
-    features, usable = featurise(smiles_list)
+    # .get, because bundles fitted before descriptors existed have no key.
+    features, usable = featurise(
+        smiles_list, bundle["config"].get("descriptors") or []
+    )
     out = {}
     for target in TARGETS:
         point = np.full(len(usable), np.nan)
@@ -269,7 +347,10 @@ def predict_params(smiles: list[str], model_path=None) -> dict[str, ParamPredict
         }
 
     bundle = _load_bundle(model_path)
-    features, usable = featurise(smiles_list)
+    # .get, because bundles fitted before descriptors existed have no key.
+    features, usable = featurise(
+        smiles_list, bundle["config"].get("descriptors") or []
+    )
     if not usable[0]:
         raise ValueError(f"could not parse SMILES {smiles_list[0]!r}")
 

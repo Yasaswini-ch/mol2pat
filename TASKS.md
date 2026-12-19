@@ -104,7 +104,14 @@ clearance is success.**
       the two stand-ins. The demo compound moved from paracetamol, now a
       training compound under the adopted split, to diazepam, which is held
       out, and a guard fails the script if that ever stops being true
-- [ ] Optional: concatenate RDKit descriptors (Li 2024 found it helped)
+- [x] Optional: concatenate RDKit descriptors (Li 2024 found it helped) —
+      `studies/descriptors/`. They help VDss and not clearance: VDss R2
+      0.460 to 0.503 with the interval narrowing 6.8-fold to 5.9-fold at
+      unchanged coverage; clearance 0.336 to 0.313. D-031
+- [ ] **Adopt descriptors for VDss only?** Recommended, measured in D-031.
+      It means a per-target feature set and touches the §6 contract, so it
+      is not P1's alone — and P2's sign-off on D-026 is still outstanding.
+      **Both leads**
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
