@@ -1390,6 +1390,54 @@ recording because it is the same confusion the trap itself exploits.
 
 ---
 
+## D-035 · The docs now separate who owns a track from who has written it
+**Date** 2026-12-19 · **Status** done · **By** P1
+
+CLAUDE.md §5 and README.md listed DONE against P2, P3 and P4 for
+`conformal.py`, `simulate.py` and `evaluate.py`. All three arrived in the
+initial scaffold commit `72e48e6` and are byte-identical to it, with no
+commits since. README also had `predict.py` as "P2 stub" when it is P1's and
+finished. Measured, not asserted:
+
+| Module | Owner | Written by | State |
+|---|---|---|---|
+| conformal.py, simulate.py, evaluate.py, types.py | P2/P3/P4/P1 | scaffold | unchanged since 18 Dec |
+| data.py | P1 | P1 | 51 → 412 |
+| standardize.py | P1 | P1 | 59 → 226 |
+| predict.py | P1 | P1 | 66 → 732 |
+| profiles.py | P4 | P1 | new, 262 |
+
+Every commit in the repository is P1's.
+
+**Why this was worth a commit.** Four names against DONE reads as four
+people's work. It would not survive the first question at a review, and the
+person it would fail is the one who did the work. The tables now carry an
+owner column and a written-by column, which is the honest shape: ownership
+is the plan and still stands, authorship is the record to date. The moment
+someone commits to a track, the table changes.
+
+It is dated and factual, with no claim about why. That is deliberate - this
+repository is not where that belongs.
+
+**Two consequences that were not just wording.**
+
+The 15 Jan handover moves integration to P2, who has not committed here.
+§5 now marks it a plan rather than a fact, and names what depends on it: in
+particular §6's "no contract change without both leads", which is exactly
+why D-026 and D-032 sit unratified. The interface discipline itself is kept
+unchanged - frozen interfaces are what makes parallel work possible later,
+and loosening them because one person is here now would throw away the
+option for no gain today.
+
+TASKS.md said "do not start a task owned by somebody else". With one active
+contributor that rule stops the project rather than protecting it. It now
+says what it is for - stopping two people colliding in one file - and that a
+blocking task whose owner has not started may be taken, with initials on the
+line and the commit saying so. The owner keeps the track; taking one task is
+not taking the module.
+
+---
+
 ## Template for new entries
 
 ```

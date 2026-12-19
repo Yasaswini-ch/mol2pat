@@ -210,30 +210,55 @@ weakening the guarantee.
 
 ## 5. Layout and ownership
 
-```
-src/mol2pat/
-  types.py        shared types, frozen units            P1   DONE
-  data.py         dataset loading, frozen splits        P1   DONE
-  standardize.py  InChIKey standardisation, leakage     P1   DONE
-  predict.py      structure → CL, VDss                  P1   baseline + Chemprop DONE
-  conformal.py    split conformal at the endpoint       P2   DONE
-  simulate.py     one-compartment IV simulator          P3   DONE
-  evaluate.py     fold error, GMFE, coverage            P4   DONE
-  profiles.py     curated curves: loading, trap checks  P4   DONE
-  pipeline.py     end-to-end integration                all
-  agent.py        tool-calling agent                    P4   stub
-```
+**Owner is who a track belongs to. Written by is who has committed to it.
+They are not the same thing yet, and this table says both** — a status of
+DONE against a name nobody has committed under is the kind of claim that
+falls apart when someone asks about it.
+
+| Module | What | Owner | Written by | State |
+|---|---|---|---|---|
+| `types.py` | shared types, frozen units | P1 | scaffold | unchanged since 18 Dec |
+| `data.py` | dataset loading, frozen splits | P1 | **P1** | 51 → 412 lines |
+| `standardize.py` | InChIKey standardisation, leakage | P1 | **P1** | 59 → 226 lines |
+| `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 732 lines, baseline + Chemprop |
+| `conformal.py` | split conformal at the endpoint | P2 | scaffold | unchanged since 18 Dec |
+| `simulate.py` | one-compartment IV simulator | P3 | scaffold | unchanged since 18 Dec |
+| `evaluate.py` | fold error, GMFE, coverage | P4 | scaffold | unchanged since 18 Dec |
+| `profiles.py` | curated curves, trap checks | P4 | **P1** | written 19 Dec, D-034 |
+| `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
+| `agent.py` | tool-calling agent | P4 | scaffold | stub |
+
+**Contribution to date, 19 Dec 2026.** Every commit in this repository is
+P1's. `conformal.py`, `simulate.py`, `evaluate.py` and `types.py` are
+byte-identical to the initial scaffold commit `72e48e6` and have had no
+commits since, so the scaffold is doing that work, not a team member. This
+is recorded because the alternative — four names against DONE — reads as
+four people's work and is not.
+
+It is a statement of where the code came from on a given date, nothing more.
+Tracks B and D are still owned as below, and the moment someone commits to
+one, this table changes.
 
 | Person | Role | Owns |
 |---|---|---|
 | P1 | Project lead | Stage 1 predictor (`predict.py`, baseline and Chemprop), data pipeline, leakage control, integration **until 15 Jan** |
-| P2 | Second lead | Uncertainty and metrics (`conformal.py`). Takes integration and becomes driver **from 15 Jan** |
+| P2 | Second lead | Uncertainty and metrics (`conformal.py`). Scheduled to take integration and become driver **from 15 Jan** — **at risk, see below** |
 | P3 | Member | Stage 2 simulator and virtual patients |
 | P4 | Member | Stage 3 agent, Stage 4 harness, profile curation, docs |
 
-If you are helping someone on a track, stay inside their module and the
-contracts in §6. Do not refactor another track's file to make yours tidier —
-four people are working in parallel against frozen interfaces.
+**The 15 Jan handover is a plan, not a fact.** It moves integration to P2,
+who has not committed to this repository. Nothing in the code prevents the
+handover; what it needs is P2 working here before the date. Until then P1
+holds integration by default, and anything scheduled after 15 Jan that
+assumes a second driver — in particular §6's "do not change without both
+leads agreeing", which is why D-026 and D-032 sit unratified — should be
+read as contingent on that.
+
+Stay inside a track's module and the contracts in §6, and do not refactor
+another track's file to make yours tidier. That discipline holds whoever is
+working: the interfaces are frozen so that parallel work is *possible*, and
+loosening them because only one person is here now is how the project loses
+the option.
 
 ---
 

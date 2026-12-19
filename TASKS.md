@@ -26,6 +26,15 @@ Owners come from CLAUDE.md section 5. **Do not start a task owned by
 somebody else** — ask them. Fixing a one-line bug in their file is fine;
 rewriting it is not.
 
+**That rule exists to stop two people colliding in one file, and as of
+19 Dec 2026 there is one active contributor** (CLAUDE.md §5). So it does not
+mean a track sits idle waiting for its owner: if a task is blocking the
+project and its owner has not started, take it, put your initials on the
+line, and say in the commit that you took someone else's task and why. The
+owner keeps the track — taking one task is not taking the module. What is
+not acceptable is a blocked project with an unticked box nobody is allowed
+to touch.
+
 ---
 
 ## Milestones

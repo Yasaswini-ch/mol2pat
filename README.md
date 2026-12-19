@@ -4,7 +4,8 @@ Calibrated, uncertainty-aware machine-learning pharmacokinetics, from
 molecular structure to a predicted human concentration-time curve with an
 honest confidence band.
 
-Final-year project · team of 4 · target submission 1 March 2027
+Final-year project · team of 4, one active contributor to date · target
+submission 1 March 2027
 Base paper: Jia et al. 2025, *J. Med. Chem.* 68(7):7737–7750
 
 ## What this does, and what makes it new
@@ -50,21 +51,26 @@ Curating evaluation curves? [PROFILES.md](PROFILES.md).
 
 ```
 src/mol2pat/
-  types.py        shared types, frozen units            P1
-  data.py         dataset loading, frozen splits        P1   DONE
-  standardize.py  InChIKey standardisation, leakage     P1   DONE
-  predict.py      structure -> CL, VDss                 P2   stub
-  conformal.py    split conformal at the endpoint       P2   DONE
-  simulate.py     one-compartment IV simulator          P3   DONE
-  evaluate.py     fold error, GMFE, coverage            P4   DONE
-  pipeline.py     end-to-end integration                all
-  agent.py        tool-calling agent                    P4   stub
+  types.py        shared types, frozen units            P1   scaffold
+  data.py         dataset loading, frozen splits        P1   written by P1
+  standardize.py  InChIKey standardisation, leakage     P1   written by P1
+  predict.py      structure -> CL, VDss                 P1   written by P1
+  conformal.py    split conformal at the endpoint       P2   scaffold
+  simulate.py     one-compartment IV simulator          P3   scaffold
+  evaluate.py     fold error, GMFE, coverage            P4   scaffold
+  profiles.py     curated curves, trap checks           P4   written by P1
+  pipeline.py     end-to-end integration                all  written by P1
+  agent.py        tool-calling agent                    P4   scaffold, stub
 tests/            run with `make test`
 scripts/          numbered, run in order
 data/raw/         append-only, never edit in place
 data/splits/      FROZEN, committed - never regenerate
 data/profiles/    curated concentration-time curves     P4
 ```
+
+The owner column says who a track belongs to; the last column says where the
+code came from. "scaffold" means unchanged since the first commit. As of
+19 Dec 2026 every commit here is P1's — see CLAUDE.md §5.
 
 ## The one thing to understand before contributing
 
