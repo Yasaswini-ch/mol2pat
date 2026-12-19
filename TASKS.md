@@ -108,10 +108,10 @@ clearance is success.**
       `studies/descriptors/`. They help VDss and not clearance: VDss R2
       0.460 to 0.503 with the interval narrowing 6.8-fold to 5.9-fold at
       unchanged coverage; clearance 0.336 to 0.313. D-031
-- [ ] **Adopt descriptors for VDss only?** Recommended, measured in D-031.
-      It means a per-target feature set and touches the §6 contract, so it
-      is not P1's alone — and P2's sign-off on D-026 is still outstanding.
-      **Both leads**
+- [x] **Descriptors adopted for VDss only** (D-032). Per-target feature
+      set; VDss R2 0.503 and its Cmax interval 5.9-fold either side against
+      6.8 before, at unchanged coverage. Clearance untouched. Decided by P1;
+      **P2's sign-off is outstanding on this and on D-026**
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301

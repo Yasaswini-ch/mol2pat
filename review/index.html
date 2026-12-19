@@ -4,14 +4,16 @@
   https://claude.ai/artifact/8fy54B8KAGAmVbBEseGFF4  (private to P1 until shared)
 
   WARNING: the numbers below are COPIED from the committed results set, not
-  computed here. They were taken at commit 553c98b, from the
+  computed here. They were taken at commit 348b7fc, from the
   balanced scaffold split, which is the project's split of record as of
   19 Dec 2026 (D-026). All six example drugs below sit in that split's TEST
-  set, so calling them held-out compounds is exact:
+  set, so calling them held-out compounds is exact. The VDss model also
+  takes RDKit descriptors as of D-032, which is why its interval is
+  narrower than earlier versions of this page showed:
 
     results/table1_accuracy.csv      R2, GMFE, within-2-fold
     results/table2_coverage.csv      coverage, Wilson CIs, half-widths
-                                     (Q_CL = 0.941 and Q_VD = 0.830 below)
+                                     (Q_CL = 0.941 and Q_VD = 0.769 below)
     studies/split_degeneracy/        composition bars, v1 coverage toggle
 
   The six example drugs are real test-set compounds; their observed and
@@ -315,7 +317,7 @@ footer{padding:40px 0 70px;color:var(--ink-soft);font-size:.85rem}
       <h2>Measured, not estimated</h2>
     </div>
     <div class="tiles">
-      <div class="tile"><div class="n">0.34</div><div class="l">R&sup2; on clearance<br>(0.46 on volume)</div></div>
+      <div class="tile"><div class="n">0.34</div><div class="l">R&sup2; on clearance<br>(0.50 on volume)</div></div>
       <div class="tile"><div class="n">91.8%</div><div class="l">delivered at a 90% promise</div></div>
       <div class="tile"><div class="n">8.7&times;</div><div class="l">interval width, either side</div></div>
       <div class="tile"><div class="n">50.3%</div><div class="l">clearance within 2-fold</div></div>
@@ -372,7 +374,7 @@ const DRUGS=[
  {name:"Clevidipine", clObs:0.93,  clPred:-0.517,vdObs:-0.237,vdPred:0.159},
  {name:"Vismodegib",  clObs:-3.222,clPred:-1.167,vdObs:-0.638,vdPred:-0.027}
 ];
-const Q_CL=0.941, Q_VD=0.830;          // 90% conformal half-widths, log10
+const Q_CL=0.941, Q_VD=0.769;          // 90% conformal half-widths, log10
 const DOSE=1.0, NG=1000.0;             // mg/kg, mg/L -> ng/mL
 const $=i=>document.getElementById(i);
 let picked=0;

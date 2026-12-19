@@ -2,4 +2,4 @@ split,target,n,R2 (log10),RMSE (log10),GMFE,AFE,within 2-fold,within 3-fold
 v1 frozen,Clearance,185,0.073,0.665,2.93,1.04,41.1%,65.4%
 v1 frozen,VDss,185,0.422,0.444,2.22,1.05,50.3%,71.9%
 v2 balanced,Clearance,183,0.336,0.531,2.48,0.96,50.3%,67.8%
-v2 balanced,VDss,183,0.46,0.472,2.29,0.92,51.9%,69.4%
+v2 balanced,VDss,183,0.503,0.453,2.22,0.87,56.8%,71.6%

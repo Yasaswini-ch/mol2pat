@@ -1209,6 +1209,61 @@ decision is on the board for both leads.
 
 ---
 
+## D-032 · descriptors adopted for VDss; the feature set is now per target
+**Date** 2026-12-19 · **Status** adopted · **Decided by** P1
+· **P2 sign-off: not recorded**
+
+Acts on D-031. VDss takes RDKit descriptors alongside the fingerprint;
+clearance keeps the fingerprint alone.
+
+**On the decision rights, again.** Section 6 says the contract does not
+change without both leads. This is the second such change today and P2's
+sign-off on D-026 is still outstanding. Both entries say so. Two unilateral
+contract changes in one day is the thing to notice here, not the result.
+
+**What changed in the reported numbers.**
+
+| | before | after |
+|---|---|---|
+| VDss R2 | 0.460 | **0.503** |
+| VDss GMFE | 2.29 | **2.22** |
+| VDss within 2-fold | 51.9% | **56.8%** |
+| Cmax interval at 90% | 6.8-fold | **5.9-fold** either side |
+| Cmax coverage at 90% | 90.7% | 90.7% |
+| clearance, everything | 0.336 etc | unchanged |
+
+The pair that matters is the last three rows: a 13% narrower interval on a
+reported endpoint at identical coverage, and clearance untouched. Results,
+all five studies and `review/index.html` are regenerated at `348b7fc`.
+
+**How it works, and the trap it avoids.** `DESCRIPTOR_TARGETS` names the
+targets that take descriptors and `fit_baseline` defaults to it. The bundle
+stores the chosen column names PER TARGET, and `descriptor_names_for`
+resolves three bundle shapes now in circulation: missing (fitted before
+descriptors existed), a flat list (D-031's variant), and the per-target
+dict written now. A bundle that featurises differently from how it was
+fitted produces confident nonsense rather than an error, so this is the
+one place that must not be got wrong.
+
+Both prediction paths featurise once per distinct feature set and keep each
+target's own `usable` mask. A molecule whose descriptors will not compute is
+scoreable for clearance and not for VDss, and treating those as one mask
+would misalign the outputs silently.
+
+**A cost worth recording.** Descriptors made the test suite three and a half
+times slower, 73s to 265s, and WORKFLOW.md tells the team to run it before
+every push - a suite people start skipping is worse than a slower one. The
+full descriptor set is now computed once per molecule and cached, bringing
+it to 100s. No number changed; only how often they are recomputed.
+
+**What was deliberately not done.** The descriptor set is RDKit's full list,
+filtered on train for finiteness and variance, and it was NOT narrowed after
+seeing the result. Picking the subset that maximises R2 is exactly the
+tuning section 4 warns against, and it would turn a pre-registered
+comparison into a search.
+
+---
+
 ## Template for new entries
 
 ```

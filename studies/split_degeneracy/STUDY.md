@@ -1,6 +1,6 @@
 # A scaffold split can pass its leakage test and still be degenerate
 
-Produced by `scripts/11_make_split_study.py` at commit **553c98b** on 2026-12-19.
+Produced by `scripts/11_make_split_study.py` at commit **348b7fc** on 2026-12-19.
 
 ## The claim
 
@@ -44,7 +44,7 @@ themselves. The long tail of small groups went to train.
 | v1 frozen   | Clearance | 185 |        0.073 |          0.665 |   2.93 |  1.04 | 41.1%           | 65.4%           |
 | v1 frozen   | VDss      | 185 |        0.422 |          0.444 |   2.22 |  1.05 | 50.3%           | 71.9%           |
 | v2 balanced | Clearance | 183 |        0.336 |          0.531 |   2.48 |  0.96 | 50.3%           | 67.8%           |
-| v2 balanced | VDss      | 183 |        0.46  |          0.472 |   2.29 |  0.92 | 51.9%           | 69.4%           |
+| v2 balanced | VDss      | 183 |        0.503 |          0.453 |   2.22 |  0.87 | 56.8%           | 71.6%           |
 
 Clearance R² moves from 0.073 to 0.336 on the same model and the same code.
 A scaffold-grouped 5-fold cross-validation *within* v1 train gives 0.224, so
@@ -66,10 +66,10 @@ the split, not the model, accounts for most of the gap.
 | v2 balanced | AUC(0→∞)    | 90%       | 91.8%       | 86.9% - 95.0% |         1.8 |                0.941 | 8.7x               | 183 |
 | v2 balanced | AUC(0→∞)    | 80%       | 82.0%       | 75.8% - 86.9% |         2   |                0.634 | 4.3x               | 183 |
 | v2 balanced | AUC(0→∞)    | 70%       | 67.8%       | 60.7% - 74.1% |        -2.2 |                0.479 | 3.0x               | 183 |
-| v2 balanced | Cmax(bolus) | 95%       | 96.7%       | 93.0% - 98.5% |         1.7 |                1.013 | 10.3x              | 183 |
-| v2 balanced | Cmax(bolus) | 90%       | 90.7%       | 85.6% - 94.1% |         0.7 |                0.83  | 6.8x               | 183 |
-| v2 balanced | Cmax(bolus) | 80%       | 83.6%       | 77.6% - 88.3% |         3.6 |                0.595 | 3.9x               | 183 |
-| v2 balanced | Cmax(bolus) | 70%       | 71.6%       | 64.7% - 77.6% |         1.6 |                0.489 | 3.1x               | 183 |
+| v2 balanced | Cmax(bolus) | 95%       | 95.6%       | 91.6% - 97.8% |         0.6 |                0.951 | 8.9x               | 183 |
+| v2 balanced | Cmax(bolus) | 90%       | 90.7%       | 85.6% - 94.1% |         0.7 |                0.769 | 5.9x               | 183 |
+| v2 balanced | Cmax(bolus) | 80%       | 79.2%       | 72.8% - 84.5% |        -0.8 |                0.556 | 3.6x               | 183 |
+| v2 balanced | Cmax(bolus) | 70%       | 68.3%       | 61.2% - 74.6% |        -1.7 |                0.42  | 2.6x               | 183 |
 
 ![Calibration, v1 against v2](fig_calibration_v1_vs_v2.png)
 

@@ -187,6 +187,8 @@ Keep it stated as a limitation.
 
 Published accuracy on this data:
 
+Measured here, for comparison: clearance 0.336, VDss 0.503 (D-032).
+
 | Target | Realistic R² | Source |
 |---|---|---|
 | Clearance | 0.48 – 0.55 | Li 2024 (0.546), Jia 2025 (0.48) |

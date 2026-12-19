@@ -1,7 +1,7 @@
 # Stage 1 results — baseline predictor and calibration layer
 
 **Split: v2 balanced** (`C:\Opensource\Moltopa\molecule-to-patient\data\splits_scaffold_balanced`) · produced by
-`scripts/10_make_results.py` at commit **7900c63** on 2026-12-19.
+`scripts/10_make_results.py` at commit **348b7fc** on 2026-12-19.
 
 Model: Morgan fingerprints (2048 bits, radius 2, chirality kept) into a
 random forest, one per target, fitted on `train.csv` only. `calib.csv`
@@ -40,7 +40,7 @@ Two further limits on reading these numbers:
 | target    |   n |   R2 (log10) |   RMSE (log10) |   GMFE |   AFE | within 2-fold   | within 3-fold   |
 |:----------|----:|-------------:|---------------:|-------:|------:|:----------------|:----------------|
 | Clearance | 183 |        0.336 |          0.531 |   2.48 |  0.96 | 50.3%           | 67.8%           |
-| VDss      | 183 |        0.46  |          0.472 |   2.29 |  0.92 | 51.9%           | 69.4%           |
+| VDss      | 183 |        0.503 |          0.453 |   2.22 |  0.87 | 56.8%           | 71.6%           |
 
 R² in log10 space is the comparable figure; a linear-space R² on a quantity
 spanning four orders of magnitude is dominated by its largest values and is
@@ -72,10 +72,10 @@ Curve-endpoint comparators, for the final table:
 | AUC(0→∞)    | 90%       | 91.8%       | 86.9% - 95.0% |         1.8 |                0.941 | 8.7x               | 183 |
 | AUC(0→∞)    | 80%       | 82.0%       | 75.8% - 86.9% |         2   |                0.634 | 4.3x               | 183 |
 | AUC(0→∞)    | 70%       | 67.8%       | 60.7% - 74.1% |        -2.2 |                0.479 | 3.0x               | 183 |
-| Cmax(bolus) | 95%       | 96.7%       | 93.0% - 98.5% |         1.7 |                1.013 | 10.3x              | 183 |
-| Cmax(bolus) | 90%       | 90.7%       | 85.6% - 94.1% |         0.7 |                0.83  | 6.8x               | 183 |
-| Cmax(bolus) | 80%       | 83.6%       | 77.6% - 88.3% |         3.6 |                0.595 | 3.9x               | 183 |
-| Cmax(bolus) | 70%       | 71.6%       | 64.7% - 77.6% |         1.6 |                0.489 | 3.1x               | 183 |
+| Cmax(bolus) | 95%       | 95.6%       | 91.6% - 97.8% |         0.6 |                0.951 | 8.9x               | 183 |
+| Cmax(bolus) | 90%       | 90.7%       | 85.6% - 94.1% |         0.7 |                0.769 | 5.9x               | 183 |
+| Cmax(bolus) | 80%       | 79.2%       | 72.8% - 84.5% |        -0.8 |                0.556 | 3.6x               | 183 |
+| Cmax(bolus) | 70%       | 68.3%       | 61.2% - 74.6% |        -1.7 |                0.42  | 2.6x               | 183 |
 
 ![Calibration](fig1_calibration.png)
 
