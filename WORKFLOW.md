@@ -105,7 +105,9 @@ Once it is merged, delete the branch and start the next task from a fresh
 These come from `CLAUDE.md` section 2 and `DECISIONS.md`. Breaking one does
 not usually cause an error — it causes a wrong number that looks right.
 
-- **Never regenerate the splits.** `data/splits/` is frozen (D-013).
+- **Never regenerate the splits.** BOTH are frozen: `data/splits/`
+  (D-013, superseded) and `data/splits_scaffold_balanced/` (D-026, the
+  split of record). Report against the second unless you say why not.
   `build_splits()` refuses to run while the files exist; do not force it.
 - **Never edit a file in `data/raw/`.** Append-only. If a download looks
   wrong, say so, do not fix it in place.

@@ -24,7 +24,7 @@ in `data/profiles/example_phenacetin.csv`, explained in section 5.
 
 | column | unit | notes |
 |---|---|---|
-| `inchikey` | — | must appear in `data/splits/test.csv`. See section 2 |
+| `inchikey` | — | must appear in `data/splits_scaffold_balanced/test.csv`, the split of record. See section 2 |
 | `name` | — | the drug name, for humans reading the file |
 | `time_h` | hours | since the start of dosing. Increasing, no duplicates |
 | `conc_ng_ml` | ng/mL | see section 4 for converting |
@@ -41,7 +41,12 @@ do not.
 
 ## 2. Which drugs you may use
 
-**Only compounds in `data/splits/test.csv`.** Not train, not calib.
+**Only compounds in `data/splits_scaffold_balanced/test.csv`**, the split
+of record (D-026). Not train, not calib. This said `data/splits/` until
+21 Dec, which is the SUPERSEDED split: 157 of its test compounds are
+training compounds under the adopted split, so curating against it would
+break I-3 on almost everything. `scripts/06_check_profiles.py` checks this
+by name and refuses the file (D-034).
 
 This is invariant I-3 and decision D-013. The model trains on train and is
 calibrated on calib; scoring it against a compound it was fitted on makes

@@ -64,7 +64,8 @@ src/mol2pat/
 tests/            run with `make test`
 scripts/          numbered, run in order
 data/raw/         append-only, never edit in place
-data/splits/      FROZEN, committed - never regenerate
+data/splits_scaffold_balanced/  FROZEN - the split of record (D-026)
+data/splits/      FROZEN, kept, superseded - never regenerate either
 data/profiles/    curated concentration-time curves     P4
 ```
 

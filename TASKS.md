@@ -150,21 +150,37 @@ clearance is success.**
 ## Track B · profiles, metrics, agent — P4
 
 - [ ] **Agree the profile target count — December, not February** (D-017).
-      Of the 185 test compounds, 145 have a searchable name and **98 are
-      approved drugs**. That is the realistic pool. At n=40 the confidence
-      interval on a measured 90% coverage is roughly 77–97%, which is weak
-      evidence; n=100 gives about 82–95%
+      Recounted on the adopted split (D-033): of the **183** test compounds,
+      116 have a searchable name and **106 are approved drugs** — the pool
+      GREW from v1's 98. At n=40 the confidence interval on a measured 90%
+      coverage is roughly 77–97%, which is weak evidence; n=100 gives about
+      82–95%. So the count is a precision decision, not a feasibility one.
+      **Both leads**
 - [ ] Curate `data/profiles/profiles.csv` — **read `PROFILES.md` first**.
-      Only compounds in `data/splits/test.csv`; anything else breaks I-3.
-      Work from `data/interim/compound_names.csv`, approved drugs first.
-      Columns: `inchikey, name, time_h, conc_ng_ml, dose_mg_kg,
-      infusion_min, source`
+      Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
+      split of record (D-026); anything else breaks I-3. This line said
+      `data/splits/` until 21 Dec, which is the SUPERSEDED split — 157 of
+      its test compounds are training compounds now, so curating against it
+      would have wasted the work and broken I-3 on almost all of it.
+      Work from `data/interim/compound_names.csv`, approved drugs first —
+      106 of the 183 qualify (D-033). Run `scripts/06_check_profiles.py`
+      as you go: it checks I-3 and I-4 by name and catches unit slips
+      against the frozen parameters (D-034). Columns: `inchikey, name,
+      time_h, conc_ng_ml, dose_mg_kg, infusion_min, source`
 - [x] Format, worked example and validator — `PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
-- [ ] Sign off the phenacetin pilot curve in
-      `data/profiles/example_phenacetin.csv`, then start curating. It is the
-      only test compound with a ready-made digitised human IV curve —
-      CvTdb's acetaminophen one is a metabolite curve, not usable (D-018)
+- [ ] Curate and sign off ONE pilot curve before doing the rest, to shake
+      out the format and the traps on a single compound.
+      **Not phenacetin.** `example_phenacetin.csv` is a FORMAT example only:
+      it was curated against v1, where phenacetin is a test compound, and
+      under the adopted split it is a TRAINING compound, so putting it in
+      `profiles.csv` is leakage. The checker refuses it and a test pins
+      that refusal (D-026, D-034). This line said to start from it until
+      21 Dec.
+      Pick the pilot from `data/interim/pkdb_timecourse_shortlist.csv` —
+      all 11 are in the adopted test split and carry a PMID. Midazolam has
+      the only openly-licensed study. Check the route first: those counts
+      cover any route and most clinical PK is oral (D-033, trap T-A)
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
 - [ ] Agent that declines to rank wide-interval compounds —
       `rank_compounds()`, weeks 5–7
