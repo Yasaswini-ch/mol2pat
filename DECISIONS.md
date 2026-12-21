@@ -1971,6 +1971,69 @@ without a PMID or DOI in its `source` column.
 
 ---
 
+## D-044 · There is no table to scrape — the curves are only in figures
+**Date** 2026-12-21 · **Status** measured · **By** P1
+
+Curation started with midazolam (D-043), the best-documented compound in the
+pool: 41 PK-DB studies, 707 timecourses, an open licence, and a half-life of
+2.4 h from the frozen split that matches its known 1.5-3 h.
+
+**Across three queries and roughly a hundred PMC papers, not one table
+contained ng/mL alongside a time column.** Papers tabulate PK *parameters* -
+CL, VDss, AUC, t-half - and publish the *curves as figures*.
+
+This is the answer to a question the project had not asked explicitly, and it
+is worth more than the one compound would have been.
+
+### Why this is believable and not just a bad search
+
+A zero from an unvalidated filter is not evidence, so the screen was
+instrumented before being trusted. Two faults were found and fixed, and the
+zero survived both:
+
+- **Scraping article HTML sees almost no tables.** PMC renders them on
+  separate pages. The HTML pass found 13 tables across 12 papers; `efetch`
+  JATS XML found 5 in a single paper. The first zero was an extraction
+  artefact and was discarded.
+- **ng/mL on its own is not a signal.** It matches bioanalytical validation -
+  spiked levels, LOD/LOQ, matrix effect, intra- and inter-day precision. The
+  first screen returned exactly those. A real curve also needs a time column
+  and numbers that fall across the rows.
+
+After both fixes the parser demonstrably works - it finds and reads tables,
+they are simply clinical sedation tables with no concentrations in them.
+`tests/test_profile_tables.py` pins the behaviour, including the
+assay-validation table the broken version accepted.
+
+### This confirms D-042 from the other direction
+
+Jia et al. paid Delineate Inc. to digitise figures. **They did that because
+digitising figures is the only way to get curves at scale - there is no table
+to scrape, for anyone.** Two independent findings now agree, reached from
+opposite ends: reading their methods, and failing to find the data ourselves.
+
+### What it means for Track B
+
+Curation is **figure digitisation**, not transcription. A curator needs the
+paper's PDF and a plot digitiser, and the work is per-figure and manual. The
+screen stays as triage - run it on a compound, and when it reports nothing,
+go straight to the figures instead of reading for a table that is not there.
+
+The dose is also usually a figure caption rather than a table cell, which is
+why `PROFILES.md` insists on the real administered dose rather than a
+normalised one: it has to be read off the same figure as the points.
+
+### Still unresolved
+
+No profile has been curated. `data/profiles/profiles.csv` does not exist, and
+nothing in this entry changes the estimate that 40 compounds is weeks of
+manual work. What has changed is that the three automated routes are now
+closed by measurement rather than assumption - CvTdb (D-017), the base
+paper's SI (D-042) and PK-DB plus the open literature (D-043, here) - so no
+one else needs to spend a day finding out.
+
+---
+
 ## Template for new entries
 
 ```
