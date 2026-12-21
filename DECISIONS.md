@@ -2034,6 +2034,81 @@ one else needs to spend a day finding out.
 
 ---
 
+## D-045 · PK-DB is closed for our purposes — the yield is zero, not one
+**Date** 2026-12-21 · **Status** measured · **By** P1
+
+D-043 concluded that PK-DB's real yield was **one** compound, midazolam,
+because our shortlist marked it `open_licence=True`. **That was wrong, and
+the true yield is zero.** Checked properly, through the site and the API.
+
+### The timecourse endpoint exists - it is just empty to us
+
+D-017 probed `/api/v1/timecourses/` and got 404, and concluded the data was
+not exposed. The API root lists the real path: **`/api/v1/pkdata/timecourses/`**.
+D-017's conclusion was right by accident and its reason was wrong.
+
+Knowing the right path changes nothing, because **every measurement endpoint
+returns `count: 0` to an anonymous caller** - `outputs`, `subsets`,
+`pkdata/data` and `pkdata/timecourses` alike, with and without filters, while
+`studies` and `interventions` return data normally. The public API serves
+metadata, not measurements.
+
+### The midazolam studies are all closed
+
+PK-DB has **88** studies with `licence=open`. The three carrying IV
+midazolam are not among them:
+
+| study | licence | access |
+|---|---|---|
+| PKDB00137 Kakuda2014 | **closed** | public |
+| PKDB00471 Lammers2018 | **closed** | public |
+| PVLDrugs | **closed** | public |
+
+`access: public` means you may read that the study exists. `licence: closed`
+governs the data. **Our shortlist's `open_licence` column was computed per
+compound across all its studies, so an open ORAL midazolam study marked the
+whole compound open.** The IV studies, the only ones that can test an IV
+model, are closed. The column is misleading and D-043 trusted it.
+
+### And across the whole open subset, nothing we can use
+
+The decisive query: all 88 open-licence studies, against all 86 names in
+`CURATION_WORKSHEET.csv`, restricted to `route=iv`.
+
+**Zero.** Not one of our curatable compounds has IV data in an open-licence
+PK-DB study. **PK-DB is closed as a source for this project**, not partially
+open.
+
+### The website is no route either
+
+`pk-db.com` will not render in the browser - its JS bundles fail with
+`ERR_HTTP2_PROTOCOL_ERROR`, a blank page across two loads. The API answers
+fine from `curl`, so the site is up and the frontend is what is broken. Even
+had it rendered, the licence findings above decide the question.
+
+Zenodo record 25085598 "PK-DB: the pharmacokinetics database" is the
+**software** - a 20 MB MIT-licensed GitHub release - not the curated data.
+
+### Where this leaves Track B
+
+Four automated routes are now closed **by measurement**: CvTdb was the wrong
+database (D-017), the base paper's curves came from a commercial vendor
+(D-042), the open literature tabulates parameters and not curves (D-044), and
+PK-DB serves no measurements to the public and licenses none of our
+compounds' IV data (here).
+
+Curation is figure digitisation from papers, by hand. There is no shortcut
+and we have now looked everywhere that could plausibly have had one. The
+estimate stands: 40 compounds is weeks of manual work, and it is the critical
+path.
+
+**On the correction.** D-043 is an hour old and already needed fixing,
+because it reported a derived column instead of checking what the column
+meant. The shortlist said `open_licence=True`; the studies that matter say
+`closed`.
+
+---
+
 ## Template for new entries
 
 ```
