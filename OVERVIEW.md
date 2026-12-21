@@ -261,6 +261,18 @@ there produce plausible wrong answers rather than errors.
 > real human curves is not — and we found that the standard splitting
 > practice in this field silently breaks it.
 
+**"This doesn't match your abstract. Why?"**
+
+> The abstract describes propagating parameter intervals through the
+> simulator, following the base paper. We implemented that and measured it:
+> it over-covers, so it is valid, but at 25,619-fold width at one hour the
+> interval cannot inform a dosing decision. We therefore calibrate on the
+> reported endpoint instead, and keep propagation as the comparison arm —
+> which is the figure that demonstrates the contribution.
+
+The full record is D-040. The abstract stands as approved; the deviation is
+a measured result, and it is the stronger project for it.
+
 **"What's your evidence you didn't just tune until it looked good?"**
 
 > Every number is committed with the hash of the code that produced it, every

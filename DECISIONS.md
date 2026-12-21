@@ -1632,6 +1632,74 @@ bad numbers caught while writing `OVERVIEW.md`.
 
 ---
 
+## D-040 · Where the work goes beyond the approved abstract, and why
+**Date** 2026-12-21 · **Status** recorded · **By** P1
+
+The approved project abstract (*From Molecule to Patient: Uncertainty-Aware
+Machine Learning for Predicting Human Pharmacokinetics*, batch A5, guide
+Ms. D. B. Santoshi; base reference Jia et al. 2025, *J. Med. Chem.* 68(7)
+7737-7750) says:
+
+> "conformal prediction attaches calibrated confidence intervals, and these
+> are propagated through a compartmental simulator across a virtual patient
+> population to produce concentration-time curves with trustworthy
+> confidence bands"
+
+**The implemented system does not propagate parameter intervals. It
+calibrates the reported endpoint directly** (D-001, I-1). This entry exists
+so the difference is explained in writing before anyone notices it, rather
+than improvised afterwards.
+
+**THE ABSTRACT IS NOT TO BE CHANGED.** It is an approved document describing
+the plan the project was approved to carry out. Editing it after approval is
+an administrative problem and buys nothing. It stands; this records where the
+work went further.
+
+**What happened, in order.**
+
+1. The abstract commits to propagation, following the base paper. *This
+   entry does not assert what Jia et al. do internally - that has not been
+   verified here. What matters is what the approved abstract commits to.*
+2. We implemented propagation and **measured** it
+   (`scripts/13_ablation_endpoint_vs_propagation.py`, D-028).
+3. It over-covers: **92.9-98.4% against a 90% promise**. It is valid.
+4. It is also **unusable**: 25,619-fold wide at 1 h against the endpoint
+   route's 37-fold, with the lower bound below a plausible assay floor for
+   55% of compounds. An interval that cannot be wrong cannot inform a dosing
+   decision either.
+5. So the reported endpoint is calibrated directly, and propagation is kept
+   as the comparison arm.
+
+**This is a result, not a departure from the plan.** D-001, written on day
+one, already said propagation would be kept "as the comparison arm of the
+week-7 ablation, which is the figure that demonstrates our contribution".
+Propagation was always going to appear in this project. What changed is that
+we can now say what it costs, with numbers, instead of asserting it is wrong.
+
+A project that implements a published approach, measures it, finds the
+intervals too wide to act on, and improves on it has done more than one that
+reproduces the approach. **The deviation is the contribution.**
+
+**The sentence to use when asked.**
+
+> The abstract describes propagating parameter intervals through the
+> simulator, following the base paper. We implemented that and measured it:
+> it over-covers, so it is valid, but at 25,619-fold width at one hour the
+> interval cannot inform a dosing decision. We therefore calibrate on the
+> reported endpoint instead, and keep propagation as the comparison arm -
+> which is the figure that demonstrates the contribution.
+
+**One thing to get right in the final report, separate from the above.** The
+abstract's phrasing - intervals propagated "across a virtual patient
+population to produce ... confidence bands" - merges the conformal interval
+with the population spread into a single band. **I-7 forbids that**: they
+answer different questions, the conformal interval is measured and the
+population band is an assumed 30% CV (trap T-5). In the report, name and
+plot them separately. This is a presentation requirement, not an abstract
+correction.
+
+---
+
 ## Template for new entries
 
 ```
