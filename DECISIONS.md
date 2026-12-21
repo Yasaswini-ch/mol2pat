@@ -1657,9 +1657,10 @@ work went further.
 
 **What happened, in order.**
 
-1. The abstract commits to propagation, following the base paper. *This
-   entry does not assert what Jia et al. do internally - that has not been
-   verified here. What matters is what the approved abstract commits to.*
+1. The abstract commits to propagation. **This entry first said "following
+   the base paper". That was wrong and is corrected below (D-041): the base
+   paper does no interval work at all, so the interval-propagation framing
+   was never Jia's.**
 2. We implemented propagation and **measured** it
    (`scripts/13_ablation_endpoint_vs_propagation.py`, D-028).
 3. It over-covers: **92.9-98.4% against a 90% promise**. It is valid.
@@ -1697,6 +1698,79 @@ answer different questions, the conformal interval is measured and the
 population band is an assumed 30% CV (trap T-5). In the report, name and
 plot them separately. This is a presentation requirement, not an abstract
 correction.
+
+---
+
+## D-041 · What the base paper actually does, read rather than assumed
+**Date** 2026-12-21 · **Status** verified · **By** P1
+
+Jia et al. 2025, *J. Med. Chem.* 68(7) 7737-7750, DOI
+10.1021/acs.jmedchem.5c00340, read in full via PubMed Central PMC11998014.
+D-040 asserted that our abstract's interval-propagation framing followed the
+base paper. **It does not, and that assertion was wrong.**
+
+**Jia et al. do no uncertainty quantification whatsoever.** Occurrences
+across the full text:
+
+| term | count |
+|---|---|
+| conformal | **0** |
+| confidence interval | **0** |
+| prediction interval | **0** |
+| uncertain* | **0** |
+| propagat* | **0** |
+
+**What they do instead.** Two frameworks, both two-step:
+
+- **Hybrid** - ML predicts physicochemical and PK parameters from structure;
+  those parameters are inputs to **PBPK simulations** that produce the
+  profile.
+- **Hierarchical ML** - ML predicts PK parameters from structure; those
+  predicted parameters become features in a **second ML model** that predicts
+  the profile directly.
+
+Evaluated by fold error on a 106-compound test set.
+
+**Three consequences for us.**
+
+**1. Our abstract's novelty claim is TRUE against the base paper.** "Every
+existing system gives only single-point predictions with no measure of
+reliability" was flagged in review as an overclaim, on the grounds that
+PKSmart reports parameter uncertainty. Against Jia it is exactly right, and
+Jia is the base reference. The claim stands as written.
+
+**2. The interval-propagation framing was ours, not Jia's.** Jia's hybrid arm
+pushes POINT parameters into PBPK. There are no intervals to propagate. So
+the abstract did not inherit that design - it was our own extension, and our
+ablation then showed endpoint calibration beats it (D-028). This makes D-040's
+"deviation" smaller than it looked: we did not depart from the base paper's
+method, we added uncertainty to a paper that had none and then chose the
+better of two ways to do it.
+
+**3. A scope difference to state rather than hide.** Jia uses PBPK -
+physiological, many-compartment. We use one compartment. I-1's algebra
+(`AUC = Dose/CL`, `Cmax = Dose/V`) holds for a linear model and is exact for
+ours; it is not a claim about PBPK. Say so in the report before someone asks.
+
+**And the thing worth chasing.** Jia digitised human IV PK curves for about
+**800 drugs** and call it "the largest known curated database of human IV PK
+profiles for modeling purposes to date". That is exactly what Track B is
+blocked on. The Supporting Information is free
+(`jm5c00340_si_001.xlsx`, 5.7 MB), but its description -
+"curated modeling datasets for PC/PK properties ... unprocessed source PC/PK
+properties datasets" - suggests PARAMETERS, and the curves appear as figures
+(S2-S3). **Whether the concentration-time points are tabulated anywhere is
+unresolved.** It could not be fetched automatically: ACS returns 403 and PMC
+gates the file behind a proof-of-work bot challenge, so it needs a human to
+download it from
+https://pubs.acs.org/doi/10.1021/acs.jmedchem.5c00340 . If the curve data is
+in there, profile curation shortens by weeks; if it is parameters only,
+nothing changes and D-033 stands.
+
+**Method note.** Every count above is from a term search over the extracted
+full text, not from memory. Three of the five corrections made today began as
+confident statements from memory that turned out wrong, which is the reason
+this entry says where it looked.
 
 ---
 

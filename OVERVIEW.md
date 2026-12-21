@@ -270,8 +270,15 @@ there produce plausible wrong answers rather than errors.
 > reported endpoint instead, and keep propagation as the comparison arm —
 > which is the figure that demonstrates the contribution.
 
-The full record is D-040. The abstract stands as approved; the deviation is
-a measured result, and it is the stronger project for it.
+The full record is D-040 and D-041. The abstract stands as approved.
+
+And the gap is smaller than it looks: the base paper (Jia et al. 2025) does
+**no** uncertainty work at all — zero mentions of conformal, confidence
+interval, prediction interval, uncertainty or propagation in the full text
+(D-041). Its hybrid framework pushes *point* parameters into a PBPK
+simulation. So we did not depart from its method; we added uncertainty to a
+paper that had none, and then measured which of the two ways to do that is
+usable.
 
 **"What's your evidence you didn't just tune until it looked good?"**
 
