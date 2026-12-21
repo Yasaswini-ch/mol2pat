@@ -1,7 +1,7 @@
 # Stage 1 results — baseline predictor and calibration layer
 
 **Split: v2 balanced** (`data/splits_scaffold_balanced`) · produced by
-`scripts/10_make_results.py` at commit **50b1614** · WORKING TREE DIRTY — not a citable result on 2026-12-21.
+`scripts/10_make_results.py` at commit **0fb17aa** on 2026-12-21.
 
 Model: Morgan fingerprints (2048 bits, radius 2, chirality kept) into a
 random forest, one per target, fitted on `train.csv` only. `calib.csv`
