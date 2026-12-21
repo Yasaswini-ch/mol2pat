@@ -2109,6 +2109,82 @@ meant. The shortlist said `open_licence=True`; the studies that matter say
 
 ---
 
+## D-046 · The curation queue, ranked by what can actually be read
+**Date** 2026-12-21 · **Status** done · **By** P1
+
+With all four automated routes closed (D-017, D-042, D-044, D-045), the only
+remaining lever is the ORDER the 86 are worked in. Forty reachable compounds
+beat eighty-six in an arbitrary order.
+`scripts/19_rank_curation_targets.py` scores each on three measured signals
+and writes `data/profiles/CURATION_RANKED.csv`.
+
+| signal | what it answers |
+|---|---|
+| `iv_papers` | PubMed records, title/abstract scoped, human, explicitly intravenous |
+| `free_papers` | how many of those have free full text - where a curator starts |
+| `half_life_h` | whether a publishable sampling window can hold the curve |
+
+Free full text dominates the score, total IV literature breaks ties, and
+**a compound with no IV paper scores zero however convenient its half-life**,
+because there is nothing to digitise.
+
+### The answer
+
+| rank | compound | IV papers | free | t-half (h) |
+|---|---|---|---|---|
+| 1 | **Midazolam** | 347 | **102** | 2.4 |
+| 2 | Doxorubicin | 242 | 64 | 16.9 |
+| 3 | Methotrexate | 175 | 42 | 2.4 |
+| 4 | Phenytoin | 122 | 21 | 13.4 |
+| 5 | Diazepam | 104 | 22 | 30.4 |
+| 6 | Epirubicin | 51 | 13 | 26.0 |
+| 7 | Nifedipine | 54 | 12 | 1.3 |
+| 8 | Zidovudine | 43 | 12 | 0.8 |
+| 9 | Clonidine | 41 | 9 | 9.5 |
+| 10 | Sildenafil | 23 | 10 | 1.8 |
+
+**Every one of the top 40 has at least one free full-text IV paper, and 37 of
+the 40 sit in the practical half-life band.** The 40 compounds the project
+needs are reachable. That is the first good news Track B has had.
+
+**Six of the 86 have no IV paper at all** and cannot be curated whatever
+effort goes in: crizotinib, vardenafil, zolmitriptan, risedronate,
+licarbazepine, metadoxine - oral drugs for which no human IV study was
+published. They are not a loss; 86 minus 6 still leaves twice what we need.
+
+### Midazolam is rank 1, which sharpens D-045 rather than contradicting it
+
+347 IV papers and **102 free to read**. Access was never the obstacle -
+D-045 found PK-DB's licence closed, and D-044 found no tables in the open
+literature, but the *papers* are freely readable. **The data is in their
+figures.** So the bottleneck is digitisation effort, not permission, and that
+is a bottleneck a person can simply work through.
+
+### Two wrong versions of this script, both caught by sanity-checking output
+
+- **Unscoped queries counted citations.** The first version gave trametinib -
+  an oral-only drug - 1290 PMC hits against 4 in PubMed, because it matched
+  every paper *mentioning* it, reference lists included. Both queries are now
+  `[tiab]`-scoped and require an intravenous term.
+- **A misspelling read as absence.** `Isoniazide` scored 0 IV papers, which
+  the score reports as "no IV study exists". Isoniazid has **16, four of them
+  free**. A phrase search on a name that PubMed does not index returns zero
+  and looks exactly like a real finding. `ALIASES` fixes this one; **any
+  remaining zero is suspect until its spelling is checked**, which is why the
+  six above are named individually rather than left as a count.
+
+Both failures produced confident nonsense rather than an error, so both are
+pinned in `tests/test_curation_ranking.py`.
+
+### What a curator does now
+
+Work down `CURATION_RANKED.csv`. For each compound, pull a free full-text IV
+paper, digitise the concentration-time figure, and check the result against
+`expected_c0_ng_ml_at_1mgkg` and `expected_t_half_h` from the same row before
+moving on. Nothing enters `profiles.csv` without a PMID or DOI.
+
+---
+
 ## Template for new entries
 
 ```
