@@ -1709,8 +1709,10 @@ Jia et al. 2025, *J. Med. Chem.* 68(7) 7737-7750, DOI
 D-040 asserted that our abstract's interval-propagation framing followed the
 base paper. **It does not, and that assertion was wrong.**
 
-**Jia et al. do no uncertainty quantification whatsoever.** Occurrences
-across the full text:
+**Jia et al. publish no calibrated interval and validate no coverage.**
+*This first read "do no uncertainty quantification whatsoever", which is too
+blunt - they do plot a band. Refined in D-042; the precise claim is below.*
+Occurrences across the full text:
 
 | term | count |
 |---|---|
@@ -1771,6 +1773,109 @@ nothing changes and D-033 stands.
 full text, not from memory. Three of the five corrections made today began as
 confident statements from memory that turned out wrong, which is the reason
 this entry says where it looked.
+
+---
+
+## D-042 · The base paper, verified against the published PDF
+**Date** 2026-12-21 · **Status** verified · **By** P1
+
+D-041 was written from a PMC HTML extraction. P1 supplied the publisher PDF
+(14 pages, 88k chars, `pdftotext -layout`). Every D-041 count **holds**:
+conformal 0, confidence interval 0, prediction interval 0, uncertain* 0,
+propagat* 0, bootstrap 0, error bar 0. One claim needed refining and several
+new facts came out of the methods.
+
+### 1. They do plot a band - and it is not a confidence interval
+
+D-041 said "no uncertainty quantification whatsoever". Too blunt. Figure 7's
+caption:
+
+> "the blue line represents the mean simulation from hybrid approach, and
+> **shaded area represents the span of simulations from five distribution
+> models**"
+
+That band is a **structural sensitivity envelope** across five tissue
+distribution models (PK-Sim standard, Berezhkovskiy, Poulin & Theil, Rodgers
+et al., Schmidt). It has no probabilistic reading and no coverage claim.
+
+**So the sharp version of our novelty claim is not "nobody shows a band" -
+somebody does.** It is: **nobody states a coverage level and then measures
+whether the band achieves it.** Use that form. The blunt version is refutable
+by one glance at their Figure 7, and a reviewer who knows the paper will make
+exactly that objection.
+
+### 2. CLAUDE.md §4's attributed figures are CORRECT - Table 2, verbatim
+
+| Parameter | Algorithm | R² | MAE | RMSE | GMFE | <2-fold |
+|---|---|---|---|---|---|---|
+| Fu | SVM | 0.69 | 0.30 | 0.41 | 2.01 | 60% |
+| **CL** | Consensus | **0.48** | 0.31 | 0.42 | **2.00** | **64%** |
+| **VDss** | Consensus | **0.60** | 0.28 | 0.35 | **1.88** | **62%** |
+| pKa acidic | XGBoost | 0.94 | 0.61 | 1.05 | 1.10 | 98% |
+| Concentration | RF | 0.59 | 0.37 | 0.49 | 2.33 | 55% |
+
+CL 0.48 and VDss 0.60 are exactly what §4 cites. The repo was right.
+
+### 3. **They used no scaffold split** - so the comparison is not like-for-like
+
+`scaffold` appears **0 times**. The split is "approximately 88% of the data
+and a test set with the remaining 12%", with leakage controlled by removing
+training compounds that "share identical descriptors" with the test set.
+
+Two things follow, and the first is our defence of a lower number:
+
+- **Their test set shares scaffolds with their training set.** §4 already
+  said "on easier splits"; that is now **verified from the paper**, not
+  assumed. Our clearance 0.336 and their 0.48 are not measured on comparable
+  tasks, and a scaffold split is the harder one by construction (T-8).
+- **Identical-descriptor removal is weaker than ours.** Two distinct
+  molecules can differ in descriptors and still be close analogues. I-3
+  removes by **InChIKey** on a shared Lombardo lineage, and
+  `tests/test_leakage.py` asserts it. Our leakage control is strictly
+  stronger, and that is worth one sentence in the report.
+
+### 4. A correction to §4: our AUC-within-2-fold target is too high
+
+§4 lists "AUC within 2-fold | 60-65% | Jia 2025, Li 2024". **Jia's AUC
+within-2-fold is 43%**, not 60-65%:
+
+> "mean simulations predicted 43% of the AUC and 39% of the Cmax within a
+> 2-fold error, and 80% of the AUC and 82% of the Cmax within a 5-fold error"
+
+with the abstract giving 40-60% across both frameworks. **The 64% and 62% in
+§4's range are the CL and VDss PARAMETER accuracies from Table 2, not AUC.**
+A parameter and an endpoint got merged into one row. §4 is corrected to carry
+both, separately, with the 5-fold figures that the paper actually leads on.
+
+### 5. Where their curves came from, and why the data probably is not free
+
+The profiles were digitised **from the Lombardo-curated literature by a
+commercial LLM digitizer, Delineate Inc.** (https://delineate.pro/), which
+the acknowledgements credit with "enabling clinical PK data retrieval from
+the respective publications". Two consequences:
+
+- **The SI almost certainly holds parameters, not curves.** Its own
+  description is "curated modeling datasets for PC/PK properties ...
+  unprocessed source PC/PK properties datasets", the curves appear only as
+  figures, and the digitisation was a vendor's. **D-033 stands and Track B is
+  still blocked.**
+- **If those curves were ever obtained, most would be unusable to us
+  anyway.** They are Lombardo-derived - the same lineage as our splits (I-3)
+  - so they would collide with `train.csv` and `calib.csv` wholesale. Usable
+  yield would be capped at our 183 test compounds, and
+  `profiles.disjointness_errors()` already rejects the rest by name. The
+  harness built under D-034 handles this correctly without changes.
+
+### 6. Their scale, for the report's comparison table
+
+CL and VDss: 1287 training / 177 test. Profiles: **8715 concentration points
+across 667 training compounds, 1351 points across 106 test compounds.** Ours
+is 852 / 183 / 183 on parameters and zero curated curves.
+
+**Method note.** Points 1 and 4 are both corrections to claims that were
+already written down - one of mine from an hour earlier, one in §4 from
+earlier in the project. Both were found by reading the source rather than
+re-reading our own notes.
 
 ---
 

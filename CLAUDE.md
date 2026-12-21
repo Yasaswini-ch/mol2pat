@@ -210,11 +210,26 @@ Published accuracy on this data:
 
 Measured here, for comparison: clearance 0.336, VDss 0.503 (D-032).
 
-| Target | Realistic R² | Source |
-|---|---|---|
-| Clearance | 0.48 – 0.55 | Li 2024 (0.546), Jia 2025 (0.48) |
-| VDss | ~0.60 | Jia 2025 |
-| AUC within 2-fold | 60 – 65% | Jia 2025, Li 2024 |
+| Target | Realistic R² | GMFE | <2-fold | Source |
+|---|---|---|---|---|
+| Clearance | 0.48 – 0.55 | 2.00 | 64% | Li 2024 (0.546), Jia 2025 (0.48) |
+| VDss | ~0.60 | 1.88 | 62% | Jia 2025 |
+| **AUC** | — | — | **43%** (80% within 5-fold) | Jia 2025 |
+| **Cmax** | — | — | **39%** (82% within 5-fold) | Jia 2025 |
+
+Jia's figures are verified against the paper's Table 2 and text (D-042).
+**The earlier "AUC within 2-fold 60-65%" was wrong**: 64% and 62% are the CL
+and VDss *parameter* accuracies, and Jia's *endpoint* accuracy is 43% of AUC
+and 39% of Cmax within 2-fold. A parameter and an endpoint had been merged
+into one row. Endpoints are harder than the parameters they come from — do
+not plan against the parameter number.
+
+**Jia used no scaffold split** — 88%/12%, with leakage controlled only by
+removing training compounds sharing identical descriptors. Their test set
+shares scaffolds with training, so 0.48 is measured on an easier task than
+ours, and our InChIKey removal (I-3) is the stronger control. This is why a
+lower R² here is not a worse model, and it is verified from the paper rather
+than assumed.
 
 **Hitting R² ≈ 0.5 on clearance is success.** The limit is physical —
 transporters, metabolic enzymes, between-person variability — not
