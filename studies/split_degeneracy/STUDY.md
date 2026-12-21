@@ -1,6 +1,6 @@
 # A scaffold split can pass its leakage test and still be degenerate
 
-Produced by `scripts/11_make_split_study.py` at commit **348b7fc** on 2026-12-19.
+Produced by `scripts/11_make_split_study.py` at commit **599f531** on 2026-12-21.
 
 ## The claim
 
@@ -113,9 +113,14 @@ fingerprint bits — fall on opposite sides of the split.
 
 ## Status
 
-The project has not adopted v2. `data/splits/` remains the frozen split of
-record under I-2 and D-013, and the decision is open (D-020). This study
-reports what the choice costs; it does not make it.
+**v2 was adopted on 19 Dec 2026 (D-026), on the strength of this study.**
+`data/splits_scaffold_balanced/` is the split of record;
+`data/splits/` stays in the repository, frozen, and every number reported
+against it stays reported against it (I-2). The decision was taken by P1
+alone and P2's sign-off is still outstanding - see `D-020-NOTE.md`.
+
+This study reported what the choice cost; it did not make it. The numbers
+below are the ones the decision was made on and are left as they were.
 
 ## Provenance
 

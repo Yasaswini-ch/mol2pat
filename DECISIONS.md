@@ -1438,6 +1438,53 @@ not taking the module.
 
 ---
 
+## D-036 · The curation docs pointed at the superseded split
+**Date** 2026-12-21 · **Status** fixed · **By** P1
+
+`PROFILES.md` told curators to use only compounds in `data/splits/test.csv`,
+in both the column table and section 2 - and `TASKS.md` tells them to read
+PROFILES.md first. That is v1. Under the adopted split 157 of v1's test
+compounds are TRAINING compounds, so curating against it would have broken
+I-3 on almost everything and the work would have been discarded.
+
+Nothing was wrong with the code. `scripts/06_check_profiles.py` defaults to
+`SPLITS_OF_RECORD` and `disjointness_errors` would have refused the file
+(D-034). The docs would have sent someone down weeks of work that the
+checker then rejected, which is the expensive order to find out in.
+
+**Three stale items on the board, same cause.** Adopting v2 on 19 Dec
+without sweeping Track B, which is not P1's track:
+
+| Item | Was | Now |
+|---|---|---|
+| curate `profiles.csv` | `data/splits/test.csv` | the split of record, with 106 approved drugs named |
+| pilot curve | "sign off the phenacetin curve, then start curating" | pick from the shortlist; phenacetin is a TRAINING compound |
+| target count | 185 / 145 / 98 | 183 / 116 / 106 (D-033) |
+
+The phenacetin one was a contradiction inside the repository: `PROFILES.md`
+carries a warning block saying do not curate it and a test pins the
+checker's refusal, while the board said to start from it.
+
+**And the generator would have put it back.** `11_make_split_study.py` still
+wrote "The project has not adopted v2 ... the decision is open (D-020)" into
+its Status section, so regenerating that study would have reintroduced a
+statement contradicting I-2 and D-026. This is the second time this exact
+bug has appeared - `10_make_results.py` had it at `18f2a0e`. **A generated
+document's prose is code.** Changing a conclusion means grepping the
+generators, not only the generated files, and a study is not corrected until
+it has been regenerated on a clean tree.
+
+`README.md` and `WORKFLOW.md` also listed only v1 as frozen. Both are
+frozen; only one is reported against.
+
+**What this says about the project.** Three of the four stale items sat in
+Track B and Track D. Decision records and invariants held up well under a
+contract change; the per-track task text and the generator prose did not,
+because nothing checks them. Worth a thought before the next adoption: the
+numbers are tested, the instructions are not.
+
+---
+
 ## Template for new entries
 
 ```
