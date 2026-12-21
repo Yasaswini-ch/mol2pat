@@ -12,7 +12,7 @@ in the **same commit** as the code. One person per task.
 [x]  done and on main   [!]  blocked - say what on the line below
 ```
 
-> **P2, read this first (19 Dec 2026).** Two §6 contract changes were made
+> **Divya (P2), read this first (19 Dec 2026).** Two §6 contract changes were made
 > while you were away, both by P1 alone, both with your sign-off recorded
 > as outstanding. The split of record changed —
 > `data/splits_scaffold_balanced/` replaces `data/splits/` (D-026) — and
@@ -21,6 +21,18 @@ in the **same commit** as the code. One person per task.
 > interval narrows from 6.8-fold to 5.9-fold either side at unchanged
 > coverage. The case, the argument against, and two boxes for you are at
 > the end of [D-020-NOTE.md](D-020-NOTE.md).
+
+**Who is who.**
+
+| | Name | Role | Track |
+|---|---|---|---|
+| P1 | **Yasaswini** | project lead | A (data, splits, leakage) and C (predictor) |
+| P2 | **Divya** | second lead | uncertainty and metrics, `conformal.py` |
+| P3 | **Sravani** | member | D, simulator and virtual patients |
+| P4 | **Siri** | member | B, profiles, agent, evaluation harness |
+
+The P-numbers are kept because `CLAUDE.md`, `DECISIONS.md` and every commit
+message so far uses them; the names are what you call each other.
 
 Owners come from CLAUDE.md section 5. **Do not start a task owned by
 somebody else** — ask them. Fixing a one-line bug in their file is fine;
@@ -46,7 +58,7 @@ to touch.
 
 ---
 
-## Track A · data, leakage, frozen splits — P1
+## Track A · data, leakage, frozen splits — P1, Yasaswini
 
 - [x] Pull the raw datasets — `scripts/01_pull_data.py`
 - [x] Standardise: salt strip, MolVS, InChIKey, 900 Da cutoff, dedupe —
@@ -74,7 +86,7 @@ to touch.
       on any file given to `06_check_profiles.py`; there is nothing left to
       do here once `profiles.csv` exists
 
-## Track C · structure to CL and VDss — P1
+## Track C · structure to CL and VDss — P1, Yasaswini
 
 Spec and build order are in the docstring of `src/mol2pat/predict.py`.
 Read the expectation setting there before you start: **R² ≈ 0.5 on
@@ -137,17 +149,35 @@ clearance is success.**
 - [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
 
-## Track D · simulator and calibration — P3
+## Track D · simulator and calibration — P3, Sravani
 
 - [x] One-compartment IV simulator — `simulate()`, `auc_iv()`, `cmax_iv()`
 - [x] Virtual patient population — `sample_population()`,
       `simulate_population()`
-- [x] Split conformal at the endpoint — `conformal_quantile()`,
-      `conformal_interval()`
-- [x] Normalised (molecule-varying) conformal — `normalised_conformal_quantile()`
+- [ ] **Justify or measure the 30% CV population assumption.** The virtual
+      patient band uses 30% CV, which CLAUDE.md T-5 and I-7 both flag as
+      *stated, not measured*. It is currently the only unjustified number in
+      a reported figure. Either source it from the literature per
+      drug class, or say in one line why a single assumed value is
+      defensible — and keep it reported separately from the conformal band
+- [ ] **Validate the simulator against a real curve**, once the first
+      profile exists: non-compartmental analysis on the OBSERVED curve
+      against the analytic prediction. Traps T-1 and T-2 — never run NCA on
+      our own simulated curve, and say whether you truncated the prediction
+      or extrapolated the observation. The phenacetin worked example in
+      PROFILES.md does this by hand; this is the coded version
 - [ ] Two-compartment extension, **only if time allows** (D-002)
 
-## Track B · profiles, metrics, agent — P4
+Split conformal and normalised conformal moved to Track E on 21 Dec
+(D-037). They are `conformal.py`, which CLAUDE.md §5 has always owned by P2
+— having them filed here is why the second lead's board section did not
+exist.
+
+## Track B · profiles and evaluation — P4, Siri
+
+The agent moved to Track E on 21 Dec (D-037). What is left here is Stage 4,
+the evaluation harness and the curated curves — which is the headline result
+and plenty for one person.
 
 - [ ] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
@@ -182,11 +212,35 @@ clearance is success.**
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
+
+## Track E · uncertainty and the agent — P2, Divya
+
+Moved here on 21 Dec (D-037). The agent's whole job is to read the conformal
+intervals and decline to rank what it cannot be confident about, so it is
+downstream of `conformal.py` and belongs with the person who owns the
+interval layer — not bolted onto profile curation, which is a different
+stage and a different skill. This also gives the second lead a track: the
+board had none, which is part of why there was nothing to start.
+
+- [x] Split conformal at the endpoint — `conformal_quantile()`,
+      `conformal_interval()`. **Scaffold, not written by P2** (CLAUDE.md §5)
+- [x] Normalised (molecule-varying) conformal —
+      `normalised_conformal_quantile()`. **Scaffold**
 - [ ] Agent that declines to rank wide-interval compounds —
       `rank_compounds()`, weeks 5–7
 - [ ] Measure the agent's false-accept rate on deliberately out-of-domain
-      compounds
+      compounds. This is the number that says whether the declining works;
+      D-030 found structural similarity carries no signal, so the agent must
+      key off ensemble spread, not Tanimoto distance
 - [ ] Pin the `anthropic` version in `requirements.txt` when the agent starts
+- [ ] Sign off D-026 and D-032, or object — see [D-020-NOTE.md](D-020-NOTE.md).
+      **Only a second lead can do this; P1 cannot ratify its own contract
+      change**
+
+**If this track has not started by 15 Jan**, the takeover rule above
+applies and P1 takes the blocking items, as already happened with the
+predictor and with `conformal.py`'s second-lead work. The ownership stays
+with P2 either way.
 
 ## Integration · everyone, driven by the integration owner
 
@@ -233,7 +287,7 @@ clearance is success.**
 
 ---
 
-## Needs a decision from both leads
+## Needs a decision from both leads — Yasaswini and Divya
 
 - [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as
       P2, P3, P4; README corrected (D-016)

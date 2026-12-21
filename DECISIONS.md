@@ -1485,6 +1485,60 @@ numbers are tested, the instructions are not.
 
 ---
 
+## D-037 · Names on the board, and the work rebalanced
+**Date** 2026-12-21 · **Status** done · **By** P1 (Yasaswini)
+
+P1 is **Yasaswini**, P2 **Divya**, P3 **Sravani**, P4 **Siri**. The
+P-numbers stay because every decision entry and commit message uses them;
+both tables and every track heading now carry the names too.
+
+**The division was not equal, and the measurement said where.** Open items
+before: P1 two tracks, P3 one item, P4 six, **P2 none at all**.
+
+| Track | Owner | Open before | Open after |
+|---|---|---|---|
+| C · predictor | P1 Yasaswini | 2 | 2 |
+| D · simulator | P3 Sravani | 1 | 3 |
+| B · profiles and evaluation | P4 Siri | 6 | 3 |
+| E · uncertainty and the agent | P2 Divya | — | 4 |
+
+**P2 had no board section, and that was a filing error with consequences.**
+`conformal.py` is P2's in CLAUDE.md §5 and has always been, but its tasks sat
+in P3's Track D. So the second lead had nothing to start, which is a poor
+way to find out whether someone will start. Track E now exists and holds
+both the conformal items and the agent.
+
+**The agent moved from P4 to P2, on an argument rather than to even the
+numbers.** The agent's whole job is to read the conformal intervals and
+decline to rank what it cannot be confident about, so it is downstream of
+`conformal.py` and belongs with whoever owns the interval layer. Bolting it
+onto profile curation put two of the project's four stages on one person and
+split the uncertainty chain across two. Its false-accept item now also
+records that D-030 killed the similarity route, so the agent must key off
+ensemble spread.
+
+**Two real Track D items were missing, not invented to pad.** The 30% CV
+population band is the only unjustified number in a reported figure - T-5
+and I-7 both call it stated, not measured - and nothing on the board asked
+anyone to justify it. Nor did anything ask for non-compartmental analysis of
+an observed curve against the analytic prediction, which is traps T-1 and
+T-2 and the simulator-side counterpart of curation. Track D looked finished
+because the simulator was scaffolded; the validation was never listed.
+
+**P1 is completing Track C's uncertainty work.** The predictor moved from P2
+to P1 earlier, and the second-lead responsibilities around `conformal.py`
+have not been taken up. This is the TASKS.md takeover rule from D-035 used
+as intended, and the rule is now cited on Track E with a date: if it has not
+started by 15 Jan, P1 takes the blocking items. **P2 keeps the track and the
+role in every case** - taking work is not taking ownership, and if P2 starts,
+the items go back.
+
+**What P1 still cannot do.** Ratify a §6 contract change. That needs a second
+lead by definition, so D-026 and D-032 stay recorded as unratified rather
+than quietly resolved, and signing them off is now an item on Track E.
+
+---
+
 ## Template for new entries
 
 ```

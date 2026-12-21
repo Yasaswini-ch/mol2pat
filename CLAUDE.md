@@ -226,7 +226,7 @@ falls apart when someone asks about it.
 | `evaluate.py` | fold error, GMFE, coverage | P4 | scaffold | unchanged since 18 Dec |
 | `profiles.py` | curated curves, trap checks | P4 | **P1** | written 19 Dec, D-034 |
 | `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
-| `agent.py` | tool-calling agent | P4 | scaffold | stub |
+| `agent.py` | tool-calling agent | P2 | scaffold | stub, moved from P4 (D-037) |
 
 **Contribution to date, 19 Dec 2026.** Every commit in this repository is
 P1's. `conformal.py`, `simulate.py`, `evaluate.py` and `types.py` are
@@ -239,12 +239,15 @@ It is a statement of where the code came from on a given date, nothing more.
 Tracks B and D are still owned as below, and the moment someone commits to
 one, this table changes.
 
-| Person | Role | Owns |
-|---|---|---|
-| P1 | Project lead | Stage 1 predictor (`predict.py`, baseline and Chemprop), data pipeline, leakage control, integration **until 15 Jan** |
-| P2 | Second lead | Uncertainty and metrics (`conformal.py`). Scheduled to take integration and become driver **from 15 Jan** — **at risk, see below** |
-| P3 | Member | Stage 2 simulator and virtual patients |
-| P4 | Member | Stage 3 agent, Stage 4 harness, profile curation, docs |
+| | Name | Role | Owns |
+|---|---|---|---|
+| P1 | **Yasaswini** | Project lead | Stage 1 predictor (`predict.py`, baseline and Chemprop), data pipeline, leakage control, integration **until 15 Jan**. Also completing Track C's uncertainty work — see below |
+| P2 | **Divya** | Second lead | Uncertainty and metrics (`conformal.py`) and the agent that consumes the intervals (`agent.py`, moved from P4, D-037). Scheduled to take integration and become driver **from 15 Jan** — **at risk, see below** |
+| P3 | **Sravani** | Member | Stage 2 simulator and virtual patients |
+| P4 | **Siri** | Member | Stage 4 evaluation harness, profile curation, docs |
+
+The P-numbers stay because every decision entry and commit message uses
+them. The names are the same four people.
 
 **The 15 Jan handover is a plan, not a fact.** It moves integration to P2,
 who has not committed to this repository. Nothing in the code prevents the
@@ -253,6 +256,16 @@ holds integration by default, and anything scheduled after 15 Jan that
 assumes a second driver — in particular §6's "do not change without both
 leads agreeing", which is why D-026 and D-032 sit unratified — should be
 read as contingent on that.
+
+**P1 is completing Track C's uncertainty work (21 Dec, D-037).** The
+predictor moved from P2 to P1 earlier; the second-lead responsibilities that
+go with `conformal.py` have not been taken up, and the project cannot wait on
+them. This is the TASKS.md rule for a blocking task whose owner has not
+started, used as intended: **P2 keeps the track and the role** — taking the
+work is not taking the ownership, and if P2 starts, these items go back.
+What P1 cannot do alone is ratify a §6 contract change, because that needs a
+second lead by definition. Those stay recorded as unratified rather than
+quietly resolved.
 
 Stay inside a track's module and the contracts in §6, and do not refactor
 another track's file to make yours tidier. That discipline holds whoever is
