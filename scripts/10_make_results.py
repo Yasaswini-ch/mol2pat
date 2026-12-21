@@ -113,7 +113,7 @@ def main() -> int:
     (RESULTS / "RESULTS.md").write_text(
         f"""# Stage 1 results \u2014 baseline predictor and calibration layer
 
-**Split: {name}** (`{data['splits']}`) \u00b7 produced by
+**Split: {name}** (`data/{Path(data['splits']).name}`) \u00b7 produced by
 `scripts/10_make_results.py` at commit **{commit}**{
     " \u00b7 WORKING TREE DIRTY \u2014 not a citable result" if dirty else ""
 } on {date.today()}.

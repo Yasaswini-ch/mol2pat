@@ -15,18 +15,45 @@ Format: append only. Never delete an entry; supersede it with a new one.
 Split conformal is applied to log10 AUC, log10 Cmax or log10 C(t) — the
 quantity we report — not to CL and VDss separately.
 
-**Why.** Two marginally valid parameter intervals do not compose into a valid
-interval for a nonlinear function of both. Sampling inside a CL interval and a
+**Why.** ~~Two marginally valid parameter intervals do not compose into a
+valid interval for a nonlinear function of both.~~ **That sentence was too
+strong - see the correction below.** Sampling inside a CL interval and a
 V interval and calling the resulting spread of curves a confidence band gives
 no coverage guarantee at all. Calibrating the reported endpoint directly is
 distribution-free valid by construction.
 
 **Rejected.** Propagating parameter intervals through the simulator. It is
-simpler to explain and it is wrong. We keep it as the comparison arm of the
-week-7 ablation, which is the figure that demonstrates our contribution.
+simpler to explain and it is ~~wrong~~ **unusable - again, see below**. We
+keep it as the comparison arm of the week-7 ablation, which is the figure
+that demonstrates our contribution.
 
 **Consequence.** `conformal.py` never takes CL or V as input. If you find
 yourself wanting it to, re-read this entry.
+
+---
+
+### Correction, 21 Dec 2026 (D-028, D-039)
+
+This entry is FROZEN, so the original text stays above with the two
+overstated phrases struck rather than edited away. What the ablation
+actually measured:
+
+**The envelope of the parameter box is valid.** It over-covers - 92.9% to
+98.4% against a 90% promise (`studies/endpoint_vs_propagation/`). It is not
+invalid and this entry should not have said it was wrong.
+
+**It is unusable**, which is the claim that survives: 25,619-fold wide at
+1 h against the endpoint's 37-fold, with the lower bound below a plausible
+assay floor for 55% of compounds. An interval that cannot be wrong cannot
+inform a decision either.
+
+**What this entry got right, and what matters most:** sampling *inside* the
+box has no guarantee at all. That is the tempting shortcut and the real
+target of I-1 - a cloud of sampled curves looks like a confidence band and
+is not one. The envelope and the sampling are different things and only the
+second is unsound.
+
+The decision itself is unchanged: calibrate on the reported endpoint.
 
 ---
 
@@ -1536,6 +1563,72 @@ the items go back.
 **What P1 still cannot do.** Ratify a §6 contract change. That needs a second
 lead by definition, so D-026 and D-032 stay recorded as unratified rather
 than quietly resolved, and signing them off is now an item on Track E.
+
+---
+
+## D-039 · I-1 overstated its own case; corrected against our ablation
+**Date** 2026-12-21 · **Status** corrected · **By** P1
+· Raised by an external audit of the repository
+
+**The project's central invariant asserted something the project's own data
+disproves.** I-1 said parameter propagation "FAILS" and that two intervals
+"do not compose into a valid interval". D-001 called it "wrong". The
+`endpoint_vs_propagation` ablation measured propagation at **92.9-98.4%
+coverage against a 90% promise** - it over-covers. It is valid.
+
+The study said so itself, and said it well: the weaker claim "survives
+contact with the numbers" (`studies/endpoint_vs_propagation/STUDY.md:84`).
+**D-028 recorded that the pre-registered prediction failed, and the
+correction stopped there.** It never reached the invariant or the decision
+that assert the strong version. A reviewer reading the study and then I-1
+sees the contradiction immediately.
+
+**The distinction is three-way, and only two parts were written down.**
+
+| Route | Guarantee | Usable |
+|---|---|---|
+| Envelope of the CL×V box | **valid**, over-covers 92.9-98.4% | **no** - 25,619x wide at 1 h against 37x; lower bound under the assay floor for 55% of compounds |
+| **Sampling inside the box** | **none at all** | — |
+| Calibrating the endpoint | valid | yes |
+
+The middle row is the one I-1 exists to forbid and the one that is genuinely
+unsound - a cloud of sampled curves looks like a confidence band and is not
+one. D-001 *did* state it correctly; I-1 did not state it at all, having
+collapsed both into "FAILS". Both now carry the table.
+
+**The honest version is the stronger argument.** "It is wrong" invites a
+reviewer to check and find it is not. *An interval that cannot be wrong
+cannot inform a decision either* cannot be refuted, because we measured it.
+
+D-001 is FROZEN, so its two overstated phrases are struck in place and a
+dated correction appended rather than edited away. The decision itself does
+not change: calibrate on the reported endpoint.
+
+**Also fixed: `results/RESULTS.md` carried an absolute Windows path**
+(`C:\Opensource\Moltopa\...`) in a file whose first claim is
+reproducibility. It came from the generator, like D-036's stale prose, so
+`10_make_results.py` now emits `data/<split name>`. Third time a generated
+document has carried something the generator had to fix - the rule from
+D-036 holds and is worth repeating: **a generated document's prose is code.**
+
+**A finding the audit itself missed.** It corrected propranolol's CL and
+VDss in an explainer from memory to Lombardo's values, being 26-33% out. But
+**propranolol is a TRAINING compound in the adopted split** - checked, it is
+in `splits_scaffold_balanced/train.csv`. Using it as a showcase prediction
+displays a number the model was fitted on, as if held out. Correcting the
+value leaves the real problem in place. Demo compounds must come from
+`test.csv`: `scripts/04_run_pipeline.py` uses diazepam and asserts
+membership with `_assert_held_out()` for exactly this reason.
+
+**One audit claim that is wrong, recorded so it is not "fixed" again.**
+"Diazepam isn't in your dataset" - it is, in the adopted TEST split, which is
+why it is the pipeline demo. Midazolam is also in test, so swapping them
+changes nothing, but the stated reason was false.
+
+**Credit where due.** The audit's 55% figure for the vacuous lower bound was
+right and my own recollection of it, given to P1 in conversation, was wrong.
+Checking the repo beats remembering it - which is the same lesson as the two
+bad numbers caught while writing `OVERVIEW.md`.
 
 ---
 

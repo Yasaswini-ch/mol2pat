@@ -48,19 +48,36 @@ If a request would break one of these, say so and ask before proceeding.
 This is the project's whole claim. State it precisely, because the loose
 version is wrong:
 
-**Where parameter propagation IS valid.** `AUC(0→∞) = Dose/CL` and
+**Where parameter propagation IS exact.** `AUC(0→∞) = Dose/CL` and
 `Cmax(bolus) = Dose/V`. Each is a monotone function of a single parameter, so
 a conformal interval on that parameter transfers across exactly. Both routes
 must agree here — that agreement is our correctness check.
 
-**Where it FAILS.** `C(t)` at any finite t, `AUC(0→t_last)` (which is what a
-real curve actually gives you), infusion Cmax, and every two-compartment
-endpoint depend on CL *and* V. Two marginally valid intervals do not compose
-into a valid interval for a function of both — errors are correlated and the
-transform is nonlinear.
+**Where it stops being usable.** `C(t)` at any finite t, `AUC(0→t_last)`
+(which is what a real curve actually gives you), infusion Cmax, and every
+two-compartment endpoint depend on CL *and* V.
+
+**Three different things get called "propagation" and they are not the
+same.** This section used to say propagation FAILS and produces an invalid
+interval. Our own ablation measured it and that was too strong - corrected
+21 Dec, see D-028 and D-039:
+
+| Route | Guarantee | Usable |
+|---|---|---|
+| Envelope of the CL×V box | **valid** - it OVER-covers: 92.9-98.4% measured against a 90% promise | **no.** 25,619-fold wide at 1 h against the endpoint's 37-fold, with the lower bound under the assay floor for 55% of compounds |
+| **Sampling inside the box** | **none at all** | — |
+| Calibrating the endpoint | valid | yes |
+
+**The middle row is what this invariant exists to forbid.** It is the
+tempting one: a cloud of curves sampled from inside two parameter intervals
+looks exactly like a confidence band and carries no guarantee whatever.
+
+The envelope is not wrong and we must not say it is - we measured it
+over-covering. It is *useless*, which is a different claim and a stronger
+one: **an interval that cannot be wrong cannot inform a decision either.**
 
 So: calibrate on the quantity being reported. Never "simplify" this back to
-sampling inside parameter intervals. See `DECISIONS.md` D-001.
+sampling inside parameter intervals. See `DECISIONS.md` D-001, D-028, D-039.
 
 ### I-2. Frozen splits are never regenerated
 
