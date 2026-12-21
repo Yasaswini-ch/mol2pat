@@ -1879,6 +1879,98 @@ re-reading our own notes.
 
 ---
 
+## D-043 · Curation started: the pool is 86, and no database will fill it
+**Date** 2026-12-21 · **Status** in progress · **By** P1
+
+P1 started profile curation, Track B's work, because it is the critical path
+and `data/profiles/profiles.csv` still does not exist. Two of D-033's numbers
+turned out to be optimistic and both are corrected here.
+
+### 1. The curatable pool is **86**, not 106
+
+D-033's 106 is right for what it measures - test compounds whose InChIKey
+skeleton matches a DrugBank-approved drug - but **20 of them have no name in
+`compound_names.csv`**, and you cannot search the literature for a compound
+you cannot name.
+
+| | count |
+|---|---|
+| adopted test split | 183 |
+| DrugBank-approved by skeleton (D-033's figure) | 106 |
+| carrying a searchable name | 116 |
+| **both - the pool you can actually work** | **86** |
+
+Still comfortably above the 40 needed, so the conclusion of D-033 stands. But
+the working figure is 86, and `PROFILES.md` was still quoting v1's "98 of
+185".
+
+### 2. PK-DB gives **2** IV compounds, not 11 - measured, not inferred
+
+D-033 recorded 11 timecourse compounds as "an upper bound, not IV curves",
+because the route endpoint 404'd. **The route filter does work**, on
+`/api/v1/interventions/?route=iv`, which D-017's probing missed. Running it
+against the shortlist:
+
+| compound | IV interventions | open licence |
+|---|---|---|
+| midazolam | **10** | **yes** |
+| ethinylestradiol | 4 | no |
+| diazepam, melatonin, nifedipine, amlodipine, diclofenac, lamivudine, zidovudine, zolpidem, venlafaxine | **0** | no |
+
+**Nine of the eleven have no IV intervention at all** - their timecourses are
+oral, and oral curves cannot test a model whose endpoints are `Dose/CL` and
+`Dose/V` for an IV bolus. So PK-DB's real yield is **one** usable compound,
+midazolam, not eleven.
+
+*Method limit: the exact-substance filter ran over the first 100 IV
+interventions matching each name, so a compound with very many could in
+principle have been truncated. Nine independent zeroes is strong, not
+certain.*
+
+### 3. And the API carries no concentrations anyway
+
+`/subsets/` and `/outputs/` both return `count: 0`; `/timecourses/` is 404.
+The intervention and study metadata is there, the measurements are not. So
+**even midazolam cannot be pulled automatically.**
+
+**The conclusion is that no database shortcut exists.** EPA CvTdb was the
+wrong database (D-017), the base paper's curves came from a commercial
+digitizer and are almost certainly not in its SI (D-042), and PK-DB yields
+one compound whose numbers are not downloadable. Curation means reading
+papers and transcribing tables, 40 times. That is now established rather than
+suspected, and it is worth the three dead ends to know it.
+
+### 4. What was built: `data/profiles/CURATION_WORKSHEET.csv`
+
+The 86 compounds, sorted by expected half-life, each with
+`expected_c0_ng_ml_at_1mgkg` and `expected_t_half_h` from the frozen split.
+These are the QC targets a curator checks a fresh transcription against -
+`Dose/VDss` is exact under I-1, so a first point ~1000x off is a unit slip
+and a tail ~60x off is minutes read as hours. Sorted by half-life because
+that sets the sampling window a usable paper must cover: clevidipine 0.05 h,
+vismodegib 266 h.
+
+Spot-checked against known pharmacology: diazepam 30.4 h, amlodipine 28.1 h,
+clevidipine 0.05 h - all right, and clevidipine being 3 minutes is why it is
+given as an infusion.
+
+**A unit trap caught in the act.** The first worksheet came out with
+Decitabine's C0 at 0.0 ng/mL and Clevidipine's half-life at 0.00 h, because
+`expected_c0_ng_per_ml` and `expected_half_life_h` take **log10** arguments
+and were handed already-delinearised ones - `10 ** (10 ** x)`. The frozen
+units of I-5 are what made it obvious: a drug cannot have a zero starting
+concentration. Noted because it is exactly the class of error the curation
+checks are *for*, and it happened while building them.
+
+### Next
+
+Transcribing real curves from primary literature, starting with the
+long-half-life end where published sampling windows are long enough to
+contain the terminal phase. No concentration value enters `profiles.csv`
+without a PMID or DOI in its `source` column.
+
+---
+
 ## Template for new entries
 
 ```

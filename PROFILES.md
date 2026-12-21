@@ -53,10 +53,24 @@ calibrated on calib; scoring it against a compound it was fitted on makes
 every coverage number in the project meaningless. The splits are frozen, so
 the test list cannot move to accommodate a drug you like.
 
-`data/interim/compound_names.csv` maps every split compound to a drug name
-and its DrugBank approval status. Filter it to `split == test`, and start
-with the approved drugs — 98 of the 185 — because their literature is far
-easier to reach.
+**Start from `data/profiles/CURATION_WORKSHEET.csv`** (D-043). It is the 86
+compounds of the adopted test split that are both DrugBank-approved and
+carry a searchable name, each with the two numbers you need to check your own
+transcription the moment you finish it:
+
+| column | what it is for |
+|---|---|
+| `expected_c0_ng_ml_at_1mgkg` | `Dose/VDss` from the frozen split. Scale it by the paper's real dose and compare with the first observed point. Off by ~1000x means a unit slip; a little **above** this is normal and expected (trap T-3, one compartment under-predicts Cmax) |
+| `expected_t_half_h` | `ln2 * VDss/CL`. Compare with how fast the tail falls. Off by ~60x means minutes were read as hours |
+
+Sorted by half-life, because that sets how long a curve must run: 0.05 h for
+clevidipine, 266 h for vismodegib. A 24-hour sampling window is useless for
+one and far too short for the other.
+
+The earlier version of this section said "98 of the 185" and pointed at
+`compound_names.csv` directly. Both were v1-split figures — the adopted split
+has 183 test compounds, of which 106 are approved but only **86** also have a
+name. The other 20 cannot be searched for at all. See D-043.
 
 **How many.** Agree the target before starting (TASKS.md, D-017). Coverage
 is a proportion, so the count sets how precise the headline result is: at
