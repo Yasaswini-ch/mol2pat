@@ -6,6 +6,10 @@ honest confidence band.
 
 Final-year project · team of 4, one active contributor to date · target
 submission 1 March 2027
+
+**New here, or not sure what any of this means?** Read
+[OVERVIEW.md](OVERVIEW.md) — the project in plain language, with no
+pharmacology assumed.
 Base paper: Jia et al. 2025, *J. Med. Chem.* 68(7):7737–7750
 
 ## What this does, and what makes it new

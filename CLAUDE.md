@@ -33,6 +33,10 @@ The team has a machine-learning background and no pharmacokinetics training.
 When a PK consideration drives a code decision, explain it in one or two
 sentences rather than assuming it is known.
 
+`OVERVIEW.md` is the plain-language version of all this — what the project
+is, why the biology caps R², what the terms mean, and how to describe the
+work without misstating it. Read it first if any of the above is unfamiliar.
+
 ---
 
 ## 2. Invariants — never change these silently

@@ -3,7 +3,9 @@
 The single place that says what is done and what is next. Keep it honest —
 a ticked box means the code is on `main` and `make test` is green with it.
 
-**How to use it.** Before you start, read [WORKFLOW.md](WORKFLOW.md). Then:
+**How to use it.** If you are not sure what the project actually is, read
+[OVERVIEW.md](OVERVIEW.md) first — it is the plain-language explanation and
+assumes no pharmacology. Then read [WORKFLOW.md](WORKFLOW.md). Then:
 pull, tick the box you are starting with `[~]`, do the work, tick it `[x]`
 in the **same commit** as the code. One person per task.
 
