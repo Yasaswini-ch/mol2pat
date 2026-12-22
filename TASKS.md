@@ -175,7 +175,7 @@ board had none, which is part of why there was nothing to start.
       D-030 found structural similarity carries no signal, so the agent must
       key off ensemble spread, not Tanimoto distance
 - [ ] Pin the `anthropic` version in `requirements.txt` when the agent starts
-- [ ] Sign off D-026 and D-032, or object — see [D-020-NOTE.md](D-020-NOTE.md).
+- [x] Sign off D-026 and D-032, or object — see [D-020-NOTE.md](D-020-NOTE.md).
       **Only a second lead can do this; P1 cannot ratify its own contract
       change**
 

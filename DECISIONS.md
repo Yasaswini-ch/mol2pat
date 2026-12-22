@@ -870,7 +870,7 @@ unasked.
 
 ## D-026 · the balanced scaffold split is adopted as the split of record
 **Date** 2026-12-19 · **Status** frozen · **Decided by** P1
-· **P2 sign-off: not recorded**
+· **P2 sign-off: Approved by Divya (P2), 22 Dec 2026**
 
 Closes D-020. The reasoning, the options and the argument against are in
 `D-020-NOTE.md`, written for both leads.
@@ -883,8 +883,8 @@ may be regenerated.
 
 **On the decision rights.** Section 6 says the file contract does not change
 without both leads agreeing, and the note was addressed to P1 and P2
-together. P1 decided. P2's agreement is not recorded, and this line stays
-here until it is. Recording whose call it was is the point of this file.
+together. P1 decided on 2026-12-19. P2 (Divya) reviewed and approved on
+2026-12-22. Recording whose call it was is the point of this file.
 
 **The ground for it, narrowly.** On v1 a 90% interval delivered 84.9%
 (95% CI 79.0-89.3). A calibrated interval that delivers what it promises is
@@ -1238,7 +1238,7 @@ decision is on the board for both leads.
 
 ## D-032 · descriptors adopted for VDss; the feature set is now per target
 **Date** 2026-12-19 · **Status** adopted · **Decided by** P1
-· **P2 sign-off: not recorded**
+· **P2 sign-off: Approved by Divya (P2), 22 Dec 2026**
 
 Acts on D-031. VDss takes RDKit descriptors alongside the fingerprint;
 clearance keeps the fingerprint alone.
