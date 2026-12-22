@@ -122,6 +122,23 @@ every time; do not assume the units from the last paper you did.
 
 ---
 
+## 3b-0. Screen the paper BEFORE you digitise it
+
+One call, every time, before you spend forty minutes on a figure:
+
+```
+python scripts/21_screen_profile_paper.py PMC4837805
+```
+
+It reads the full text and flags four things that disqualify a paper no
+matter how good the figure looks: **species**, **formulation**, **dose
+regime** and **population**. Two compounds were part-curated before one of
+these turned up (D-049, D-051), which is where the forty minutes went.
+
+It flags; you decide. Weigh the count - the usable doxorubicin paper mentions
+"nanocarrier" once in its discussion, while an unusable one says
+"nanoparticle" 310 times because that is its subject.
+
 ## 3b. The harness checks four of the five traps for you
 
 `src/mol2pat/profiles.py`, run through

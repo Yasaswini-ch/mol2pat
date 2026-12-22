@@ -2526,6 +2526,84 @@ hundreds of percent, and no reading accuracy saves you from the wrong drug.
 
 ---
 
+## D-051 · Methotrexate deferred: reachable is not the same as usable
+**Date** 2026-12-22 · **Status** accepted · **By** P1
+
+Rank 3 of D-046 - 175 IV papers, 42 free full text - and **not curatable**.
+This is the first compound the ranking got wrong, and the reason generalises.
+
+### Why it fails
+
+The best human IV candidate is Zhang 2015, *Chin Med J* 128:111, PMC4837805:
+148 osteosarcoma patients, 274 infusions. Four disqualifiers, all in the
+methods:
+
+- **Dose 10 g/m²** (protocol range 8-12), infused over 4-6 h. That is high-dose
+  methotrexate with folinic acid rescue - roughly a thousand times the weekly
+  rheumatology dose. Methotrexate's renal tubular secretion is **saturable**,
+  so clearance at 10 g/m² is not the clearance our frozen parameter describes.
+- **Mean age 17.0 ± 7.1 years** - a largely paediatric cohort, where
+  Lombardo's parameters are standard adults.
+- **Samples at 0, 6, 12, 24, 48, 72 h only.** Nothing before 6 h, so the
+  distribution phase and Cmax are simply absent. D-050's first standard -
+  read Cmax directly - cannot be met at all.
+- It is a **NONMEM population scatter** of 274 profiles, not a mean curve.
+
+The remaining candidates were rodent, nanoparticle, or both. Low-dose
+methotrexate, the regime our parameters plausibly match, is given orally or
+subcutaneously in rheumatology, so there is little conventional-dose human IV
+data to find.
+
+### What this says about the ranking
+
+**D-046 scored reachability - IV papers that exist and are free - and that is
+not usability.** Four properties disqualify a paper regardless of how many
+exist, and none of them were in the score:
+
+| property | why it disqualifies |
+|---|---|
+| species | parameters are human |
+| formulation | liposomal VDss differs hundredsfold (D-049) |
+| **dose regime** | saturable or nonlinear kinetics break a linear model |
+| **population** | children, renal or hepatic impairment |
+
+So **the top-40 claim in D-046 should be read as 40 compounds worth
+screening, not 40 curatable compounds.** The yield is lower and nobody yet
+knows by how much. That is a schedule risk and it should be sized by
+screening the top 40 before more curation, not discovered one compound at a
+time.
+
+Worth flagging to whoever drafts the methods: **phenytoin is rank 4**, and
+its elimination is Michaelis-Menten - the textbook nonlinear drug. I have
+not screened it yet, but it is the same failure class and should be expected
+to fail.
+
+### The screen, now a script
+
+`scripts/21_screen_profile_paper.py` asks those four questions of a paper's
+full text in one call, before any digitising. It flags rather than decides,
+and it weights by count, because the count separates subject from mention:
+the **usable** doxorubicin paper says "nanocarrier" **once**, in discussion;
+the unusable methotrexate one says "nanoparticle" **310** times.
+
+It would have rejected PMC4837805 in seconds - the run flags dose regime
+(28 hits: `g/m 2`, `high-dose`, `folinic acid`) and population (4 hits:
+`children`, `pediatric`).
+
+### One bug it was built around
+
+My first hand screen counted the substring `rat`, which matched
+**`concentration` 88 times** in a paper containing no animals, and would have
+rejected a human study. The script matches on word boundaries and a test
+pins exactly this case. It is the same class as D-049's crossed axes: a
+cheap string check that looks right until real text meets it.
+
+Eight tests. Methotrexate goes to the back of the queue, not the bin - if
+conventional-dose adult IV data turns up, nothing here says the compound is
+bad, only that this literature is.
+
+---
+
 ## Template for new entries
 
 ```
