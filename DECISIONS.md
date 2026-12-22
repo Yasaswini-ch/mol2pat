@@ -2276,6 +2276,81 @@ Three tests pin it, including the absent-compound case that was wrong.
 
 ---
 
+## D-048 · The agent declines everything, and the reason is structural
+**Date** 2026-12-22 · **Status** open · **By** P1
+· Raised against P2's Track E work (`c61603a`), which is sound
+
+**P2 has started.** `agent.py` now has `should_decline`, `rank_compounds` and
+`false_accept_rate` with four tests, `anthropic==0.40.0` is pinned, and D-026
+and D-032 carry a second lead's sign-off at last. The code is correct, the
+tests pass, and the merge is clean at 151 green.
+
+Run against our **measured** intervals rather than synthetic ones, it
+declines every compound.
+
+### The numbers
+
+`MAX_USABLE_LOG10_WIDTH = 0.7` is compared against the **full** interval
+width (`high - low`). Our conformal quantiles from `table2_coverage.md`:
+
+| nominal | half-width | full width | declined? |
+|---|---|---|---|
+| 95% | 1.344 | 2.688 | yes |
+| 90% | 0.941 | **1.882** | yes |
+| 80% | 0.634 | 1.268 | yes |
+| 70% | 0.479 | 0.958 | yes |
+
+**At no confidence level we report does an AUC interval fit under 0.7.** Fed
+the whole test set at 90%: **ranked 0, declined 183 of 183.**
+
+### Why this is not a threshold to nudge
+
+`_report.py` applies **one scalar `q` to every compound** - the calibrator is
+constant-width, which is trap **T-6**. So every compound in the project has
+the *identical* interval width.
+
+That makes `rank_compounds` **structurally all-or-nothing**: with one width
+shared by all, any threshold either accepts the whole set or declines the
+whole set. It can never do the thing it exists to do, which is decline *the
+compounds we cannot be confident about* while ranking the rest. Lowering 0.7
+to 1.9 would not fix this - it would flip the agent from declining all 183 to
+accepting all 183.
+
+**`false_accept_rate` returns 0.00, which looks perfect and means nothing.**
+An agent that declines everything can never falsely accept. This is the same
+shape as the lesson in I-1: *an interval that cannot be wrong cannot inform a
+decision either.* The metric needs a floor on how much is accepted, or it
+rewards silence.
+
+### What would actually fix it
+
+T-6 names the mechanism: `normalised_conformal_quantile()` scales the
+interval per compound by a difficulty estimate, so widths vary and a
+threshold can discriminate. The project already planned to report the
+comparison between constant and normalised intervals as a result. **Track E
+turns out to depend on that comparison rather than merely illustrating it**,
+which neither track's plan said.
+
+D-030 is the complication: ensemble spread carries no usable signal here -
+nearest-neighbour Tanimoto against this model's error was Spearman **-0.00** -
+so the obvious difficulty estimate is already measured as useless. Whatever
+normalises the interval has to be something else, and nobody has proposed
+what.
+
+### Open, and genuinely for both leads
+
+This is a **§6 interface question**, not a constant to edit: it decides
+whether `conformal.py` must expose per-compound widths, which changes what
+Track C hands Track E. P2 owns `conformal.py` and the agent; P1 owns the
+predictor. It needs both, and now there are two.
+
+Nothing in P2's code is wrong. The constant's own comment says *"Tune on the
+calibration split, never on test"* - correct discipline, and untuned is the
+honest state for a placeholder. What the measurement adds is that **no value
+of that constant can work while the widths are all equal.**
+
+---
+
 ## Template for new entries
 
 ```
