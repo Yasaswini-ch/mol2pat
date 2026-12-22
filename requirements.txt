@@ -13,5 +13,5 @@ molvs==0.1.1
 # rdkit<2024.3.1, so it cannot share this environment (DECISIONS.md D-011).
 chemprop==2.2.0  # 2.1.x caps numpy<2 (DECISIONS.md D-011)
 
-# Track D agent (weeks 5-7); pin when you start
-# anthropic==0.40.0
+# Track E agent (weeks 5-7) - pinned by P2
+anthropic==0.40.0

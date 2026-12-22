@@ -203,8 +203,8 @@ Reply here or in `DECISIONS.md`. Either way it is the
 "P2 sign-off: not recorded" lines that need changing, and they should be
 changed by P2, not by P1 reporting P2's agreement second-hand.
 
-- [ ] P2 signs off on D-026 (the split), or objects — **P2**
-- [ ] P2 signs off on D-032 (descriptors for VDss), or objects — **P2**
+- [x] P2 signs off on D-026 (the split), or objects — **P2 (Approved, 22 Dec 2026)**
+- [x] P2 signs off on D-032 (descriptors for VDss), or objects — **P2 (Approved, 22 Dec 2026)**
 
 If either is rejected, say so plainly in the entry and P1 reverses it. The
 point of recording an unratified decision is that reversing it stays cheap.
