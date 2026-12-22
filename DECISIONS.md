@@ -2339,7 +2339,7 @@ what.
 
 ### Open, and genuinely for both leads
 
-The message putting this to P2 is in .
+The message putting this to P2 is in `D-048-D-056-NOTE.md`.
 
 
 This is a **§6 interface question**, not a constant to edit: it decides
@@ -3041,7 +3041,7 @@ remains the only source.
 
 ### For P2
 
-The message is in . The question is narrow: **may `endpoints.csv` join §6, and should the
+The message is in `D-048-D-056-NOTE.md`. The question is narrow: **may `endpoints.csv` join §6, and should the
 evaluation prefer a reported endpoint over one derived from a figure?**
 Everything needed to judge it is in the repository and green.
 
