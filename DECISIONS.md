@@ -2351,6 +2351,84 @@ of that constant can work while the widths are all equal.**
 
 ---
 
+## D-049 · Doxorubicin: two real traps, and a harness bug they exposed
+**Date** 2026-12-22 · **Status** pilot · **By** P1
+
+Rank 2 of D-046, curated the same way as midazolam.
+`data/profiles/PILOT_doxorubicin.csv`, 9 points over 72 h from Chiorean 2020,
+*Cancer Med* 9:882, doi:10.1002/cam4.2728, PMC6997100, Fig 1A Part A, the
+**doxorubicin-alone** arm of a drug-interaction study.
+
+### Two new curation traps, neither of which midazolam showed
+
+**1. Formulation.** Doxorubicin's open literature is dominated by
+**liposomal** forms - Doxil, Caelyx, and a long tail of nanocarrier papers.
+Of 14 IV concentration-time figures the finder returned, most were liposomal,
+rodent, or both. Liposomal doxorubicin has a VDss near 0.05 L/kg against
+conventional doxorubicin's ~22; a liposomal curve scored against our
+parameters would be wrong by a factor of several hundred and would look like
+a bad model rather than the wrong drug. **Check the formulation before the
+dose.**
+
+**2. Dosing per square metre.** Oncology drugs are dosed on body surface
+area. 75 mg/m² is not convertible to mg/kg without the cohort's BSA and
+weight, and the paper's own Table 1 gives them: BSA **2.0 m²**, weight
+**83.5 kg**, so 150 mg / 83.5 kg = **1.796 mg/kg**. Taking the textbook
+1.73 m² / 70 kg instead would have given 1.85 - only 3% out here, but that is
+luck, and the paper's numbers are free. A quarter of the ranked queue is
+oncology.
+
+### The curve is physically right, in a way that broke our own checker
+
+| check | observed | expected | |
+|---|---|---|---|
+| first point | **2700 ng/mL** | 82 ng/mL (`Dose/VDss`) | **33x above** |
+| terminal t-half | **32.9 h** | 16.9 h (`ln2*VDss/CL`) | 1.9x above |
+
+Both are correct pharmacology. Doxorubicin is strongly triphasic: its central
+volume is a tiny fraction of a 22 L/kg VDss, so it starts far above what one
+compartment predicts - **trap T-3, at 33x rather than midazolam's 1.5x** -
+and its true terminal half-life is 20-48 h, so the observed 32.9 h is right
+and the one-compartment 16.9 h is the approximation.
+
+**This is worth stating plainly for the write-up: the evaluation set will
+contain drugs our model cannot represent, and they will fail on Cmax while
+remaining exact on AUC**, because `AUC = Dose/CL` holds for any linear model
+regardless of compartment count. That asymmetry is a result, not a defect.
+
+### The harness bug
+
+The warning it produced was:
+
+> first point 2700 ng/mL is 33x above Dose/VDss (82 ng/mL) - **about 60x,
+> which is minutes recorded as hours. Check the concentration unit**
+
+Incoherent, and wrong twice. `_named_factor` held **one shared cause table**
+for both axes, so a *concentration* ratio of 33 fell in the 60x band and
+borrowed the *time* explanation. And the fallback advice sent a curator to
+re-check a unit that was correct.
+
+Fixed: the causes are now split per axis - micrograms-as-nanograms can only
+explain a concentration, minutes-as-hours only a time - and a first point far
+above `Dose/VDss` with no unit slip fitting is named as **trap T-3**, with
+advice to confirm the unit and then *keep* the curve. Three tests pin it.
+
+**Only real data found this.** The harness's own tests used synthetic curves
+built to trip each trap cleanly, and every one passed. It took a drug whose
+genuine pharmacology sits in the gap between two unit factors.
+
+### Also noted
+
+Doxorubicin, like midazolam, is a **v1 training compound and a v2 test
+compound** - the second instance in two pilots. Whatever else the v1 to v2
+change did, it moved the well-documented drugs into test, which is lucky and
+worth knowing: the compounds easiest to curate are the ones that count.
+
+Still a PILOT, for the reasons in D-047, plus one more: the paper does not
+state the **infusion duration**, so `infusion_min` is an assumption.
+
+---
+
 ## Template for new entries
 
 ```

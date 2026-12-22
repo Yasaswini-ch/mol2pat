@@ -167,12 +167,24 @@ def expected_half_life_h(cl_log10: float, vdss_log10: float) -> float:
     return float(np.log(2.0) * (10.0 ** float(vdss_log10)) / (10.0 ** float(cl_log10)))
 
 
-def _named_factor(ratio: float) -> str:
-    """Name the unit slip a ratio looks like, when it looks like one."""
-    for factor, cause in (
-        (1000.0, "ug/mL or mg/L recorded as ng/mL"),
-        (60.0, "minutes recorded as hours"),
-    ):
+# A slip is only nameable on the axis it can happen on. These were one
+# shared table until D-049, so a CONCENTRATION ratio of 33 matched the 60x
+# band and was reported as "minutes recorded as hours" - a time explanation
+# for a concentration discrepancy. Found while curating doxorubicin.
+_SLIP_CAUSES = {
+    "concentration": ((1000.0, "ug/mL or mg/L recorded as ng/mL"),),
+    "time": ((60.0, "minutes recorded as hours"),),
+}
+
+
+def _named_factor(ratio: float, axis: str = "concentration") -> str:
+    """Name the unit slip a ratio looks like, when it looks like one.
+
+    `axis` picks which slips are even possible: minutes-as-hours cannot
+    explain a concentration, and micrograms-as-nanograms cannot explain a
+    half-life.
+    """
+    for factor, cause in _SLIP_CAUSES[axis]:
         if factor / 3 <= ratio <= factor * 3:
             return f" - about {factor:g}x, which is {cause}"
         if factor / 3 <= 1 / ratio <= factor * 3:
@@ -215,11 +227,27 @@ def physical_warnings(
         ratio = observed / expected
         if ratio > UNIT_FACTOR or ratio < 1.0 / LOW_FACTOR:
             direction = "above" if ratio > 1 else "below"
+            named = _named_factor(ratio, "concentration")
+            # A first point far ABOVE Dose/VDss, with no unit slip that fits,
+            # is usually trap T-3 rather than an error: the central volume is
+            # smaller than VDss, so a strongly multi-compartment drug starts
+            # far higher than a one-compartment model says. Doxorubicin does
+            # this at 33x on real data (D-049). Say so, instead of sending a
+            # curator to re-check a unit that is correct.
+            advice = "Check the concentration unit"
+            if not named and ratio > 1:
+                named = (" - no unit slip fits this, so it is most likely "
+                         "trap T-3: the central volume is much smaller than "
+                         "VDss in a multi-compartment drug")
+                advice = ("Confirm the unit is ng/mL, then keep the curve: "
+                          "Cmax is expected to run high here, while AUC is "
+                          "unaffected because Dose/CL holds for any linear "
+                          "model")
             warnings.append(
                 f"{label}: first point {observed:.0f} ng/mL is "
                 f"{max(ratio, 1 / ratio):.0f}x {direction} Dose/VDss "
                 f"({expected:.0f} ng/mL) from the frozen split"
-                f"{_named_factor(ratio)}. Check the concentration unit"
+                f"{named}. {advice}"
             )
 
         # T-B, on time. A half-life out by about 60x is the clearest
@@ -234,7 +262,7 @@ def physical_warnings(
                     f"{max(ratio, 1 / ratio):.0f}x "
                     f"{'above' if ratio > 1 else 'below'} "
                     f"ln2*VDss/CL ({expected_half:.2g} h)"
-                    f"{_named_factor(ratio)}. Check the time unit, and "
+                    f"{_named_factor(ratio, 'time')}. Check the time unit, and "
                     f"whether this cohort is healthy adults (trap T-C)"
                 )
 

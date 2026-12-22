@@ -124,3 +124,42 @@ def test_real_profiles_file_is_valid_when_it_exists():
         pytest.skip("profiles.csv not curated yet - Track B deliverable")
     errors, _ = _checker()(path)
     assert errors == []
+
+
+# --- D-049: the unit-slip namer was axis-blind -------------------------------
+
+def test_a_concentration_ratio_is_never_explained_by_a_time_slip():
+    """33x on concentration used to report "minutes recorded as hours".
+
+    The two cause tables were one shared table, so a concentration ratio
+    landing in the 60x band borrowed the time explanation. Found while
+    curating doxorubicin, whose real first point is 33x above Dose/VDss.
+    """
+    from mol2pat.profiles import _named_factor
+    assert "minutes" not in _named_factor(33.0, "concentration")
+    assert "minutes" not in _named_factor(60.0, "concentration")
+    assert "ug/mL" in _named_factor(1000.0, "concentration")
+
+
+def test_a_time_ratio_is_never_explained_by_a_concentration_slip():
+    from mol2pat.profiles import _named_factor
+    assert "ug/mL" not in _named_factor(1000.0, "time")
+    assert "minutes" in _named_factor(60.0, "time")
+
+
+def test_a_high_first_point_with_no_unit_cause_is_named_as_trap_t3(tmp_path):
+    """Doxorubicin's real shape: 33x high, correct units, keep the curve."""
+    import pandas as pd
+    from mol2pat.profiles import physical_warnings
+    key = "AOJJSUZBOXZQNB-TZSSRYMLSA-N"          # doxorubicin, v2 test
+    frame = pd.DataFrame({
+        "inchikey": [key] * 5, "name": ["Doxorubicin"] * 5,
+        "time_h": [0.25, 1.0, 4.0, 24.0, 48.0],
+        "conc_ng_ml": [2700.0, 100.0, 47.0, 19.0, 11.5],
+        "dose_mg_kg": [1.796] * 5, "infusion_min": [15.0] * 5,
+        "source": ["PMC6997100, n=49"] * 5,
+    })
+    joined = " ".join(physical_warnings(frame))
+    assert "trap T-3" in joined
+    assert "minutes recorded as hours" not in joined
+    assert "keep the curve" in joined
