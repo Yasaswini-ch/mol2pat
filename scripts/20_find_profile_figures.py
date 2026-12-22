@@ -51,18 +51,28 @@ def _text(fragment: str) -> str:
 
 
 def search(drug: str, retmax: int = 30) -> list[str]:
-    term = (f'{drug} AND intravenous AND pharmacokinetics '
-            f'AND "plasma concentration" AND open access[filter]')
+    # Scoped to title/abstract and to human studies, so the route and the
+    # species are established at the PAPER level. The caption check below
+    # deliberately does not repeat them.
+    term = (f'"{drug}"[tiab] AND pharmacokinetic*[tiab] AND humans[MeSH] '
+            f'AND (intravenous[tiab] OR "i.v."[tiab]) '
+            f'AND "open access"[filter]')
     url = (f"{EUTILS}/esearch.fcgi?db=pmc&retmax={retmax}&retmode=json"
            f"&sort=relevance&term={urllib.parse.quote(term)}")
     return json.loads(_fetch(url))["esearchresult"]["idlist"]
 
 
 def figures(pmcid: str) -> list[dict]:
+    """Fetch a paper and return its concentration-time figures."""
     try:
         xml = _fetch(f"{EUTILS}/efetch.fcgi?db=pmc&id={pmcid}&retmode=xml")
     except Exception:
         return []
+    return figures_from_xml(xml, pmcid)
+
+
+def figures_from_xml(xml: str, pmcid: str = "") -> list[dict]:
+    """The parsing half, split out so it can be tested without the network."""
     out = []
     for fig in re.findall(r"(?is)<fig .*?</fig>", xml):
         caption = _text(fig)
@@ -71,14 +81,18 @@ def figures(pmcid: str) -> list[dict]:
             continue
         if not ("time" in lowered or "profile" in lowered):
             continue
-        if not any(term in lowered for term in IV_TERMS):
-            continue
+        # The route is NOT required here. Captions usually leave it to the
+        # methods, and requiring it discarded most real figures: phenytoin
+        # had four concentration-time figures and this function returned
+        # none of them (D-052). The search above already restricts the paper
+        # to human IV studies, which is the right level for that test.
         href = re.findall(r'xlink:href="([^"]+)"', fig)
         out.append({
             "pmcid": pmcid,
             "caption": caption,
             "image": href[0] if href else None,
             "looks_simulated": any(s in lowered for s in SIMULATED),
+            "caption_names_route": any(t in lowered for t in IV_TERMS),
         })
     return out
 
@@ -94,11 +108,13 @@ def main() -> None:
     for pmcid in search(drug, retmax):
         for fig in figures(pmcid):
             found += 1
-            mark = "sim?" if fig["looks_simulated"] else "OBS "
+            mark = "sim?" if fig["looks_simulated"] else (
+                "OBS*" if fig["caption_names_route"] else "OBS ")
             print(f"[{mark}] PMC{fig['pmcid']}  {fig['caption'][:150]}")
             print(f"        {fig['image']}")
         time.sleep(PAUSE_S)
-    print(f"\n{drug}: {found} IV concentration-time figure(s). "
+    print(f"\n{drug}: {found} concentration-time figure(s) in human IV "
+          f"papers; OBS* means the caption names the route itself. "
           f"Read the captions before trusting any of them (D-047).")
 
 
