@@ -2604,6 +2604,88 @@ bad, only that this literature is.
 
 ---
 
+## D-052 · The yield of the top 40 is still unmeasured, and here is why
+**Date** 2026-12-22 · **Status** open · **By** P1
+· Answers D-051's question with "not yet", on evidence
+
+D-051 asked how many of the ranked 40 are actually curatable. I screened
+them twice. **The two runs agree on 12 of 40 compounds - 30%.** A
+measurement that moves that much under a reasonable change of query is not a
+measurement, so **no yield number from this work should be quoted**, in the
+report or anywhere else.
+
+| | v1, route required in caption | v2, route required of the paper |
+|---|---|---|
+| CLEAN | 10 | 8 |
+| ALL FLAGGED | 25 | 7 |
+| NO PAPER | 5 | 25 |
+
+### Both runs have demonstrated defects
+
+**v1 under-selected figures.** It required an intravenous term in the figure
+caption, and captions leave the route to the methods. Counted directly:
+diazepam had 5 concentration-time captions and 2 naming a route, phenytoin
+**4 and 0**, haloperidol 1 and 1. Phenytoin's four candidate figures were all
+invisible to it.
+
+**v2 under-selected papers, and admitted impostors.** Scoping the search to
+`[tiab]` with `humans[MeSH]` pushed NO PAPER from 5 to 25 - older and smaller
+literature does not put "intravenous" in the abstract. Worse, it cannot tell
+a paper *about* a drug from one that merely *mentions* it:
+
+- **Methotrexate → PMC5681604**, which is *"Body mass index and clinical
+  response to intravenous or subcutaneous **abatacept**"* - methotrexate is
+  background therapy, 9 mentions.
+- **Sildenafil → PMC8518673**, which is an **edaravone** drug-interaction
+  study where sildenafil is a probe, 32 mentions.
+
+Tedizolid's hit was checked and is genuine, so the failure is selective,
+which is the dangerous kind.
+
+### What is actually solid
+
+Five compounds came back CLEAN in **both** runs, which is the only signal
+robust to the query change:
+
+**Midazolam, Doxorubicin, Epirubicin, Clonidine, Diclofenac.**
+
+Two of those five are confirmed by curation rather than by screening -
+midazolam (D-047) and doxorubicin (D-049) both produced usable curves. A
+third, **epirubicin**, is an anthracycline with the same literature shape as
+doxorubicin, so it is the strongest untried candidate.
+
+### The fix, not yet applied
+
+The precision failure has an obvious remedy: **require the compound to be the
+paper's subject**, by matching its name in the title, or by requiring its
+mention count to dominate other drug names in the text. Both impostors above
+fail a title test instantly. The recall failure needs the looser query of v1
+with the caption rule of v2 - the two fixes are independent and neither run
+had both.
+
+That is a third run. **I have not done it**, because two 30-minute runs have
+already produced a number I would not defend, and the next one should be
+judged worth it rather than assumed so.
+
+### The honest alternative
+
+Screening by literature search is a proxy for the question. The direct answer
+is to attempt curation on a sample - say the five above plus five at random
+from the queue - and report the fraction that yields a usable curve, with the
+40 minutes each that D-047 measured. **Ten compounds is about seven hours and
+gives a yield estimate with a real denominator**, against a screen that has
+so far disagreed with itself twice.
+
+### For the report
+
+Nothing here weakens the project; it bounds a claim. The evaluation set's
+size is **not yet known**, and the write-up should say how many curves it
+actually contains rather than how many compounds were "available". D-046's
+top-40 table should carry a line saying its score measures reachable
+literature, not usable literature, with this entry as the reference.
+
+---
+
 ## Template for new entries
 
 ```
