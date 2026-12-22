@@ -45,6 +45,11 @@ CHECKS = {
         r"saturab\w*|michaelis|dose[- ]dependent|nonlinear kinetics)\b",
         "dose regime may not match the parameters, or kinetics are nonlinear",
     ),
+    "dosing_schedule": (
+        r"\b(continuous infusion|maintenance dose|loading dose|steady[- ]state|multiple[- ]dose|repeated dos\w*|once dail\w*|twice dail\w*|mg/day|mcg/d\b|q\d+h)\b",
+        "not a single dose - a continuous or repeated schedule cannot "
+        "give a single-dose curve (D-054)",
+    ),
     "population": (
         r"\b(child\w*|paediatric|pediatric|infants?|neonat\w*|paediatrics|"
         r"paed|renal impairment|dialysis|hepatic impairment|cirrho\w*)\b",

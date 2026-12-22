@@ -61,3 +61,23 @@ def test_a_clean_human_iv_paper_raises_nothing():
         "measured. Plasma concentration fell over 72 hours.")
     assert flags == {}
     assert good["human"] and good["iv"] and good["reports_params"]
+
+
+def test_a_continuous_infusion_is_flagged():
+    """D-054: clonidine passed every other check and was still unusable.
+
+    PMC7373711 gives 600-1800 ug/DAY by continuous infusion with loading
+    doses over 192 h, in individual ICU patients. Our simulator is
+    single-dose, so no single-dose curve can be taken from it.
+    """
+    flags, _ = screen_mod.screen(
+        "patients received a continuous infusion of 600 ug/d with a "
+        "300 ug loading dose, maintenance dose adjusted to steady-state")
+    assert "dosing_schedule" in flags
+
+
+def test_a_single_bolus_is_not_flagged_as_a_schedule():
+    flags, _ = screen_mod.screen(
+        "a single 75 mg intravenous bolus injection was given to healthy "
+        "volunteers and plasma concentration followed for 2 hours")
+    assert "dosing_schedule" not in flags

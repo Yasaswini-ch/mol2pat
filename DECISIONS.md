@@ -2768,6 +2768,94 @@ which three runs have now shown is a poor proxy for usable literature.
 
 ---
 
+## D-054 · Diclofenac and clonidine: the axis decides what you can measure
+**Date** 2026-12-22 · **Status** accepted · **By** P1
+
+The two compounds that were CLEAN in all three screens of D-053. One is
+half-usable, one is not usable at all, and the reasons are both new.
+
+### Clonidine: rejected, and the screen missed it
+
+PMC7373711 passed every check I had. It is human, conventional, adult, and
+its figure is real observed data. It is also **600-1800 µg per DAY by
+continuous infusion with loading doses, followed for 192 hours, plotted per
+patient.** Our simulator is single-dose; no single-dose curve exists in
+there to take.
+
+**Dosing schedule was the fifth disqualifier and it was not in the screen.**
+Now it is: a rule for continuous infusion, loading and maintenance doses,
+steady state and repeated dosing. It fires on clonidine with **42
+substantive hits** and would have rejected it before the figure was ever
+fetched. Diclofenac raises 1 hit and doxorubicin 2, both incidental, so the
+count-weighting separates them cleanly. Two tests.
+
+### Diclofenac: the first quantified limit on digitising
+
+`data/profiles/PILOT_diclofenac.csv`, 11 points, from Leuratti 2019
+*Eur J Drug Metab Pharmacokinet* 44:681, PMC6746683 - **75 mg as a 5-second
+IV bolus in healthy volunteers**, the cleanest design curated so far, and
+the paper reports every parameter. Weight 67.52 kg from its own Table 1, so
+1.111 mg/kg.
+
+| parameter | paper | digitised | error |
+|---|---|---|---|
+| **Cmax** | 17 712.5 | 17 800 | **+0.5%** |
+| AUC(0-t) | 5383.8 | 3730.8 | **-30.7%** |
+| AUC(0-inf) | 5409.8 | 3832.8 | -29.2% |
+| **t-half** | **1.30 h** | **0.47 h** | **-63.7%** |
+
+Cmax is near-perfect. Everything derived from the tail is badly wrong, and
+the cause is the **y-axis**:
+
+| | doxorubicin (D-049) | diclofenac |
+|---|---|---|
+| axis | **semi-log** | **linear** |
+| Cmax | +5.1% | +0.5% |
+| AUC | -6.3% | **-30.7%** |
+| t-half | -9.7% | **-63.7%** |
+
+On a linear axis scaled to a 17 712 peak, every concentration below about
+500 ng/mL sits within a few pixels of zero. The terminal phase is not hard
+to read, it is **not present in the image**. The paper has no semi-log
+version - its Figure 2 is linear too - so this cannot be recovered by
+re-reading.
+
+**New rule, added to D-050's standard: a linear-axis figure yields Cmax and
+nothing else.** Check the axis before digitising. Semi-log is not a
+preference, it is a requirement for AUC and half-life.
+
+The file is kept as a PILOT with that limit recorded, because the Cmax is
+genuinely good and the early curve is accurate.
+
+### What this does to the evaluation
+
+`evaluate.py:44` derives observed AUC from the digitised curve by
+trapezoid. A **-31% systematic** bias is worse for coverage than random
+error of the same size, because it moves every affected compound the same
+way. In D-050's units it is 0.117 log10, about 12% of the 90% half-width -
+survivable, but it is a bias we would be choosing.
+
+**Proposal, for both leads.** Where a paper reports AUC and Cmax - and most
+PK papers do, diclofenac to four significant figures - **record the reported
+values and use those as the observed endpoints** rather than deriving them
+from a picture of the data. It is more accurate, it is far faster, and I-1
+already says we calibrate on the reported endpoint. The curve would still be
+curated where available, for showing shape.
+
+This is a **§6 schema question** - `profiles.csv` has no column for a
+reported endpoint, and `evaluate.py` would need to prefer it - so it is not
+mine to change alone. It is the single highest-value open decision in Track
+B.
+
+### Yield, as actually observed
+
+Five compounds attempted: **midazolam and doxorubicin usable, diclofenac
+Cmax-only, methotrexate and clonidine rejected.** That is the small-sample
+evidence D-053 asked for, and it is consistent with a usable fraction near
+half - but five is five, and the sample is top-of-queue rather than random.
+
+---
+
 ## Template for new entries
 
 ```

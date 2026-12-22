@@ -208,6 +208,18 @@ So follow these five, which is where the accuracy actually comes from:
    arithmetic means and tables usually report geometric ones; at CV 47% they
    differ by 10%, which is bigger than your reading error.
 
+6. **Check the y-axis before you digitise.** A **linear** axis gives you
+   Cmax and nothing else: on diclofenac's figure, scaled to a 17 712 ng/mL
+   peak, Cmax read to **+0.5%** while AUC came out **31% low** and the
+   half-life **64% low**, because every value under ~500 ng/mL sits a few
+   pixels above the axis. The same reading on doxorubicin's **semi-log**
+   figure gave -6% and -10%. Semi-log is a requirement for AUC and
+   half-life, not a preference (D-054).
+7. **A continuous or repeated schedule is not a single dose.** Clonidine's
+   paper looked perfect and gives 600-1800 ug per *day* by infusion over
+   192 h; no single-dose curve can be taken from it. The screen in 3b-0
+   now catches this.
+
 None of this helps if the curve is the wrong drug. Accuracy in reading is
 worth nothing against the formulation and species traps in §4.
 
