@@ -58,6 +58,15 @@ compounds of the adopted test split that are both DrugBank-approved and
 carry a searchable name, each with the two numbers you need to check your own
 transcription the moment you finish it:
 
+**Check the y-axis units before anything else.** The first pilot curve
+(D-047) was plotted in **micromol/L**, needing a 325.77-fold conversion at
+midazolam's molecular weight. Molar axes are common in older pharmacology and
+in modelling papers. This trap is worse than the 1000x and 60x ones because
+**the factor is different for every compound**, so no fixed ratio catches it
+and the harness cannot warn you - a molar curve read as ng/mL simply looks
+like a drug with an odd volume of distribution. Convert with the compound's
+molecular weight, and write the original unit into the `source` column.
+
 | column | what it is for |
 |---|---|
 | `expected_c0_ng_ml_at_1mgkg` | `Dose/VDss` from the frozen split. Scale it by the paper's real dose and compare with the first observed point. Off by ~1000x means a unit slip; a little **above** this is normal and expected (trap T-3, one compartment under-predicts Cmax) |

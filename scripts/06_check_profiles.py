@@ -106,19 +106,39 @@ def survival_note(path: Path, splits: Path) -> None:
     if not other_test.exists():
         return
     keys = set(pd.read_csv(path)["inchikey"])
-    survives = len(keys & set(pd.read_csv(other_test)["inchikey"]))
-    if survives == len(keys):
+    survives = keys & set(pd.read_csv(other_test)["inchikey"])
+    if len(survives) == len(keys):
         return
+
+    # Where do the rest actually sit over there? This used to be ASSERTED -
+    # "they are training or calibration compounds there" - without looking.
+    # A compound simply absent from the other split got the same sentence,
+    # which was then false. Found by running the checker on a real profile.
+    elsewhere = {name: set(pd.read_csv(other / f"{name}.csv")["inchikey"])
+                 for name in ("train", "calib")
+                 if (other / f"{name}.csv").exists()}
+    missing = keys - survives
+    parts = []
+    for name, members in elsewhere.items():
+        count = len(missing & members)
+        if count:
+            parts.append(f"{count} {name}")
+    absent = len(missing - set().union(*elsewhere.values())) if elsewhere else len(missing)
+    if absent:
+        parts.append(f"{absent} absent from it entirely")
+
+    where = ", ".join(parts) if parts else "unclassified"
     adopted = splits == SPLITS_OF_RECORD
     print(
-        f"  NOTE  {survives} of {len(keys)} compounds are also in {other.name}."
+        f"  NOTE  {len(survives)} of {len(keys)} compounds are also in "
+        f"{other.name}'s test set."
         + (
-            f" {len(keys) - survives} of them are training or calibration "
-            f"compounds there, so this curation does not transfer."
+            f" Of the other {len(missing)}: {where}. Curating them against "
+            f"{other.name} would have leaked (I-3)."
             if adopted
             else f" You are checking against {splits.name}, which is NOT the "
-            f"split of record - {len(keys) - survives} of these are training "
-            f"compounds in {SPLITS_OF_RECORD.name} (D-026)."
+            f"split of record. Of the other {len(missing)}: {where} in "
+            f"{SPLITS_OF_RECORD.name} (D-026)."
         )
     )
 

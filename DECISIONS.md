@@ -2185,6 +2185,97 @@ moving on. Nothing enters `profiles.csv` without a PMID or DOI.
 
 ---
 
+## D-047 · One compound digitised end to end: what it actually costs
+**Date** 2026-12-21 · **Status** pilot · **By** P1
+
+Midazolam, rank 1 of D-046, taken from search to validated points to find out
+what a compound costs before committing to forty.
+
+### It works, and the harness caught the right things
+
+`data/profiles/PILOT_midazolam.csv`, 15 points over 5 h, 0.1 mg/kg as a
+15-minute IV infusion, from Kuepfer 2007 Fig 2a
+(doi:10.1186/1742-4682-4-13, PMC1853074), whose plotted experimental data is
+from Mandema et al.
+
+| check | result |
+|---|---|
+| disjointness (I-3/I-4) | **clean** - midazolam is a v2 test compound |
+| peak vs `Dose/VDss` | 136.8 against 90.9 ng/mL, **1.50x above** |
+| terminal t-half vs `ln2*VDss/CL` | 1.67 h against 2.40 h |
+| `physical_warnings` | no unit slip, no time slip |
+
+**Both numbers are off in the direction the pharmacology predicts.** The peak
+sits *above* `Dose/VDss` because one compartment under-predicts Cmax (trap
+T-3), which is exactly why `profiles.py` made that threshold asymmetric. The
+observed half-life is *shorter* than the frozen parameters imply because a
+5-hour window truncates the terminal phase (trap T-2). The traps the harness
+was written for are the ones that showed up.
+
+The one warning raised is legitimate: **the source does not state the number
+of subjects** (trap T-D), and Lombardo's parameters are population means, so
+the curve must be one too.
+
+### Cost, measured rather than estimated
+
+Roughly **40 minutes** for this compound, and most of it was not digitising:
+
+- Most "IV midazolam PK" papers are unusable. Kvitne 2023 reports parameters
+  only, and its design is semi-simultaneous - 1.5 mg oral then 1.0 mg IV two
+  hours later, sampled against the oral dose - so its IV phase sits on top of
+  oral absorption and cannot be separated. **Screening for a clean IV design
+  is the real work.** Of 30 open papers scanned, 9 had an IV
+  concentration-time figure at all.
+- The figure itself read cleanly in about five minutes.
+
+So forty compounds is of the order of **25-30 hours** of focused work. That
+is a fortnight of evenings, not a weekend, and it is the critical path.
+
+### Two findings that change how curation must be done
+
+**1. The axis was micromol/L, not ng/mL.** A 325.77-fold conversion at
+midazolam's molecular weight. This is a *third* unit trap, alongside the
+1000x (ug/mL) and 60x (minutes) ones `profiles.py` already names, and it is
+the most dangerous of the three because **the factor differs per compound**,
+so no fixed ratio catches it. `PROFILES.md` now warns about molar axes.
+
+**2. This data is a digitisation of a digitisation.** Kuepfer's authors
+digitised Mandema's figure; reading theirs adds a second layer. Combined with
+reading a semi-log axis by eye, accuracy is about **+/-10-15%**.
+
+### Why it is a PILOT and not in `profiles.csv`
+
+Against a model whose own fold error is ~2x, 15% is tolerable. But this file
+would feed the project's headline coverage number, and three things are not
+good enough for that: the primary source (Mandema) has not been read, the
+subject count is unknown, and the points were read by eye rather than with a
+plot digitiser. **It demonstrates the pipeline; it is not evidence.** Whether
+eye-digitisation is acceptable for the real set is a call for the leads, and
+it is now a concrete call with a worked example attached rather than an
+abstract one.
+
+### And a defect in our own checker, found by using it
+
+`scripts/06_check_profiles.py` printed:
+
+> `0 of 1 compounds are also in splits. 1 of them are training or
+> calibration compounds there`
+
+Self-contradictory, and the second clause was **asserted without being
+checked** - any compound missing from the other split's test set got that
+sentence, including one simply absent from that split altogether, where it is
+false. It now looks, and reports what it finds:
+
+> `0 of 1 compounds are also in splits's test set. Of the other 1: 1 train.
+> Curating them against splits would have leaked (I-3).`
+
+Which is true here and worth seeing: **midazolam is a v1 TRAINING compound
+and a v2 test compound.** Curating it against the superseded split would have
+been leakage - the concrete instance of the risk D-036 fixed in the prose.
+Three tests pin it, including the absent-compound case that was wrong.
+
+---
+
 ## Template for new entries
 
 ```
