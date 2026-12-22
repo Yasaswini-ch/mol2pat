@@ -2429,6 +2429,103 @@ state the **infusion duration**, so `infusion_min` is an assumption.
 
 ---
 
+## D-050 · Eye-digitisation is accurate enough, and here is the measurement
+**Date** 2026-12-22 · **Status** accepted · **By** P1
+· Settles the question D-047 left open
+
+D-047 flagged eye-digitisation at an *assumed* ±10-15% and asked whether that
+was good enough to back a coverage number. It is answerable rather than
+arguable, because the doxorubicin paper reports its PK parameters in Table 3
+while the curve lives in Figure 1A. **Those numbers were never read off the
+figure**, so digitising the figure and computing them back is a direct test
+against ground truth.
+
+### The measurement
+
+Chiorean 2020, Table 3, doxorubicin alone, N=23, against the 9 points of
+`PILOT_doxorubicin.csv`:
+
+| parameter | paper | from my digitised curve | error |
+|---|---|---|---|
+| **Cmax** | 2570 | 2700 | **+5.1%** |
+| AUC(0-tlast), log-trapezoid | 2240 | 1806 | -19.4% |
+| AUC(0-tlast), **linear** trapezoid | 2240 | **2099** | **-6.3%** |
+| AUC(0-inf) | 2580 | 2209 | -14.4% |
+| terminal t-half | 36.4 h | 32.9 h | -9.7% |
+
+One confound, checked rather than waved away: the **figure plots arithmetic
+means while the table reports geometric means**, and at CV 47% those are not
+the same number. Correcting (`arith = geo * exp(sigma^2/2)`) puts the expected
+arithmetic Cmax at 2840, against which my 2700 is **-4.9%**. The agreement is
+about 5% whichever reference is used, so it is not an artefact of the
+comparison.
+
+### What the error actually is
+
+**Reading a point off a semi-log axis is good to about 5%.** That is the Cmax
+row, which is a value read directly.
+
+**Derived integrals are worse, and the integration rule dominates.** Switching
+AUC from log-trapezoid to linear trapezoid moved it from -19.4% to -6.3% -
+a bigger effect than any plausible improvement in reading accuracy. The loss
+sits in the 0.25 h to 0.75 h segment, where the curve falls 17-fold with no
+plotted point between: log-linear interpolation cuts the corner of a convex
+multi-exponential decline. **The error is plot sparsity, not eyesight**, and
+a plot digitiser would not fix it because the points genuinely are not there.
+
+### Why this is good enough - the number that decides it
+
+The quantity that matters is not the percentage, it is how much of the
+**conformal interval** the error consumes. At 90% the AUC half-width is 0.941
+log10:
+
+| digitisation error | in log10 | share of the 90% half-width |
+|---|---|---|
+| 5% | 0.021 | **2.3%** |
+| 10% | 0.041 | 4.4% |
+| 20% | 0.079 | **8.4%** |
+| 50% | 0.176 | 18.7% |
+
+Even a 20% error moves an observation by **under a tenth of the interval
+half-width**, so it essentially cannot flip a point from inside the band to
+outside it. Coverage is robust to this.
+
+And the comparison that ends the argument: **the source data is noisier than
+my reading of it.** The paper's own between-patient CV is **47% on Cmax and
+24-25% on AUC** - 17.8% of the half-width for Cmax alone. We are digitising a
+population mean whose own uncertainty exceeds our error in reading it.
+Sharpening digitisation below the biological variability of the cohort buys
+nothing.
+
+### The standard, adopted
+
+1. **Read Cmax directly off the figure; never derive it** from a fitted
+   curve. Direct reads are the accurate ones.
+2. **Use the linear trapezoid for AUC**, not log-linear, and say so in the
+   write-up. On sparse steeply-falling curves log-linear is biased low by
+   triple.
+3. **Prefer figures with points in the steep phase.** Sampling density
+   between t=0 and the first elbow drives AUC error more than anything else.
+4. **Where the paper reports parameters, record them** in `source` and check
+   the digitised curve against them. This is free ground truth and it caught
+   the integration-rule issue in one compound.
+5. **Quote ±5% on read points and ±10% on derived AUC** in the report, as
+   measured here, replacing D-047's assumed ±10-15%.
+
+### Honest limits
+
+One compound, nine points, one reader. The 5% is a point estimate from a
+single well-drawn semi-log figure, not a distribution. Figures with log axes
+spanning more decades, or printed at lower resolution, will be worse. The
+check in standard 4 is what keeps this honest per compound, and it costs
+nothing because the parameters are already in the paper.
+
+What this does **not** license: digitising a curve whose formulation, species
+or cohort is wrong. D-049's traps are unaffected - those are errors of
+hundreds of percent, and no reading accuracy saves you from the wrong drug.
+
+---
+
 ## Template for new entries
 
 ```

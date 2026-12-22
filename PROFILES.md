@@ -162,6 +162,38 @@ remember. It does not replace reading the paper.**
 
 ---
 
+## 3c. How to read a figure, and how accurate that is
+
+Measured, not assumed. The doxorubicin paper reports its PK parameters in a
+table while the curve sits in a figure, so digitising the figure and
+computing the parameters back tests the reading against ground truth. Full
+numbers in **D-050**; the result is **about 5% on a point read directly**,
+and about 10% on an AUC derived from one.
+
+That is good enough, for a reason worth understanding: a 20% error moves a
+point by **8% of the conformal interval's half-width**, so it cannot
+realistically push an observation out of the band. And the paper's own
+**between-patient CV is 47% on Cmax** - the cohort mean we are digitising is
+itself noisier than our reading of it.
+
+So follow these five, which is where the accuracy actually comes from:
+
+1. **Read Cmax straight off the plot.** Never derive it. Direct reads are the
+   accurate ones.
+2. **Use the linear trapezoid for AUC, not log-linear.** On a sparse steeply
+   falling curve, log-linear cuts the corner of the decline and came out
+   **19% low** where linear came out 6% low.
+3. **Prefer figures with points in the steep early phase.** The gap between
+   t=0 and the first elbow drives AUC error more than anything else does.
+4. **If the paper reports parameters, put them in `source` and check your
+   curve against them.** It is free ground truth and it costs one minute.
+5. **Watch for arithmetic vs geometric means.** Figures usually plot
+   arithmetic means and tables usually report geometric ones; at CV 47% they
+   differ by 10%, which is bigger than your reading error.
+
+None of this helps if the curve is the wrong drug. Accuracy in reading is
+worth nothing against the formulation and species traps in §4.
+
 ## 4. The five traps
 
 Each produces a plausible wrong answer rather than an error.
