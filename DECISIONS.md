@@ -2856,6 +2856,89 @@ half - but five is five, and the sample is top-of-queue rather than random.
 
 ---
 
+## D-055 · Harvesting reported endpoints beats digitising, where it applies
+**Date** 2026-12-22 · **Status** prototype, decision open · **By** P1
+· Prototype of the proposal in D-054
+
+`scripts/23_harvest_endpoints.py` reads the PK parameters a paper
+**reports**, instead of recovering them from a picture of its data. Tested
+against the three compounds curated so far.
+
+### The comparison
+
+| compound | parameter | digitised | **reported** | digitising error |
+|---|---|---|---|---|
+| Doxorubicin | Cmax | 2700 | **2570** | +5.1% |
+| Doxorubicin | AUC(0-t) | 2099 | **2240** | -6.3% |
+| Diclofenac | Cmax | 17 800 | **17 712.5** | +0.5% |
+| Diclofenac | AUC(0-t) | 3730.8 | **5383.8** | **-30.7%** |
+| Diclofenac | t-half | 0.47 h | **1.30 h** | **-63.7%** |
+
+The reported values carry **no digitisation error at all**, and they arrive
+with the dispersion attached - diclofenac as mean ± SD, doxorubicin as a
+geometric mean with CV% - which the figure does not give and which D-050
+had to reconstruct by hand.
+
+**Diclofenac is rescued by this.** Its figure has a linear axis, so its AUC
+and half-life were unusable (D-054); its table has both, exactly.
+
+### Coverage: two of three
+
+- **Doxorubicin**, PMC6997100 - full table, four treatment arms.
+- **Diclofenac**, PMC6746683 - full table, to four significant figures.
+- **Midazolam**, PMC1853074 - **nothing usable**. Kuepfer 2007 is a PBPK
+  modelling paper; its tables hold fitted model parameters, not observed
+  endpoints. Its semi-log figure remains the only source, and digitising it
+  was sound.
+
+So harvesting supplements digitising rather than replacing it. The figure
+is still needed for curve shape, and for papers that report no table.
+
+### What it does NOT rescue
+
+Methotrexate and clonidine stay rejected. Their papers' numbers are real;
+the problem is that **high-dose paediatric protocols and multi-day
+continuous infusions are the wrong experiment**, not that we read them
+badly. No amount of extraction accuracy fixes a design mismatch, and it
+would be a mistake to let a tidy table make an unusable study look usable.
+
+### It presents; it does not choose
+
+A PK table has several columns - arms, formulations, dose levels, with and
+without a co-drug - and choosing silently is how the screening runs
+produced confident errors (D-052, D-053). So the tool prints every column
+with its heading and stops.
+
+One bug found while building it, of exactly that class: JATS header rows
+may or may not carry a leading stub cell, and dropping the first heading
+unconditionally **shifted doxorubicin's columns by one**, attributing the
+drug-alone numbers to the combination arm. `align()` now reconciles the
+counts and reports `?` rather than guessing when it cannot - which is what
+it does on the midazolam paper, correctly. Eight tests, three of them on
+alignment alone.
+
+### Open, and it belongs to both leads
+
+Using this needs a **§6 schema change**: `profiles.csv` has no column for a
+reported endpoint, and `evaluate.py:44` currently derives observed AUC from
+the curve by trapezoid with no way to prefer a reported value. Sketch:
+
+```
+data/profiles/endpoints.csv
+    inchikey, name, auc_ng_h_ml, cmax_ng_ml, dose_mg_kg,
+    n_subjects, dispersion, source
+```
+
+kept beside `profiles.csv` rather than inside it, so a curve and an
+endpoint stay separable and the harness's existing checks are untouched.
+
+**Recommendation:** harvest the endpoint wherever the paper reports one,
+digitise the curve only for shape or when there is no table, and record
+both. It is faster, it is more accurate, and I-1 already calibrates on the
+reported endpoint, so it is the closer match to what we actually claim.
+
+---
+
 ## Template for new entries
 
 ```

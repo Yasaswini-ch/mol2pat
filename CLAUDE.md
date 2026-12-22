@@ -344,7 +344,7 @@ data/profiles/profiles.csv
 ## 7. Commands
 
 ```bash
-make test      # 186 tests, no data required. Must be green on main at all times.
+make test      # 194 tests, no data required. Must be green on main at all times.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```
