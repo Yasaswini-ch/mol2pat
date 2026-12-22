@@ -2939,6 +2939,111 @@ reported endpoint, so it is the closer match to what we actually claim.
 
 ---
 
+## D-056 · PROPOSED: record reported endpoints beside the curves
+**Date** 2026-12-22 · **Status** proposed, awaiting P2 · **By** P1
+· **P2 sign-off: _outstanding_**
+
+A §6 change, so it is not mine to make alone. Drafted as working code so it
+can be reviewed rather than imagined. **Nothing in the project reads it**:
+`evaluate.py` is untouched and no existing behaviour changes.
+
+### Why
+
+D-054 measured the cost of deriving an endpoint from a digitised figure. On
+diclofenac, where the paper reports everything and the figure has a linear
+y-axis:
+
+| | digitised | reported | |
+|---|---|---|---|
+| Cmax | 17 800 | 17 712.5 | +0.5% |
+| **AUC(0-inf)** | **3730.8** | **5409.8** | **-31%** |
+| t-half | 0.47 h | 1.30 h | -64% |
+
+The reported value has no digitisation error, carries its own dispersion,
+and **I-1 already calibrates on the reported endpoint** - so it is the
+closer match to what the project claims, not merely the cheaper one.
+
+### The addition to §6
+
+```
+data/profiles/endpoints.csv
+    inchikey, name, auc_ng_h_ml, auc_basis, cmax_ng_ml,
+    dose_mg_kg, n_subjects, dispersion, source
+```
+
+Beside `profiles.csv`, not inside it. A curve and an endpoint are different
+measurements of one study; keeping them separate leaves the existing harness
+and its 186 tests untouched, and lets a compound have either, both or
+neither.
+
+`auc_basis` is the column that earns its place: **`0-inf` and `0-tlast` are
+different quantities**, and a file that mixes them silently is worse than one
+that is empty. The validator rejects any other value, and warns on `0-tlast`
+that the simulation must be truncated the same way.
+
+### The change to evaluate.py - NOT applied
+
+`trapezoid_auc` currently has **no callers**; the evaluation that would
+consume profiles.csv is unwritten. So this costs nothing now and is awkward
+later, which is the argument for deciding it today. The proposal is not to
+modify `trapezoid_auc` at all, but for the evaluation to call:
+
+```python
+observed_auc(inchikey, endpoints, profile) -> (value, provenance)
+    # prefers the reported endpoint; falls back to the trapezoid
+    # returns provenance so the results table can say which was used
+```
+
+**Provenance is returned, not optional.** A number whose origin is not
+recorded is not a measurement, and a results table mixing reported and
+digitised AUCs without saying which is which would be indefensible under
+review.
+
+### What is implemented and tested
+
+`src/mol2pat/endpoints.py`, `scripts/07_check_endpoints.py`, 19 tests.
+
+Hard errors: missing inchikey, basis or source; an `auc_basis` that is
+neither kind; a non-positive measurement; a duplicate compound; **and I-3,
+a compound that also sits in train or calib**, exactly as for curves.
+
+Soft warnings: a reported AUC far from `Dose/CL`; a truncated basis; a
+missing subject count.
+
+**The `Dose/CL` check has real teeth, and it is sharper than the Cmax
+check.** `AUC = Dose/CL` is exact for any linear model whatever its
+compartment count, so unlike Cmax a gap here cannot be shrugged off as
+distribution - which is why its band is 10x rather than T-B's 30x. Run on
+the two compounds curated:
+
+| compound | reported AUC | Dose/CL from the frozen split | ratio |
+|---|---|---|---|
+| **Diclofenac** | 5410 | 5290 | **1.02** |
+| Doxorubicin | 2580 | 1996 | 1.29 |
+
+Diclofenac agrees with our frozen clearance **to 2%**. That is a real
+cross-validation: an independently reported endpoint and a Lombardo
+parameter, arrived at separately, landing on the same number. Doxorubicin's
+29% is ordinary between-study variation and is well inside the band.
+
+`data/profiles/PILOT_endpoints.csv` holds both rows and passes clean.
+
+### What it does not do
+
+It does not rescue a badly designed study. Methotrexate and clonidine stay
+rejected on dose regime and schedule; a tidy table must not make an
+unusable experiment look usable. It also does not replace curation -
+midazolam's paper reports no observed endpoints at all, so its curve
+remains the only source.
+
+### For P2
+
+The question is narrow: **may `endpoints.csv` join §6, and should the
+evaluation prefer a reported endpoint over one derived from a figure?**
+Everything needed to judge it is in the repository and green.
+
+---
+
 ## Template for new entries
 
 ```

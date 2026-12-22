@@ -337,14 +337,22 @@ data/splits/{train,calib,test}.csv                        <- kept, superseded
 
 data/profiles/profiles.csv
     inchikey, name, time_h, conc_ng_ml, dose_mg_kg, infusion_min, source
+
+data/profiles/endpoints.csv           <- PROPOSED, D-056, awaiting P2
+    inchikey, name, auc_ng_h_ml, auc_basis, cmax_ng_ml,
+    dose_mg_kg, n_subjects, dispersion, source
 ```
+
+**endpoints.csv is proposed, not adopted.** It is implemented and tested in
+`src/mol2pat/endpoints.py`, and nothing in the project reads it. Do not
+wire it into an evaluation before D-056 carries a P2 sign-off.
 
 ---
 
 ## 7. Commands
 
 ```bash
-make test      # 194 tests, no data required. Must be green on main at all times.
+make test      # 213 tests, no data required. Must be green on main at all times.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```
