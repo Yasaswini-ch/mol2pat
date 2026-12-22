@@ -54,7 +54,7 @@ def screen_compound(name: str) -> dict:
         return {"papers_found": 0, "papers_clean": 0, "best_pmcid": "",
                 "best_flags": "", "verdict": "ERROR", "why": str(exc)[:60]}
 
-    with_figures, checked = [], 0
+    with_figures, checked, impostors = [], 0, 0
     for pmcid in pmcids:
         if checked >= PAPERS_PER_COMPOUND:
             break
@@ -63,6 +63,12 @@ def screen_compound(name: str) -> dict:
         if not figs:
             continue
         if all(f["looks_simulated"] for f in figs):
+            continue
+        # Is the paper ABOUT this drug? A loose search returns studies where
+        # the compound is background therapy or an interaction probe, and
+        # those read as clean on every other check (D-052).
+        if not find.is_subject(figs[0].get("xml_title", ""), name):
+            impostors += 1
             continue
         checked += 1
         try:
@@ -75,9 +81,11 @@ def screen_compound(name: str) -> dict:
         with_figures.append((pmcid, bad, good))
 
     if not with_figures:
+        why = "no usable IV concentration-time figure found"
+        if impostors:
+            why += f"; {impostors} paper(s) only mentioned the compound"
         return {"papers_found": 0, "papers_clean": 0, "best_pmcid": "",
-                "best_flags": "", "verdict": "NO PAPER",
-                "why": "no usable IV concentration-time figure found"}
+                "best_flags": "", "verdict": "NO PAPER", "why": why}
 
     clean = [p for p in with_figures if not p[1]]
     # Rank what is left by fewest flags, then by whether it reports params,

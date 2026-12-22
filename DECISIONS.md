@@ -2686,6 +2686,88 @@ literature, not usable literature, with this entry as the reference.
 
 ---
 
+## D-053 · Three screens, three answers: stop screening and curate a sample
+**Date** 2026-12-22 · **Status** accepted · **By** P1
+· Closes the question opened in D-051 and left open in D-052
+
+I screened the ranked 40 a third time, with the fix D-052 named. It worked
+where it was aimed, agreement improved, and **it still does not converge.**
+That is now enough evidence to stop.
+
+| | CLEAN | ALL FLAGGED | NO PAPER |
+|---|---|---|---|
+| v1, route required in caption | 10 | 25 | 5 |
+| v2, route required of the paper | 8 | 7 | 25 |
+| **v3, loose search + subject test** | **14** | 17 | 9 |
+
+| pair | agreement |
+|---|---|
+| v1 vs v2 | 30% |
+| v2 vs v3 | 42% |
+| **v1 vs v3** | **50%** |
+
+**Four compounds are CLEAN in all three runs: midazolam, doxorubicin,
+clonidine, diclofenac.** Everything else depends on which screen you ran.
+
+### The fix did work
+
+The subject test - does the paper's *title* name the compound - killed both
+impostors D-052 found. Methotrexate went CLEAN → ALL FLAGGED as the abatacept
+study was rejected; sildenafil likewise, losing the edaravone interaction
+paper. Epirubicin flipped the other way, CLEAN → ALL FLAGGED, and **v3 is
+right**: PMC3907813 is a rectal suppository study in rats, so v1 and v2 were
+both wrong to pass it.
+
+So each run's fix is a genuine improvement, and the answer still moves.
+
+### And it exposed the next failure mode
+
+Phenytoin went NO PAPER → CLEAN on PMC9322346, *"The Impact of CYP2C9*11
+Allelic Variant on the Pharmacokinetics of Phenytoin and (S)-Warfarin"*. The
+paper really is about phenytoin, so the subject test passed **correctly**.
+The figure that reached the curator plots **warfarin**.
+
+**A paper-level subject test cannot police figure-level subject.** Any
+interaction, combination or metabolite study carries figures for every
+compound in it. Fixed in `figures_from_xml(..., drug=...)`, with three tests
+including this exact case - but that fix is **unvalidated at scale**, and a
+fourth run would only tell us whether a fifth is needed.
+
+### The decision
+
+**Stop screening. Measure the yield by curating.** Each round of this has
+cost thirty minutes and produced a different number plus one new failure
+mode; there is no reason to think the fourth breaks the pattern. The direct
+measurement was always available:
+
+- Curate the **four robust compounds** first. Two are done (D-047, D-049),
+  so that is about 80 minutes for clonidine and diclofenac.
+- Then **six drawn at random** from the remaining queue, which is the part
+  that gives the estimate a denominator that is not self-selected.
+- At D-047's measured 40 minutes each, the whole sample is **about six
+  hours** and yields a fraction with a real confidence interval.
+
+Ten attempts is a small sample and will not distinguish 50% yield from 70%.
+It will distinguish 30% from 80%, which is the decision actually facing the
+project: whether the evaluation set can reach a usable size at all.
+
+### What to keep
+
+The tooling is better for this even though the number is not: the subject
+test, the figure-level drug test, and the four-question screen each catch a
+class of error that cost real time when it was found by hand. **Use them per
+compound as you curate**, which is what they are reliable at. What they
+cannot do is produce a trustworthy population estimate, and nothing in the
+report should quote one.
+
+### For the report
+
+Unchanged from D-052 and worth repeating: state how many curves the
+evaluation set **contains**. D-046's table measures reachable literature,
+which three runs have now shown is a poor proxy for usable literature.
+
+---
+
 ## Template for new entries
 
 ```

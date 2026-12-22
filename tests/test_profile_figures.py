@@ -54,9 +54,82 @@ def test_the_image_href_is_carried_through():
     assert found[0]["image"] == "img1.jpg"
 
 
-def test_the_search_restricts_to_human_iv_studies():
-    """Species and route belong at the paper level, not the caption."""
-    import inspect
-    source = inspect.getsource(find.search)
-    assert "humans[MeSH]" in source
-    assert "intravenous[tiab]" in source
+def test_the_search_stays_loose_and_precision_comes_from_the_subject_test():
+    """D-052 reversed an earlier narrowing of this query.
+
+    Scoping the search to [tiab] with humans[MeSH] looked more rigorous and
+    cost two thirds of the queue, because older literature does not put
+    "intravenous" in the abstract. Recall belongs in the search; precision
+    belongs in is_subject() and in script 21's screen, which read full text.
+    """
+    term = find.search_term("midazolam")
+    assert "humans[MeSH]" not in term
+    assert "[tiab]" not in term
+    assert "midazolam" in term and "intravenous" in term
+
+
+# --- D-052: is this paper ABOUT the drug, or does it mention it? -------------
+
+def _xml(title: str) -> str:
+    return f"<article><article-title>{title}</article-title></article>"
+
+
+def test_the_abatacept_impostor_is_rejected():
+    """PMC5681604. Methotrexate is background therapy, named nine times."""
+    xml = _xml("Body mass index and clinical response to intravenous or "
+               "subcutaneous abatacept in patients with rheumatoid arthritis")
+    assert find.is_subject(xml, "Methotrexate") is False
+
+
+def test_the_edaravone_impostor_is_rejected():
+    """PMC8518673. Sildenafil is an interaction probe, named 32 times."""
+    xml = _xml("Evaluation of Pharmacokinetics, Safety, and Drug-Drug "
+               "Interactions of an Oral Suspension of Edaravone in Healthy "
+               "Adults")
+    assert find.is_subject(xml, "Sildenafil") is False
+
+
+def test_a_paper_actually_about_the_drug_is_kept():
+    """PMC6997100, the doxorubicin curve we digitised."""
+    xml = _xml("Pharmacokinetics of doxorubicin following concomitant "
+               "intravenous administration of olaratumab")
+    assert find.is_subject(xml, "Doxorubicin") is True
+
+
+def test_the_drug_may_be_a_secondary_subject():
+    """Tedizolid, PMC10092186: not first in the title, still the subject."""
+    xml = _xml("Effect of the human endotoxin challenge on tedizolid "
+               "tissue penetration")
+    assert find.is_subject(xml, "Tedizolid") is True
+
+
+def test_a_bare_title_works_as_well_as_full_xml():
+    """Callers that kept only the title should not have to refetch."""
+    assert find.is_subject("Pharmacokinetics of midazolam", "Midazolam")
+    assert not find.is_subject("Pharmacokinetics of propofol", "Midazolam")
+
+
+def test_matching_tolerates_a_trailing_inflection():
+    """"Doxorubicin" should still match "doxorubicine" and similar."""
+    assert find.is_subject(_xml("Study of doxorubicine in adults"),
+                           "Doxorubicin")
+
+
+# --- D-053: the figure must plot the drug, not just the paper be about it ---
+
+def test_a_figure_of_the_other_drug_in_the_paper_is_rejected():
+    """PMC9322346 is genuinely about phenytoin and this figure is warfarin."""
+    xml = _fig("Figure 4 Plasma concentration of (R)-Warfarin and "
+               "(S)-warfarin over time in carriers of CYP2C9*1/*1")
+    assert find.figures_from_xml(xml, "1", "Phenytoin") == []
+
+
+def test_the_figure_of_the_right_drug_is_kept():
+    xml = _fig("Figure 3 Plasma concentration-time profile of phenytoin")
+    assert len(find.figures_from_xml(xml, "1", "Phenytoin")) == 1
+
+
+def test_no_drug_given_keeps_everything():
+    """Back-compatible: the filter is opt-in."""
+    xml = _fig("Plasma concentration-time profile of warfarin")
+    assert len(find.figures_from_xml(xml, "1")) == 1

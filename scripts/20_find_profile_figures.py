@@ -50,29 +50,89 @@ def _text(fragment: str) -> str:
     return " ".join(H.unescape(re.sub(r"<[^>]+>", " ", fragment)).split())
 
 
+def search_term(drug: str) -> str:
+    """The PMC query, deliberately loose.
+
+    Narrowing this to field-scoped terms with a human MeSH filter looked
+    more rigorous and cost two thirds of the queue, because older
+    literature does not put "intravenous" in the abstract (D-052). Recall
+    belongs here; precision belongs in is_subject() and in script 21's
+    screen, both of which read the full text.
+    """
+    return (f'{drug} AND intravenous AND pharmacokinetics '
+            f'AND "plasma concentration" AND open access[filter]')
+
+
 def search(drug: str, retmax: int = 30) -> list[str]:
-    # Scoped to title/abstract and to human studies, so the route and the
-    # species are established at the PAPER level. The caption check below
-    # deliberately does not repeat them.
-    term = (f'"{drug}"[tiab] AND pharmacokinetic*[tiab] AND humans[MeSH] '
-            f'AND (intravenous[tiab] OR "i.v."[tiab]) '
-            f'AND "open access"[filter]')
+    term = search_term(drug)
     url = (f"{EUTILS}/esearch.fcgi?db=pmc&retmax={retmax}&retmode=json"
            f"&sort=relevance&term={urllib.parse.quote(term)}")
     return json.loads(_fetch(url))["esearchresult"]["idlist"]
 
 
-def figures(pmcid: str) -> list[dict]:
-    """Fetch a paper and return its concentration-time figures."""
+def article_title(xml: str) -> str:
+    """The paper's own title - the first <article-title>, not a reference."""
+    match = re.search(r"(?is)<article-title>(.*?)</article-title>", xml)
+    return _text(match.group(1)) if match else ""
+
+
+def is_subject(xml: str, drug: str) -> bool:
+    """Is this paper ABOUT the drug, or does it merely mention it?
+
+    D-052 found the distinction the hard way. A search for methotrexate
+    returned a study of abatacept in rheumatoid arthritis, where
+    methotrexate is background therapy and appears nine times; a search for
+    sildenafil returned an edaravone interaction study using sildenafil as a
+    probe, thirty-two times. Mention counts do not separate these. The title
+    does, instantly, for both.
+
+    Deliberately strict: a paper that never names the drug in its title is
+    rejected even if it is genuinely about it. With a loose search feeding
+    this, losing some recall here is the cheaper error - a false positive
+    costs forty minutes of digitising the wrong drug.
+    """
+    stem = drug.lower().strip()[:-1] if len(drug) > 6 else drug.lower().strip()
+    # Accepts either the whole XML or a title already extracted, so callers
+    # that kept only the title do not have to refetch the paper.
+    title = article_title(xml) if "<" in xml else xml
+    return stem in title.lower()
+
+
+def figures(pmcid: str, drug: str = "") -> list[dict]:
+    """Fetch a paper and return its concentration-time figures.
+
+    Pass `drug` to keep only figures that name it (D-053).
+    """
     try:
         xml = _fetch(f"{EUTILS}/efetch.fcgi?db=pmc&id={pmcid}&retmode=xml")
     except Exception:
         return []
-    return figures_from_xml(xml, pmcid)
+    found = figures_from_xml(xml, pmcid, drug)
+    for fig in found:
+        fig["xml_title"] = article_title(xml)
+    return found
 
 
-def figures_from_xml(xml: str, pmcid: str = "") -> list[dict]:
-    """The parsing half, split out so it can be tested without the network."""
+def caption_names_drug(caption: str, drug: str) -> bool:
+    """Does this figure plot the drug, or another one in the same paper?
+
+    The paper-level subject test is not enough. PMC9322346 is genuinely
+    about phenytoin - it passes is_subject() correctly - and the figure that
+    reached the curator plots **warfarin**, the other drug in a CYP2C9
+    interaction study (D-053). An interaction, combination or metabolite
+    paper carries figures for every compound in it.
+    """
+    if not drug:
+        return True
+    stem = drug.lower().strip()[:-1] if len(drug) > 6 else drug.lower().strip()
+    return stem in caption.lower()
+
+
+def figures_from_xml(xml: str, pmcid: str = "", drug: str = "") -> list[dict]:
+    """The parsing half, split out so it can be tested without the network.
+
+    Pass `drug` to keep only figures whose caption names it.
+    """
     out = []
     for fig in re.findall(r"(?is)<fig .*?</fig>", xml):
         caption = _text(fig)
@@ -86,6 +146,8 @@ def figures_from_xml(xml: str, pmcid: str = "") -> list[dict]:
         # had four concentration-time figures and this function returned
         # none of them (D-052). The search above already restricts the paper
         # to human IV studies, which is the right level for that test.
+        if not caption_names_drug(caption, drug):
+            continue
         href = re.findall(r'xlink:href="([^"]+)"', fig)
         out.append({
             "pmcid": pmcid,
