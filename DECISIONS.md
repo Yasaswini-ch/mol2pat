@@ -2339,6 +2339,9 @@ what.
 
 ### Open, and genuinely for both leads
 
+The message putting this to P2 is in .
+
+
 This is a **§6 interface question**, not a constant to edit: it decides
 whether `conformal.py` must expose per-compound widths, which changes what
 Track C hands Track E. P2 owns `conformal.py` and the agent; P1 owns the
@@ -3038,7 +3041,7 @@ remains the only source.
 
 ### For P2
 
-The question is narrow: **may `endpoints.csv` join §6, and should the
+The message is in . The question is narrow: **may `endpoints.csv` join §6, and should the
 evaluation prefer a reported endpoint over one derived from a figure?**
 Everything needed to judge it is in the repository and green.
 
