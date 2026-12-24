@@ -171,13 +171,47 @@ board had none, which is part of why there was nothing to start.
 - [x] Agent that declines to rank wide-interval compounds —
       `rank_compounds()`, weeks 5–7
 - [x] Measure the agent's false-accept rate on deliberately out-of-domain
-      compounds. This is the number that says whether the declining works;
-      D-030 found structural similarity carries no signal, so the agent must
-      key off ensemble spread, not Tanimoto distance
+      compounds. Written and tested. **The number it returns is 0.00, and
+      that is vacuous** — an agent that declines everything can never
+      falsely accept, so this has to be measured again once the item below
+      is fixed. (This line used to say the agent must key off ensemble
+      spread rather than Tanimoto distance. D-030 measured **both** at
+      Spearman −0.00 against this model's error, so neither works and the
+      instruction was pointing at a dead end.)
 - [x] Pin the `anthropic` version in `requirements.txt` when the agent starts
 - [x] Sign off D-026 and D-032, or object — see [D-020-NOTE.md](D-020-NOTE.md).
       **Only a second lead can do this; P1 cannot ratify its own contract
-      change**
+      change** — done 22 Dec, both ratified
+
+### Found after this board was cleared (22 Dec)
+
+Divya finished every item above on 22 Dec and the board had nothing left on
+it. These four came out of running her code against our real intervals
+rather than synthetic ones, so there was no way for her to have seen them.
+The message is [D-048-D-056-NOTE.md](D-048-D-056-NOTE.md).
+
+- [ ] **Make the agent able to discriminate at all — D-048.** Against our
+      measured AUC intervals `rank_compounds()` declines **183 of 183**
+      compounds at 95, 90, 80 and 70%. Not a threshold to tune: `_report.py`
+      applies **one scalar quantile to every compound**, so any threshold
+      accepts the whole set or declines the whole set. The fix is
+      per-compound widths — `normalised_conformal_quantile()`, trap T-6 —
+      which is already in `conformal.py` and unused. **This changes what
+      Track C hands Track E, so it is a §6 call and it is P2's**
+- [ ] **Re-measure the false-accept rate** once widths vary. Until then the
+      0.00 above means nothing, and a results table quoting it would be
+      indefensible
+- [ ] **Find a difficulty estimate that works.** Open research, and the
+      most interesting problem left in the project: D-030 ruled out both
+      nearest-neighbour Tanimoto and ensemble spread, so what
+      `normalised_conformal_quantile()` should scale by is genuinely
+      unknown. A negative result here is still a result, and the
+      constant-versus-normalised comparison is already a planned finding
+- [ ] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
+      join §6, and should the evaluation prefer an endpoint a paper reports
+      over one derived from a figure? Implemented, tested and wired into
+      nothing pending this. Measured stake: deriving AUC from diclofenac's
+      figure came out **31% low** (D-054). **Second lead only**
 
 **If this track has not started by 15 Jan**, the takeover rule above
 applies and P1 takes the blocking items, as already happened with the
@@ -307,3 +341,10 @@ and plenty for one person.
       P2's sign-off is outstanding and recorded as such
 - [ ] ~~D-020~~ superseded by the line above. Decide before
       any result is reported against them. Still cheap today
+- [ ] **D-048 — must `conformal.py` expose per-compound interval widths?**
+      Today it exposes one scalar for all compounds, and the agent
+      consequently declines 183 of 183. Changes the Track C to Track E
+      interface, so both leads
+- [ ] **D-056 — may `endpoints.csv` join §6, and should the evaluation
+      prefer a reported endpoint over a digitised one?** Drafted as working
+      code with 19 tests and read by nothing. Both leads
