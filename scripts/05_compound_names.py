@@ -14,7 +14,7 @@ first, then DrugBank's structure links for whatever is left.
 `drug_groups` is DrugBank's approval status, which is the best cheap signal
 for whether a published human IV study is findable at all.
 
-NEVER join this file into a training table. See DECISIONS.md D-016.
+NEVER join this file into a training table. See documents/DECISIONS.md D-016.
 """
 import pandas as pd
 

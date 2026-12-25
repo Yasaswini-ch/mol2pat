@@ -123,7 +123,7 @@ def main() -> None:
         "\nROUTE IS NOT ESTABLISHED. PK-DB's interventions endpoint is still "
         "404, so\nthese counts cover timecourses by ANY route and most "
         "clinical PK is oral.\nAn IV curve falls from its first point "
-        "(PROFILES.md trap T-A) - check each\none before trusting it. Treat "
+        "(documents/PROFILES.md trap T-A) - check each\none before trusting it. Treat "
         "11 as an upper bound, not a count of IV curves."
     )
 

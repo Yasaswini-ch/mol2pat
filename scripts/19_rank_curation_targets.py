@@ -27,7 +27,7 @@ oral-only. Both queries are now title/abstract-scoped and require an IV term.
   T-2, not a curve.
 
 The score is deliberately crude. It orders the queue; it does not decide
-anything. A compound scoring badly is not excluded - `PROFILES.md` governs
+anything. A compound scoring badly is not excluded - `documents/PROFILES.md` governs
 what may be curated, and that is still membership of the test split.
 
 Usage:

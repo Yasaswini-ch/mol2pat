@@ -33,7 +33,7 @@ The team has a machine-learning background and no pharmacokinetics training.
 When a PK consideration drives a code decision, explain it in one or two
 sentences rather than assuming it is known.
 
-`OVERVIEW.md` is the plain-language version of all this — what the project
+`documents/OVERVIEW.md` is the plain-language version of all this — what the project
 is, why the biology caps R², what the terms mean, and how to describe the
 work without misstating it. Read it first if any of the above is unfamiliar.
 
@@ -77,7 +77,7 @@ over-covering. It is *useless*, which is a different claim and a stronger
 one: **an interval that cannot be wrong cannot inform a decision either.**
 
 So: calibrate on the quantity being reported. Never "simplify" this back to
-sampling inside parameter intervals. See `DECISIONS.md` D-001, D-028, D-039.
+sampling inside parameter intervals. See `documents/DECISIONS.md` D-001, D-028, D-039.
 
 ### I-2. Frozen splits are never regenerated
 
@@ -101,7 +101,7 @@ worked example is the one such case.
 Why the change: v1's calibration and test sets were not exchangeable by
 construction (its calib held no acyclic compounds and its test held 40), so
 a 90% interval delivered 84.9%. The guarantee failing is the one thing the
-project cannot ship. See D-020, D-022, D-026 and `D-020-NOTE.md`.
+project cannot ship. See D-020, D-022, D-026 and `documents/notes/D-020-NOTE.md`.
 
 ### I-3. Evaluation compounds are removed from training by InChIKey
 
@@ -112,7 +112,7 @@ evaluation drugs. Without deduplication we test on training data.
 TDC's `VDss_Lombardo` shares that lineage. TDC's clearance sets do **not**:
 `Clearance_Hepatocyte_AZ` and `Clearance_Microsome_AZ` are AstraZeneca in
 vitro assays, in different units, and are never a source for either target.
-See `DECISIONS.md` D-012.
+See `documents/DECISIONS.md` D-012.
 
 ### I-4. The calibration split is disjoint from train and test
 
@@ -143,7 +143,7 @@ used in exactly one place. Do not introduce a third.
 Sources disagree: Lombardo reports CL in **mL/min/kg**, as do several tools;
 we store L/h/kg. The factor is 0.06 and getting it wrong is invisible and
 fatal, so `tests/test_splits.py` checks the split medians for exactly that
-slip. See `DECISIONS.md` D-012.
+slip. See `documents/DECISIONS.md` D-012.
 
 ### I-6. `data/raw/` is append-only
 
@@ -352,7 +352,7 @@ wire it into an evaluation before D-056 carries a P2 sign-off.
 ## 7. Commands
 
 ```bash
-make test      # 217 tests, no data required. Must be green on main at all times.
+make test      # 238 tests, no data required. Must be green on main at all times.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```
@@ -373,7 +373,7 @@ else — every claim in them has a closed form and is tested against it.
 - Log every data exclusion — a dropped compound, a removed outlier — with its
   reason, in the same commit.
 - When adding a decision that would be expensive to reverse, append an entry
-  to `DECISIONS.md` using the template at its end.
+  to `documents/DECISIONS.md` using the template at its end.
 - `TASKS.md` is the task board: tick the box in the same commit as the code.
   `WORKFLOW.md` is the team routine — pull, branch, test, push.
 

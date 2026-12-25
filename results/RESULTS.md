@@ -11,7 +11,7 @@ This is the project's split of record, adopted 19 Dec 2026 (D-026), and the
 contract in CLAUDE.md §6 points at it. The superseded v1 split stays in the
 repository, frozen, and the numbers reported against it stay attached to it.
 Why v2 balanced is reported rather than that one is the subject of
-`studies/split_degeneracy/`, and the decision is argued in `D-020-NOTE.md`.
+`studies/split_degeneracy/`, and the decision is argued in `../documents/notes/D-020-NOTE.md`.
 
 ## What these numbers are, and what they are not
 

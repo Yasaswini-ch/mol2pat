@@ -4,7 +4,7 @@ The single place that says what is done and what is next. Keep it honest —
 a ticked box means the code is on `main` and `make test` is green with it.
 
 **How to use it.** If you are not sure what the project actually is, read
-[OVERVIEW.md](OVERVIEW.md) first — it is the plain-language explanation and
+[documents/OVERVIEW.md](documents/OVERVIEW.md) first — it is the plain-language explanation and
 assumes no pharmacology. Then read [WORKFLOW.md](WORKFLOW.md). Then:
 pull, tick the box you are starting with `[~]`, do the work, tick it `[x]`
 in the **same commit** as the code. One person per task.
@@ -22,7 +22,7 @@ in the **same commit** as the code. One person per task.
 > (D-032). No code in `conformal.py` changes, but its reported Cmax
 > interval narrows from 6.8-fold to 5.9-fold either side at unchanged
 > coverage. The case, the argument against, and two boxes for you are at
-> the end of [D-020-NOTE.md](D-020-NOTE.md).
+> the end of [documents/notes/D-020-NOTE.md](documents/notes/D-020-NOTE.md).
 
 **Who is who.**
 
@@ -33,7 +33,7 @@ in the **same commit** as the code. One person per task.
 | P3 | **Sravani** | member | D, simulator and virtual patients |
 | P4 | **Siri** | member | B, profiles, agent, evaluation harness |
 
-The P-numbers are kept because `CLAUDE.md`, `DECISIONS.md` and every commit
+The P-numbers are kept because `CLAUDE.md`, `documents/DECISIONS.md` and every commit
 message so far uses them; the names are what you call each other.
 
 **The sections below are in that order — Yasaswini, Divya, Sravani, Siri —
@@ -59,7 +59,7 @@ to touch.
 
 - [ ] **15 Jan 2027** — integration passes from P1 to P2 (CLAUDE.md section 5)
 - [ ] **14 Jan 2027** — every box in the handover checklist at the end of
-      `DECISIONS.md` is true
+      `documents/DECISIONS.md` is true
 - [ ] **1 Mar 2027** — submission
 
 ---
@@ -70,10 +70,10 @@ to touch.
 - [x] Standardise: salt strip, MolVS, InChIKey, 900 Da cutoff, dedupe —
       `scripts/02_standardize.py`
 - [x] Freeze the splits, 70/15/15, seed 20261218 — `scripts/03_make_splits.py`,
-      recorded in `DECISIONS.md` D-013
-- [x] Settle the clearance source — `DECISIONS.md` D-012
+      recorded in `documents/DECISIONS.md` D-013
+- [x] Settle the clearance source — `documents/DECISIONS.md` D-012
 - [x] Decide the stereoisomer question: full InChIKey kept, stereoisomers
-      stay distinct — `DECISIONS.md` D-015
+      stay distinct — `documents/DECISIONS.md` D-015
 - [x] **UNBLOCKED.** D-020 is closed: the balanced scaffold split is the
       split of record (D-026). **Curate only from
       `data/splits_scaffold_balanced/test.csv`** - 183 compounds, all named.
@@ -117,7 +117,7 @@ clearance is success.**
       numbers stay attached to it. The degeneracy that forced this: v1 test
       had 45 scaffolds, 89 of 185 on one, and all 40 acyclic compounds with
       none in train, so calib and test were not exchangeable and a 90%
-      interval delivered 84.9%. Argued in `D-020-NOTE.md`
+      interval delivered 84.9%. Argued in `documents/notes/D-020-NOTE.md`
 - [x] Chemprop v2 D-MPNN — `fit_chemprop_ensemble()`,
       `scripts/12_fit_chemprop.py`. Five members, 13.9 min on CPU. Clearance
       R2 0.301 against the forest's 0.336; VDss 0.517 against 0.460. Its
@@ -179,7 +179,7 @@ board had none, which is part of why there was nothing to start.
       Spearman −0.00 against this model's error, so neither works and the
       instruction was pointing at a dead end.)
 - [x] Pin the `anthropic` version in `requirements.txt` when the agent starts
-- [x] Sign off D-026 and D-032, or object — see [D-020-NOTE.md](D-020-NOTE.md).
+- [x] Sign off D-026 and D-032, or object — see [documents/notes/D-020-NOTE.md](documents/notes/D-020-NOTE.md).
       **Only a second lead can do this; P1 cannot ratify its own contract
       change** — done 22 Dec, both ratified
 
@@ -188,9 +188,16 @@ board had none, which is part of why there was nothing to start.
 Divya finished every item above on 22 Dec and the board had nothing left on
 it. These four came out of running her code against our real intervals
 rather than synthetic ones, so there was no way for her to have seen them.
-The message is [D-048-D-056-NOTE.md](D-048-D-056-NOTE.md).
+The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056-NOTE.md).
 
-- [ ] **Make the agent able to discriminate at all — D-048.** Against our
+- [~ P1] **Make the agent able to discriminate at all — D-048.** Taken by
+      P1 under the takeover rule (blocking, P2 had not started). Implemented
+      and measured, uncommitted: `normalised_halfwidth()`,
+      `calibrate_max_width()`, `selective_summary()`, `scripts/24`; with
+      widths scaled by the forest's spread and the threshold set on calib,
+      the agent keeps lower-error compounds (clearance 0.35 vs 0.47 mean
+      log10 error at a 50% budget). **P2's sign-off on the §6 change is
+      outstanding.** Against our
       measured AUC intervals `rank_compounds()` declines **183 of 183**
       compounds at 95, 90, 80 and 70%. Not a threshold to tune: `_report.py`
       applies **one scalar quantile to every compound**, so any threshold
@@ -198,14 +205,17 @@ The message is [D-048-D-056-NOTE.md](D-048-D-056-NOTE.md).
       per-compound widths — `normalised_conformal_quantile()`, trap T-6 —
       which is already in `conformal.py` and unused. **This changes what
       Track C hands Track E, so it is a §6 call and it is P2's**
-- [ ] **Re-measure the false-accept rate** once widths vary. Until then the
-      0.00 above means nothing, and a results table quoting it would be
-      indefensible
-- [ ] **Find a difficulty estimate that works.** Open research, and the
-      most interesting problem left in the project: D-030 ruled out both
-      nearest-neighbour Tanimoto and ensemble spread, so what
-      `normalised_conformal_quantile()` should scale by is genuinely
-      unknown. A negative result here is still a result, and the
+- [~ P1] **Re-measure the false-accept rate** once widths vary. Widths now
+      vary and `selective_summary()` reports accepted fraction and error
+      beside it. Still open: the rate itself needs an operational
+      definition of out-of-domain, and D-030 found structural distance
+      carries none. Do not quote the old 0.00
+- [ ] **Find a BETTER difficulty estimate.** This line used to say D-030
+      ruled out ensemble spread. It did not: D-030 ruled out
+      nearest-neighbour Tanimoto (Spearman -0.00) and measured the spread
+      at **+0.31** on clearance (+0.43 VDss), which D-029 already used.
+      The spread is a usable but weak estimate (calib clearance only
+      +0.12); a stronger one is open research. A negative result here is still a result, and the
       constant-versus-normalised comparison is already a planned finding
 - [ ] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
       join §6, and should the evaluation prefer an endpoint a paper reports
@@ -234,7 +244,7 @@ with P2 either way.
       against the analytic prediction. Traps T-1 and T-2 — never run NCA on
       our own simulated curve, and say whether you truncated the prediction
       or extrapolated the observation. The phenacetin worked example in
-      PROFILES.md does this by hand; this is the coded version
+      documents/PROFILES.md does this by hand; this is the coded version
 - [ ] Two-compartment extension, **only if time allows** (D-002)
 
 Split conformal and normalised conformal moved to Track E on 21 Dec
@@ -255,7 +265,7 @@ and plenty for one person.
       coverage is roughly 77–97%, which is weak evidence; n=100 gives about
       82–95%. So the count is a precision decision, not a feasibility one.
       **Both leads**
-- [ ] Curate `data/profiles/profiles.csv` — **read `PROFILES.md` first**.
+- [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
       split of record (D-026); anything else breaks I-3. This line said
       `data/splits/` until 21 Dec, which is the SUPERSEDED split — 157 of
@@ -266,7 +276,7 @@ and plenty for one person.
       as you go: it checks I-3 and I-4 by name and catches unit slips
       against the frozen parameters (D-034). Columns: `inchikey, name,
       time_h, conc_ng_ml, dose_mg_kg, infusion_min, source`
-- [x] Format, worked example and validator — `PROFILES.md`,
+- [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
 - [ ] Curate and sign off ONE pilot curve before doing the rest, to shake
       out the format and the traps on a single compound.

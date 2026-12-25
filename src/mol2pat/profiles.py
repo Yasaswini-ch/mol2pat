@@ -4,7 +4,7 @@ Profiles are the only measured curves in the project, so they are what the
 coverage claim is finally tested against. They are also hand-curated from
 primary literature, which makes them the one input where a careful person
 can produce a plausible, wrong file without any code raising an exception.
-PROFILES.md lists five traps; this module is the subset a machine can catch.
+documents/PROFILES.md lists five traps; this module is the subset a machine can catch.
 
 THE IDEA THAT MAKES THIS WORK. Every profile compound is in the test split,
 and the split carries that compound's frozen CL and VDss. So a curve can be

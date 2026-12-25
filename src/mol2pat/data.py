@@ -9,7 +9,7 @@ with a new name, and every earlier result is reported against the old split.
 Raw data comes straight from TDC's Harvard Dataverse files rather than
 through PyTDC: PyTDC pins numpy<2, rdkit<2024.3.1 and scikit-learn==1.2.2,
 and importing it drags in biopython, mygene and transformers. All it does for
-us is download three tab-separated files. See DECISIONS.md D-011.
+us is download three tab-separated files. See documents/DECISIONS.md D-011.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ TDC_FILE_IDS = {
 }
 
 # What each Y column actually is. Checked against the downloaded files, not
-# assumed from the dataset name - see DECISIONS.md D-012.
+# assumed from the dataset name - see documents/DECISIONS.md D-012.
 TDC_UNITS = {
     "VDss_Lombardo": "L/kg, human in vivo VDss (Lombardo 2018)",
     "Clearance_Hepatocyte_AZ": "uL/min/1e6 cells, IN VITRO hepatocyte CLint (AstraZeneca)",
@@ -57,7 +57,7 @@ LOMBARDO_URL = (
 
 # Drug names and approval status, for Track B's literature search only. Never
 # a model input. DrugBank open data, CC BY-NC 4.0, as redistributed by
-# PKSmart; see DECISIONS.md D-016.
+# PKSmart; see documents/DECISIONS.md D-016.
 DRUGBANK_LINKS = "DrugBank_Structure_Links"
 DRUGBANK_LINKS_URL = (
     "https://raw.githubusercontent.com/srijitseal/PKSmart/main/data/"
@@ -66,7 +66,7 @@ DRUGBANK_LINKS_URL = (
 
 # Lombardo reports CL in mL/min/kg; invariant I-5 fixes our CL at L/h/kg.
 # 1 mL/min/kg = 60/1000 L/h/kg. Applied once, here at the ingestion
-# boundary, and nowhere else. See DECISIONS.md D-012.
+# boundary, and nowhere else. See documents/DECISIONS.md D-012.
 CL_ML_MIN_KG_TO_L_H_KG = 0.06
 
 MANIFEST = RAW / "MANIFEST.csv"
@@ -74,7 +74,7 @@ MANIFEST = RAW / "MANIFEST.csv"
 # The v2 experiment of D-021. data/splits/ stays frozen and untouched.
 SPLITS_BALANCED = DATA / "splits_scaffold_balanced"
 
-# The split the project reports on, adopted 2026-12-19 (D-026, D-020-NOTE.md).
+# The split the project reports on, adopted 2026-12-19 (D-026, documents/notes/D-020-NOTE.md).
 # SPLITS remains in the repository, frozen, and every number reported against
 # it stays reported against it - adopting a different split is not permission
 # to rewrite history. Code that must name one split explicitly should say
@@ -82,7 +82,7 @@ SPLITS_BALANCED = DATA / "splits_scaffold_balanced"
 SPLITS_OF_RECORD = SPLITS_BALANCED
 
 SPLIT_FRACTIONS = {"train": 0.70, "calib": 0.15, "test": 0.15}
-SPLIT_SEED = 20261218  # record any change in DECISIONS.md
+SPLIT_SEED = 20261218  # record any change in documents/DECISIONS.md
 
 
 def raw_path(dataset: str) -> Path:
@@ -223,12 +223,12 @@ def load_lombardo():
 # A group larger than this share of the smallest split would dominate it, so
 # it goes to train first. Anything from 0.10 to 0.35 gives the identical
 # split on this dataset, so the value is not knife-edge; 0.25 is the middle
-# of that plateau. See DECISIONS.md D-021.
+# of that plateau. See documents/DECISIONS.md D-021.
 MAX_GROUP_SHARE_OF_SPLIT = 0.25
 
 
 def _assign_scaffold_groups_balanced(group_keys, fractions, seed):
-    """Size-aware assignment. The v2 experiment; see DECISIONS.md D-021.
+    """Size-aware assignment. The v2 experiment; see documents/DECISIONS.md D-021.
 
     Same guarantee as the greedy version — a group is never divided, so a
     test molecule never shares a core with a training one — but a group too
@@ -334,7 +334,7 @@ def build_splits(
     if existing and not force:
         raise RuntimeError(
             f"{existing} already exist in {destination}. Splits are FROZEN "
-            f"(DECISIONS.md D-003) and are never regenerated."
+            f"(documents/DECISIONS.md D-003) and are never regenerated."
         )
 
     frame = load_lombardo()
@@ -360,7 +360,7 @@ def build_splits(
 
     # I-3 and D-004: evaluation compounds never appear in train or calib.
     # Until Track B curates data/profiles/profiles.csv, Track B must draw
-    # its evaluation drugs from the test split; see DECISIONS.md D-013.
+    # its evaluation drugs from the test split; see documents/DECISIONS.md D-013.
     evaluation_keys: set[str] = set()
     profiles_path = PROFILES / "profiles.csv"
     if profiles_path.exists():

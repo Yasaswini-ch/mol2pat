@@ -1,7 +1,7 @@
 """Shared types and frozen constants.
 
 OWNER: P1 (Track A). FROZEN after week 1.
-Any change needs both leads to agree and a line in DECISIONS.md.
+Any change needs both leads to agree and a line in documents/DECISIONS.md.
 """
 from __future__ import annotations
 

@@ -873,7 +873,7 @@ unasked.
 · **P2 sign-off: Approved by Divya (P2), 22 Dec 2026**
 
 Closes D-020. The reasoning, the options and the argument against are in
-`D-020-NOTE.md`, written for both leads.
+`notes/D-020-NOTE.md`, written for both leads.
 
 `data/splits_scaffold_balanced/` becomes the split the project reports on.
 `data/splits/` stays in the repository, frozen and unmodified, and the
@@ -2339,7 +2339,7 @@ what.
 
 ### Open, and genuinely for both leads
 
-The message putting this to P2 is in `D-048-D-056-NOTE.md`.
+The message putting this to P2 is in `notes/D-048-D-056-NOTE.md`.
 
 
 This is a **§6 interface question**, not a constant to edit: it decides
@@ -3041,9 +3041,45 @@ remains the only source.
 
 ### For P2
 
-The message is in `D-048-D-056-NOTE.md`. The question is narrow: **may `endpoints.csv` join §6, and should the
+The message is in `notes/D-048-D-056-NOTE.md`. The question is narrow: **may `endpoints.csv` join §6, and should the
 evaluation prefer a reported endpoint over one derived from a figure?**
 Everything needed to judge it is in the repository and green.
+
+## D-057 · The agent discriminates once widths vary, and the spread was never ruled out
+**Date** 2026-12-25 · **Status** measured, UNCOMMITTED · **By** P1
+· Takes D-048 under the TASKS.md takeover rule. **P2 sign-off on the §6
+change is outstanding.**
+
+D-048 said `rank_compounds` declines 183 of 183 because one shared width
+makes every threshold all-or-none, and listed "no usable difficulty
+estimate" as open. The first half stands. The second does not: D-030
+measured nearest-neighbour Tanimoto at -0.00 and the ensemble spread at
+**+0.31**, and D-029 already normalises by it. Re-measured today on the split
+of record: Spearman of spread against error is +0.31 (clearance) and +0.43
+(VDss) on test, but only +0.12 and +0.34 on calib, so it is a weak estimate.
+
+**Added (additive, no existing signature changed):**
+`conformal.normalised_halfwidth()`, `agent.calibrate_max_width()`,
+`agent.selective_summary()`, `scripts/24_agent_discrimination.py`.
+
+**Measured** (threshold set on calib as an accept budget, applied to test):
+
+| target | budget | accepted | error kept | error declined |
+|---|---|---|---|---|
+| clearance | 50% | 117/183 | 0.350 | 0.473 |
+| VDss | 50% | 86/183 | 0.236 | 0.443 |
+
+The budget is set on calib and the realised test fraction differs (34% for a
+25% budget on clearance), which is stated, not corrected.
+
+**Not claimed.** Coverage inside the accepted group (0.91 clearance) is
+measured, not promised (T-7). The false-accept rate on out-of-domain
+compounds is still unmeasured: D-030 leaves "out of domain" with no
+operational definition. `MAX_USABLE_LOG10_WIDTH = 0.7` is left in place but
+nothing fits under it; the budget threshold replaces it for this analysis.
+
+**Consequence.** The study was run on a dirty tree, so its numbers carry no
+hash and are not reportable until committed and rerun.
 
 ---
 

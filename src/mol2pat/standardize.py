@@ -30,7 +30,7 @@ SOURCE_PRIORITY = ("lombardo", "obach", "az")
 # Duplicate matching uses the WHOLE InChIKey, so stereoisomers count as
 # distinct compounds: their clearances genuinely differ, and the splits keep
 # them together anyway because scaffolds ignore chirality. Settled in
-# DECISIONS.md D-015 - do not shorten this to 14 without reading it.
+# documents/DECISIONS.md D-015 - do not shorten this to 14 without reading it.
 INCHIKEY_MATCH_CHARS = 27
 
 

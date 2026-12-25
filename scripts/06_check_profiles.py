@@ -147,7 +147,7 @@ def main() -> None:
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else PROFILES / "profiles.csv"
     if not target.exists():
         print(f"{target} does not exist yet.")
-        print("Start from data/profiles/TEMPLATE.csv; see PROFILES.md.")
+        print("Start from data/profiles/TEMPLATE.csv; see documents/PROFILES.md.")
         raise SystemExit(1)
 
     splits = Path(sys.argv[2]) if len(sys.argv) > 2 else SPLITS_OF_RECORD

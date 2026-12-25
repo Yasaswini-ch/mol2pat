@@ -102,7 +102,7 @@ Once it is merged, delete the branch and start the next task from a fresh
 
 ## 3. Rules that are not negotiable
 
-These come from `CLAUDE.md` section 2 and `DECISIONS.md`. Breaking one does
+These come from `CLAUDE.md` section 2 and `documents/DECISIONS.md`. Breaking one does
 not usually cause an error — it causes a wrong number that looks right.
 
 - **Never regenerate the splits.** BOTH are frozen: `data/splits/`
@@ -126,11 +126,11 @@ not usually cause an error — it causes a wrong number that looks right.
 ## 4. Decisions get written down
 
 If you make a choice that would be annoying to reverse — a model
-architecture, a cutoff, a data source — add an entry to `DECISIONS.md`
+architecture, a cutoff, a data source — add an entry to `documents/DECISIONS.md`
 using the template at the bottom of that file. Say what you rejected and
 why.
 
-`DECISIONS.md` is append-only: never delete an entry, add a new one that
+`documents/DECISIONS.md` is append-only: never delete an entry, add a new one that
 supersedes it.
 
 The reason this matters: a decision without its reasoning gets quietly

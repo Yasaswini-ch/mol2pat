@@ -117,7 +117,7 @@ fingerprint bits — fall on opposite sides of the split.
 `data/splits_scaffold_balanced/` is the split of record;
 `data/splits/` stays in the repository, frozen, and every number reported
 against it stays reported against it (I-2). The decision was taken by P1
-alone and P2's sign-off is still outstanding - see `D-020-NOTE.md`.
+alone and P2's sign-off is still outstanding - see `../../documents/notes/D-020-NOTE.md`.
 
 This study reported what the choice cost; it did not make it. The numbers
 below are the ones the decision was made on and are left as they were.

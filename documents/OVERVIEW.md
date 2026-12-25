@@ -197,7 +197,7 @@ coverage went to **91.8%**.
 cheminformatics — everybody uses it to make tests harder and more honest. We
 showed it can *silently break* conformal prediction's guarantee, and measured
 the cost. See D-020, D-022, D-026, `studies/split_degeneracy/`, and
-`D-020-NOTE.md`.
+`notes/D-020-NOTE.md`.
 
 ---
 

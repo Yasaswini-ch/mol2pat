@@ -3,7 +3,7 @@
 **For:** P1 and P2, together. **Raised:** 19 Dec 2026. **Status:** open.
 **Now blocks:** Track B, which cannot start curating (D-024).
 
-Background in `DECISIONS.md` D-013, D-020, D-021, D-022, D-024, and the
+Background in `../DECISIONS.md` D-013, D-020, D-021, D-022, D-024, and the
 full write-up in `studies/split_degeneracy/STUDY.md`.
 
 ---
@@ -170,7 +170,7 @@ Sent in chat on 19 Dec 2026, and kept here so it is not missed on a pull.
 > both are one commit to undo and nothing outside this project depends on
 > them yet.
 >
-> Read: this file, then `DECISIONS.md` D-026 and D-032. Pull first —
+> Read: this file, then `../DECISIONS.md` D-026 and D-032. Pull first —
 > 118 tests green.
 
 ## The second change, D-032
@@ -199,7 +199,7 @@ because the Cmax interval is `conformal.py`'s output, which is P2's module.
 
 ## For P2 to do
 
-Reply here or in `DECISIONS.md`. Either way it is the
+Reply here or in `../DECISIONS.md`. Either way it is the
 "P2 sign-off: not recorded" lines that need changing, and they should be
 changed by P2, not by P1 reporting P2's agreement second-hand.
 

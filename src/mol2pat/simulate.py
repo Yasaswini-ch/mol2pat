@@ -111,7 +111,7 @@ def sample_population(
     """Draw between-patient CL and VDss from lognormal distributions.
 
     cv_cl and cv_vdss are coefficients of variation. The 30% default is an
-    assumption, not a measurement - it is recorded as such in DECISIONS.md.
+    assumption, not a measurement - it is recorded as such in documents/DECISIONS.md.
 
     Returns:
         (cl_samples, vdss_samples), each of length n.

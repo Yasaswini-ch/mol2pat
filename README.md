@@ -8,8 +8,12 @@ Final-year project · team of 4, one active contributor to date · target
 submission 1 March 2027
 
 **New here, or not sure what any of this means?** Read
-[OVERVIEW.md](OVERVIEW.md) — the project in plain language, with no
+[documents/OVERVIEW.md](documents/OVERVIEW.md) — the project in plain language, with no
 pharmacology assumed.
+
+**Everything written down lives in [documents/](documents/README.md)**: the
+architecture, every measured result, the glossary, and the 56 numbered
+decision records explaining why each choice was made.
 Base paper: Jia et al. 2025, *J. Med. Chem.* 68(7):7737–7750
 
 ## What this does, and what makes it new
@@ -40,16 +44,19 @@ make data          # pull, standardise, split
 
 PyTDC is not a dependency: `make data` downloads TDC's files straight from
 Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
-`DECISIONS.md` D-011.
+`documents/DECISIONS.md` D-011.
 
-`make test` passes on a clean clone today. The data pipeline, the simulator
-and the conformal machinery are complete; the predictor and the agent are
-stubs with contracts.
+`make test` passes on a clean clone today — 217 tests. The data pipeline,
+the predictor, the simulator, the conformal machinery and the agent are all
+written. What is not finished is the evaluation set: three curated human
+curves against a target of roughly twenty. See
+[documents/RESULTS.md](documents/RESULTS.md) section 5.
 
 **Working on this project?** [WORKFLOW.md](WORKFLOW.md) is the routine — pull
 first, branch, test, push. [TASKS.md](TASKS.md) is what is done and what is
 next. Read both before your first commit.
-Curating evaluation curves? [PROFILES.md](PROFILES.md).
+Curating evaluation curves? [documents/PROFILES.md](documents/PROFILES.md).
+Everything else is indexed in [documents/](documents/README.md).
 
 ## Layout
 
@@ -85,7 +92,7 @@ parameter intervals do not compose into a valid interval for a nonlinear
 function of both.
 
 If you are about to "simplify" this by sampling inside parameter intervals,
-read `DECISIONS.md` D-001 first. That simplification silently destroys the
+read `documents/DECISIONS.md` D-001 first. That simplification silently destroys the
 only guarantee the project has.
 
 ## Working rules
