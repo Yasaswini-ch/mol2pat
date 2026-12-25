@@ -88,7 +88,13 @@ def nearest_train_similarity(test_smiles, train_smiles) -> np.ndarray:
     instead of being told about it.
     """
     train_bits = [morgan_fingerprint(s) for s in train_smiles]
-    train_matrix = np.array([b for b in train_bits if b is not None], dtype=bool)
+    # float32, NOT bool: numpy's matmul on boolean arrays is logical
+    # or-of-ands, so a boolean matrix gives 1 for "shares any bit" instead
+    # of the size of the intersection, and every similarity comes out
+    # roughly an order of magnitude too small.
+    train_matrix = np.array(
+        [np.asarray(b, bool) for b in train_bits if b is not None], dtype=np.float32
+    )
     train_counts = train_matrix.sum(axis=1)
 
     out = np.full(len(test_smiles), np.nan)
@@ -96,7 +102,7 @@ def nearest_train_similarity(test_smiles, train_smiles) -> np.ndarray:
         bits = morgan_fingerprint(smiles)
         if bits is None:
             continue
-        query = np.asarray(bits, dtype=bool)
+        query = np.asarray(bits, bool).astype(np.float32)
         intersection = train_matrix @ query
         union = train_counts + query.sum() - intersection
         with np.errstate(divide="ignore", invalid="ignore"):
@@ -243,11 +249,15 @@ def chemical_space_3d(smiles_list) -> np.ndarray:
     _, singular, components = np.linalg.svd(matrix, full_matrices=False)
     coordinates = matrix @ components[:3].T
 
-    # Scale each axis into [-1, 1] so the viewer needs no knowledge of the
-    # data to frame it. Relative position is preserved; absolute is meaningless.
-    span = np.abs(coordinates).max(axis=0)
-    span[span == 0] = 1.0
-    return coordinates / span
+    # Scale each axis by its own spread rather than its maximum, then clamp.
+    # Dividing by the maximum lets one distant compound squash the other 182
+    # into a smear; dividing by the standard deviation keeps the structure of
+    # the core visible. Both are per-axis linear maps, so the ordering and
+    # the relative distances along each axis are untouched - only the framing
+    # changes, and the axes carry no units in any case.
+    spread = coordinates.std(axis=0)
+    spread[spread == 0] = 1.0
+    return np.clip(coordinates / (2.2 * spread), -1.0, 1.0)
 
 
 def choose_rack(rows: list[dict]) -> list[str]:
@@ -280,6 +290,29 @@ def study_rows(path: Path, **filters) -> list[dict]:
     for column, value in filters.items():
         frame = frame[frame[column] == value]
     return json.loads(frame.to_json(orient="records"))
+
+
+def check_predictors(rows: list[dict], committed: dict, tolerance: float = 0.01) -> None:
+    """Warn if the plotted points disagree with the committed study."""
+    from scipy.stats import spearmanr
+
+    errors = [r["abs_error_cl"] for r in rows]
+    pairs = {
+        "tanimoto_to_train": [r["nn_tanimoto_train"] for r in rows],
+        "ensemble_spread": [r["spread_cl"] for r in rows],
+    }
+    for name, values in pairs.items():
+        if name not in committed or any(v is None for v in values):
+            continue
+        here = float(spearmanr(values, errors).statistic)
+        there = float(committed[name])
+        agree = abs(here - there) <= tolerance
+        print(
+            f"  {'ok  ' if agree else 'DIFF'} spearman {name}: "
+            f"page {here:+.4f} vs studies/ {there:+.4f}"
+        )
+        if not agree:
+            print("       the scatter and its caption disagree; fix before shipping")
 
 
 def main() -> int:
@@ -367,6 +400,12 @@ def main() -> int:
     OUT.with_suffix(".js").write_text(
         "window.MTP_BUNDLE = " + payload + ";\n", encoding="utf-8"
     )
+
+    # The page plots per-compound points and quotes a Spearman from
+    # studies/. Those are two computations of the same thing, so check they
+    # agree rather than trusting that they do - a scatter that contradicts
+    # its own caption is exactly the drift this script exists to prevent.
+    check_predictors(rows, bundle["error_predictors"])
 
     named = sum(1 for c in bundle["compounds"] if c["name"])
     covered = sum(1 for c in bundle["compounds"] if c["covered_auc"])

@@ -21,6 +21,7 @@
       <a href="#bench">Bench</a>
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
+      <a href="#rosetta">Plain terms</a>
     </nav>
     <span class="stamp" id="stamp"></span>
   </div>
@@ -33,12 +34,12 @@
       <div>
         <span class="pill">&#9632; calibrated pharmacokinetics</span>
         <h1>Predicting a human curve &mdash; and saying <em>how sure we are</em></h1>
-        <p class="lede">We predict a drug's blood concentration over time from its structure alone, then attach an interval whose coverage we <strong>measure</strong> against held-out human data rather than assume. The calibration layer is the contribution; the predictor is not.</p>
+        <p class="lede">We predict a drug's blood concentration over time from its structure alone, then attach an interval whose <b class="gl" data-gl="coverage">coverage</b> we <strong>measure</strong> against held-out human data rather than assume. The <b class="gl" data-gl="conformal">calibration layer</b> is the contribution; the predictor is not.</p>
         <div class="stats" id="hero-stats"></div>
       </div>
       <figure class="cloud-wrap">
         <svg id="cloud" viewBox="0 0 440 400" role="img" aria-label="Each mark is one held-out compound, placed by predicted exposure and interval width"></svg>
-        <figcaption>183 held-out compounds. Filled marks fall inside their 90% interval.</figcaption>
+        <figcaption>Each mark is one of the 183 held-out compounds, placed by the first three principal components of its Morgan fingerprint &mdash; the feature space the model actually sees. Filled marks fall inside their 90% interval, hollow ones do not. Drag to rotate.</figcaption>
       </figure>
     </div>
   </section>
@@ -53,7 +54,7 @@
       <div class="cards two">
         <article class="card">
           <h3>Where propagation is exact</h3>
-          <p>AUC is dose over clearance, and bolus Cmax is dose over volume. Each is monotone in a single parameter, so an interval transfers across exactly &mdash; and both routes must agree, which is our correctness check.</p>
+          <p><b class="gl" data-gl="auc">AUC</b> is dose over clearance, and bolus <b class="gl" data-gl="cmax">Cmax</b> is dose over volume. Each is monotone in a single parameter, so an interval transfers across exactly &mdash; and both routes must agree, which is our correctness check.</p>
         </article>
         <article class="card">
           <h3>Where it stops</h3>
@@ -150,7 +151,7 @@
         <figure class="card">
           <h3>Calibration</h3>
           <svg id="calibration" viewBox="0 0 440 320" role="img" aria-label="Nominal against empirical coverage with Wilson intervals"></svg>
-          <figcaption>A point on the dashed line is perfectly calibrated. Below it, the interval covers less than it claims. Bars are Wilson 95% intervals.</figcaption>
+          <figcaption>A point on the dashed line is perfectly calibrated. Below it, the interval covers less than it claims. Bars are <b class="gl" data-gl="wilson">Wilson 95% intervals</b>.</figcaption>
         </figure>
         <div class="card">
           <h3>Coverage and width</h3>
@@ -167,16 +168,53 @@
       <div class="cards three">
         <article>
           <h3>Marginal, not conditional</h3>
-          <p>Coverage holds across the population of compounds, never for a named one. No single molecule on this page has a 90% guarantee.</p>
+          <p><b class="gl" data-gl="marginal">Coverage holds across the population</b> of compounds, never for a named one. No single molecule on this page has a 90% guarantee.</p>
         </article>
         <article>
           <h3>Population means, not patients</h3>
-          <p>Residuals describe error about the typical patient. The virtual-patient spread is an assumed 30% coefficient of variation &mdash; stated, not measured, and never merged with the calibrated interval.</p>
+          <p>Residuals describe error about the typical patient. The virtual-patient spread is an assumed 30% <b class="gl" data-gl="cv">coefficient of variation</b> &mdash; stated, not measured, and never merged with the calibrated interval.</p>
         </article>
         <article>
           <h3>Parameters, not yet curves</h3>
           <p>These intervals calibrate AUC and bolus Cmax, the two endpoints where propagation is exact. Coverage of C(t) itself needs curated human profiles, which are still being assembled.</p>
         </article>
+      </div>
+    </div>
+  </section>
+  <section id="rosetta" class="rosetta">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; plain terms</span>
+        <h2>Every term on this page, in <em>vocabulary you already have</em></h2>
+        <p>Nobody on this team trained in pharmacology. Every domain word above is translated once here, and any term with a dotted underline repeats its translation on hover, so you need not come back for it.</p>
+      </div>
+
+      <div class="rosetta-grid">
+        <div class="card">
+          <h3>In one paragraph</h3>
+          <p>It is a two-output regression from a molecular graph: predict <b>log CL</b> and <b>log V</b>. Wrap it in <b>split conformal prediction</b> for a distribution-free interval. The part that is ours is what happens next &mdash; we do not report the interval on the model's own outputs, we push it through a closed-form transform to the quantity a clinician actually reads, and then <em>measure whether it still covers</em>. It does: 91.8% against a 90% promise. The regressor is ordinary. The validated interval is the contribution.</p>
+          <h3 class="spaced">Why the R&sup2; looks low</h3>
+          <p>R&sup2; &asymp; 0.34 on clearance is not an underfit model. The ceiling is biological &mdash; the same drug in two people differs severalfold &mdash; and the literature sits at 0.48&ndash;0.55 on an easier split than ours. Chasing 0.8 here is chasing noise that does not exist in the data.</p>
+        </div>
+
+        <table class="data rosetta-table">
+          <caption>every domain term on this page, once</caption>
+          <thead><tr><th>what pharmacology calls it</th><th>what it is</th></tr></thead>
+          <tbody>
+            <tr><td>Clearance, CL</td><td>the decay rate &lambda; of an exponential &mdash; how fast the signal falls</td></tr>
+            <tr><td>Volume of distribution, VDss</td><td>the amplitude &mdash; where the curve starts at t&nbsp;=&nbsp;0</td></tr>
+            <tr><td>C(t), the curve</td><td>the predicted signal at time t: (Dose/V)&middot;e<sup>&minus;&lambda;t</sup></td></tr>
+            <tr><td>Half-life</td><td>ln&nbsp;2 / &lambda;. Exactly the intuition you have</td></tr>
+            <tr><td>AUC(0&rarr;&infin;)</td><td>the integral of that signal. Closed form: Dose / CL</td></tr>
+            <tr><td>Cmax</td><td>the peak. For an instant dose: Dose / V</td></tr>
+            <tr><td>Conformal interval</td><td>a distribution-free prediction interval, from the quantile of held-out residuals</td></tr>
+            <tr><td>Coverage</td><td>empirical calibration: does a 90% interval contain the truth 90% of the time</td></tr>
+            <tr><td>Marginal, not conditional</td><td>the guarantee holds over the test distribution, not per sample</td></tr>
+            <tr><td>Scaffold split</td><td>an OOD split &mdash; grouped by molecular core, the way you would split by author rather than i.i.d.</td></tr>
+            <tr><td>Ensemble spread</td><td>disagreement between ensemble members: the usual epistemic-uncertainty proxy</td></tr>
+            <tr><td>Lombardo 2018</td><td>the dataset. Human CL and VDss measured in vivo, one row per drug</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -194,6 +232,8 @@
 <script src="data/bundle.js"></script>
 <script src="js/pk.js"></script>
 <script src="js/charts.js"></script>
+<script src="js/mol3d.js"></script>
+<script src="js/human3d.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

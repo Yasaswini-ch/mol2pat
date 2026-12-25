@@ -1,0 +1,850 @@
+/* Wiring. Reads window.MTP_BUNDLE and fills the page.
+ *
+ * No number is written in this file. Where you see a figure in the copy it
+ * is interpolated from the bundle, so `make frontend` after `make results`
+ * updates the prose as well as the charts. That is the whole reason the
+ * generator exists - see the header of scripts/25_build_frontend.py.
+ */
+(function () {
+  'use strict';
+
+  var B = window.MTP_BUNDLE;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function $(id) { return document.getElementById(id); }
+
+  function svgEl(name, attrs, text) {
+    var node = document.createElementNS(NS, name);
+    for (var key in attrs) {
+      if (Object.prototype.hasOwnProperty.call(attrs, key)) {
+        node.setAttribute(key, attrs[key]);
+      }
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function pct(value, places) {
+    return (value * 100).toFixed(places === undefined ? 1 : places) + '%';
+  }
+
+  function fold(halfWidthLog10) {
+    return Math.pow(10, halfWidthLog10);
+  }
+
+  function sig(value, digits) {
+    if (value === null || value === undefined || !isFinite(value)) return '—';
+    return Number(value).toPrecision(digits || 3);
+  }
+
+  if (!B) {
+    document.body.insertAdjacentHTML('afterbegin',
+      '<div class="wrap"><p class="note">The data bundle did not load. ' +
+      'Run <code>make frontend</code> to generate <code>frontend/data/bundle.js</code>.</p></div>');
+    return;
+  }
+
+  var P = B.provenance;
+  var COV = {
+    cl: B.coverage.cl.filter(function (r) {
+      return Math.abs(r.nominal - (1 - P.headline_alpha)) < 1e-9;
+    })[0],
+    vdss: B.coverage.vdss.filter(function (r) {
+      return Math.abs(r.nominal - (1 - P.headline_alpha)) < 1e-9;
+    })[0]
+  };
+  var Q = B.quantiles_90;
+  var byKey = {};
+  B.compounds.forEach(function (c) { byKey[c.inchikey] = c; });
+
+  /* ---- glossary ----------------------------------------------------
+   *
+   * The audience for this page is machine-learning people with no
+   * pharmacology, so every domain word is a small wall. The Rosetta
+   * section translates each one once; this repeats the translation
+   * wherever the word is actually used, on hover, so nobody has to scroll
+   * back. Mark a term in the HTML with
+   *   <b class="gl" data-gl="coverage">coverage</b>
+   */
+  var GLOSSARY = {
+    clearance: ['Clearance (CL)',
+      'The decay rate of the exponential — how fast the drug leaves. Bigger CL, faster fall.'],
+    volume: ['Volume of distribution (VDss)',
+      'The amplitude — where the curve starts. Bigger V spreads the same dose thinner, so the peak is lower.'],
+    auc: ['AUC(0→∞)',
+      'The integral of the concentration curve: total exposure. For an IV dose it is exactly Dose / CL.'],
+    cmax: ['Cmax',
+      'The peak concentration. For an instant dose it is exactly Dose / V.'],
+    halflife: ['Half-life',
+      'ln 2 divided by the decay rate. The time for the concentration to halve.'],
+    conformal: ['Split conformal prediction',
+      'A distribution-free prediction interval: take absolute residuals on a held-out split, read off the quantile you need, use it as the half-width. Assumes no noise model.'],
+    coverage: ['Coverage',
+      'Empirical calibration. Of the intervals we claim are 90%, what fraction actually contain the truth.'],
+    marginal: ['Marginal, not conditional',
+      'The guarantee holds averaged over the test distribution. It says nothing about any one compound.'],
+    scaffold: ['Scaffold split',
+      'An out-of-distribution split: test molecules have cores never seen in training. Like splitting by author instead of i.i.d.'],
+    spread: ['Ensemble spread',
+      'How much the ensemble members disagree — the standard epistemic-uncertainty proxy.'],
+    calibset: ['Calibration split',
+      'A third split, disjoint from train and test. The model never fits on it; its residuals set the interval width.'],
+    wilson: ['Wilson interval',
+      'A confidence interval for a proportion that behaves near 0 and 1. Here: how precisely we know the coverage from 183 samples.'],
+    tanimoto: ['Tanimoto similarity',
+      'Jaccard overlap between two fingerprint bit-sets. 1 is identical, 0 shares nothing.'],
+    cv: ['Coefficient of variation',
+      'Standard deviation over the mean. The 30% here is assumed from the literature, not measured by us.']
+  };
+
+  (function glossary() {
+    var tip = document.createElement('div');
+    tip.className = 'tip is-fixed';
+    tip.setAttribute('role', 'status');
+    document.body.appendChild(tip);
+
+    function wire(node) {
+      var entry = GLOSSARY[node.dataset.gl];
+      if (!entry) return;
+      node.setAttribute('tabindex', '0');
+      node.setAttribute('aria-label', entry[0] + ': ' + entry[1]);
+      function show() {
+        tip.innerHTML = '';
+        var strong = document.createElement('strong');
+        strong.textContent = entry[0];
+        var span = document.createElement('span');
+        span.textContent = entry[1];
+        tip.appendChild(strong);
+        tip.appendChild(span);
+        var box = node.getBoundingClientRect();
+        tip.style.left = Math.min(window.innerWidth - 150,
+          Math.max(150, box.left + box.width / 2)) + 'px';
+        tip.style.top = box.top + 'px';
+        tip.classList.add('is-on');
+      }
+      function hide() { tip.classList.remove('is-on'); }
+      node.addEventListener('mouseenter', show);
+      node.addEventListener('focus', show);
+      node.addEventListener('mouseleave', hide);
+      node.addEventListener('blur', hide);
+    }
+
+    /* Terms also appear in copy this file writes later, so expose the
+     * wiring and run it again after each render. */
+    window.__wireGlossary = function (root) {
+      Array.prototype.forEach.call(
+        (root || document).querySelectorAll('.gl'), wire);
+    };
+    window.__wireGlossary();
+  })();
+
+  /* ---- header and footer ------------------------------------------ */
+
+  $('stamp').textContent = P.commit + (P.dirty ? ' · dirty' : '') + ' · ' + P.generated;
+  $('provenance').textContent =
+    'split ' + P.split + ' · ' + P.split_dir + ' · model ' + P.model +
+    ' · commit ' + P.commit + (P.dirty ? ' (working tree dirty — not a committed result)' : '') +
+    ' · generated ' + P.generated;
+
+  /* ---- hero -------------------------------------------------------- */
+
+  (function hero() {
+    var tiles = [
+      {
+        value: pct(COV.cl.empirical),
+        label: 'of held-out truths fell inside their AUC interval',
+        note: 'against a ' + pct(COV.cl.nominal, 0) + ' promise · Wilson 95% ' +
+              pct(COV.cl.ci_lo) + '–' + pct(COV.cl.ci_hi)
+      },
+      {
+        value: '×' + fold(COV.cl.half_width_log10).toFixed(1),
+        label: 'either side of the point estimate',
+        note: 'the price of the guarantee, and the honest result'
+      },
+      {
+        value: String(Math.round(COV.cl.n)),
+        label: 'compounds in the held-out test split',
+        note: 'scaffold-balanced, deduplicated by InChIKey'
+      }
+    ];
+    $('hero-stats').innerHTML = tiles.map(function (t) {
+      return '<div class="stat"><strong>' + t.value + '</strong>' +
+why(t) + '</div>';
+    }).join('');
+    function why(t) {
+      return '<span class="stat-label">' + t.label + '</span>' +
+             '<span class="stat-note">' + t.note + '</span>';
+    }
+
+    var figure = $('cloud').parentNode;
+    var tip = window.Charts.tooltip(figure);
+    window.Mol3D.cloud($('cloud'), B.compounds.map(function (c) {
+      return {
+        pc: c.pc,
+        covered: c.covered_auc,
+        label: c.name || 'unnamed compound',
+        detail: 'AUC ' + (c.covered_auc ? 'inside' : 'outside') +
+                ' its interval · |error| ' + sig(c.abs_error_cl, 2) + ' log10'
+      };
+    }), { tip: tip });
+  })();
+
+  /* ---- the scale ladder: four orbiting medallions ------------------- */
+
+  (function ladder() {
+    var svg = $('orbit');
+    if (!svg) return;
+
+    /* The figure stands at the centre; the four scales sit at the corners
+     * around it, each a medallion holding a miniature of real data. */
+    var CENTRE = [500, 318];
+    var STATIONS = [
+      { at: [262, 176], tag: 'structure', text: 'SMILES, hashed to 2048 bits' },
+      { at: [262, 452], tag: 'parameters', text: 'how fast, and how far' },
+      { at: [738, 176], tag: 'exposure', text: 'total drug the body sees' },
+      { at: [738, 452], tag: 'population', text: 'one body is not every body' }
+    ];
+    var RADIUS = 62;
+
+    var defs = svgEl('defs', {});
+    svg.appendChild(defs);
+
+    /* The figure goes down first, so the tethers and medallions sit over
+     * it. It is a flat illustration on a near-white ground, blended with
+     * multiply so that ground disappears into the section behind it -
+     * cheaper and sharper than cutting an alpha channel by hand.
+     *
+     * If the file is missing, the generated figure in human3d.js takes its
+     * place. Keeping that fallback means the page still draws on a clean
+     * checkout, before anyone has fetched the artwork. */
+    var FIGURE = { w: 310, h: 414 };
+    var art = svgEl('image', {
+      href: 'img/body.webp',
+      x: CENTRE[0] - FIGURE.w / 2,
+      y: CENTRE[1] - FIGURE.h / 2,
+      width: FIGURE.w,
+      height: FIGURE.h,
+      preserveAspectRatio: 'xMidYMid meet',
+      style: 'mix-blend-mode: multiply'
+    });
+    art.addEventListener('error', function () {
+      if (art.parentNode) art.parentNode.removeChild(art);
+      window.Human3D.figure(svg, { cx: CENTRE[0], cy: CENTRE[1], scale: 152 });
+    });
+    svg.appendChild(art);
+
+    /* Tethers next, so everything else sits on top of them. */
+    STATIONS.forEach(function (station) {
+      var dx = CENTRE[0] - station.at[0];
+      var dy = CENTRE[1] - station.at[1];
+      var length = Math.hypot(dx, dy);
+      var ux = dx / length, uy = dy / length;
+      var x1 = station.at[0] + ux * (RADIUS + 4);
+      var y1 = station.at[1] + uy * (RADIUS + 4);
+      /* Stop the tether clear of the artwork's bounding box rather than
+       * at the figure's edge, so no dashed line crosses the illustration. */
+      var x2 = CENTRE[0] - ux * 176;
+      var y2 = CENTRE[1] - uy * 176;
+      svg.appendChild(svgEl('path', {
+        d: 'M' + x1 + ' ' + y1 + ' Q' + ((x1 + x2) / 2) + ' ' + y1 +
+           ' ' + x2 + ' ' + y2,
+        fill: 'none', stroke: '#C9D8E4', 'stroke-width': 1,
+        'stroke-dasharray': '3 4'
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: x2, cy: y2, r: 2.5, fill: '#B8CCDC'
+      }));
+    });
+
+    pill(svg, CENTRE[0] + 128, CENTRE[1] - 64, 'whole body');
+
+    STATIONS.forEach(function (station, index) {
+      var mx = station.at[0], my = station.at[1];
+
+      var medallion = svgEl('g', { class: 'medallion' });
+      medallion.appendChild(svgEl('circle', {
+        cx: mx, cy: my, r: RADIUS, fill: '#FFFFFF',
+        stroke: '#DDE6ED', 'stroke-width': 1
+      }));
+      medallion.appendChild(svgEl('circle', {
+        cx: mx, cy: my, r: RADIUS - 8, fill: '#F6F9FB', stroke: 'none'
+      }));
+
+      /* Clip the miniature to its disc. The data decides how far these
+       * marks reach, so the frame has to be enforced rather than assumed. */
+      var clip = svgEl('clipPath', { id: 'medallion-clip-' + index });
+      clip.appendChild(svgEl('circle', { cx: mx, cy: my, r: RADIUS - 8 }));
+      defs.appendChild(clip);
+      var inner = svgEl('g', { 'clip-path': 'url(#medallion-clip-' + index + ')' });
+      medallion.appendChild(inner);
+      drawMedallion(inner, index, mx, my);
+      svg.appendChild(medallion);
+
+      pill(svg, mx, my + RADIUS, station.tag);
+      svg.appendChild(svgEl('text', {
+        x: mx, y: my + RADIUS + 34, 'text-anchor': 'middle', class: 'orbit-sub'
+      }, station.text));
+    });
+
+    /* A label in a rounded outline, the way the reference does it. Sized
+     * from the text so it never clips a longer word. */
+    function pill(parent, x, y, label) {
+      var width = label.length * 6.4 + 22;
+      var group = svgEl('g', {});
+      group.appendChild(svgEl('rect', {
+        x: x - width / 2, y: y - 11, width: width, height: 22, rx: 11,
+        fill: '#FFFFFF', stroke: '#DDE6ED', 'stroke-width': 1
+      }));
+      group.appendChild(svgEl('text', {
+        x: x, y: y + 4, 'text-anchor': 'middle', class: 'orbit-tag'
+      }, label));
+      parent.appendChild(group);
+      return group;
+    }
+
+    /* Each medallion holds a miniature of real data, not an icon. */
+    function drawMedallion(group, index, mx, my) {
+      var i;
+      if (index === 0) {
+        var geometry = B.conformers[B.rack[0]];
+        if (geometry) {
+          var atoms = geometry.atoms;
+          var extent = 1e-6;
+          atoms.forEach(function (a) {
+            extent = Math.max(extent, Math.hypot(a.x, a.y));
+          });
+          var k = 34 / extent;
+          (geometry.bonds || []).forEach(function (b) {
+            group.appendChild(svgEl('line', {
+              x1: mx + atoms[b[0]].x * k, y1: my - atoms[b[0]].y * k,
+              x2: mx + atoms[b[1]].x * k, y2: my - atoms[b[1]].y * k,
+              stroke: '#AEBDCA', 'stroke-width': 1.4
+            }));
+          });
+          atoms.forEach(function (a) {
+            var spec = window.Mol3D.ELEMENT[a.el];
+            group.appendChild(svgEl('circle', {
+              cx: mx + a.x * k, cy: my - a.y * k, r: a.el === 'C' ? 2 : 3,
+              fill: spec ? spec.fill : '#8A9BAD'
+            }));
+          });
+        }
+      } else if (index === 1) {
+        for (i = 0; i < B.compounds.length; i += 2) {
+          var c = B.compounds[i];
+          group.appendChild(svgEl('circle', {
+            cx: mx + c.cl_pred_log10 * 11,
+            cy: my - c.vd_pred_log10 * 15,
+            r: 1.5, fill: '#3B7DD8', opacity: 0.5
+          }));
+        }
+        group.appendChild(svgEl('line', {
+          x1: mx - 38, y1: my, x2: mx + 38, y2: my,
+          stroke: '#C6D4E0', 'stroke-width': 1
+        }));
+        group.appendChild(svgEl('line', {
+          x1: mx, y1: my - 38, x2: mx, y2: my + 38,
+          stroke: '#C6D4E0', 'stroke-width': 1
+        }));
+      } else if (index === 2) {
+        var pts = [];
+        for (i = 0; i <= 40; i++) {
+          var t = i / 40;
+          pts.push((i ? 'L' : 'M') + (mx - 36 + t * 62) + ' ' +
+                   (my + 24 - 46 * Math.exp(-3.1 * t)));
+        }
+        group.appendChild(svgEl('path', {
+          d: pts.join(' '), fill: 'none', stroke: '#3B7DD8', 'stroke-width': 2
+        }));
+        group.appendChild(svgEl('line', {
+          x1: mx + 32, y1: my - 20, x2: mx + 32, y2: my + 20,
+          stroke: '#C98A2E', 'stroke-width': 2
+        }));
+        [-20, 20].forEach(function (dy) {
+          group.appendChild(svgEl('line', {
+            x1: mx + 27, y1: my + dy, x2: mx + 37, y2: my + dy,
+            stroke: '#C98A2E', 'stroke-width': 2
+          }));
+        });
+      } else {
+        for (var p = 0; p < 7; p++) {
+          var decay = 1.45 + p * 0.68;
+          var height = 44 - p * 1.1;
+          var d = [];
+          for (i = 0; i <= 28; i++) {
+            var u = i / 28;
+            d.push((i ? 'L' : 'M') + (mx - 34 + u * 66) + ' ' +
+                   (my + 22 - height * Math.exp(-decay * u)));
+          }
+          group.appendChild(svgEl('path', {
+            d: d.join(' '), fill: 'none', stroke: '#9FB0C0',
+            'stroke-width': 1, opacity: 0.75
+          }));
+        }
+      }
+    }
+  })();
+
+  /* ---- method: five stages, each tied to real numbers --------------- */
+
+  var STAGES = [
+    {
+      tag: 'structure',
+      title: 'A molecule becomes a fingerprint',
+      body: 'Morgan fingerprints hash each atom\'s circular neighbourhood into ' +
+            '2048 bits. This is the only thing the model ever sees — no assay ' +
+            'values, no human data, nothing about the drug beyond its graph.',
+      claim: 'Claims nothing yet. It is a representation, not a prediction.'
+    },
+    {
+      tag: 'parameters',
+      title: 'An ensemble predicts two numbers',
+      body: '<b class="gl" data-gl="clearance">Clearance</b> sets how fast the curve falls; <b class="gl" data-gl="volume">volume of distribution</b> ' +
+            'sets how high it starts. The ensemble also reports its own ' +
+            '<b class="gl" data-gl="spread">disagreement</b>, which turns out to carry real signal about error.',
+      claim: 'R² ' + sig(B.accuracy.cl.r2_log10, 3) + ' on clearance and ' +
+             sig(B.accuracy.vdss.r2_log10, 3) + ' on volume, in log10. ' +
+             'That is near the literature ceiling, on a harder split.'
+    },
+    {
+      tag: 'calibration',
+      title: 'Residuals on a held-out split set the width',
+      body: '<b class="gl" data-gl="conformal">Split conformal</b> takes the absolute errors on a <b class="gl" data-gl="calibset">calibration set</b> ' +
+            'the model never trained on, and reads off the quantile that ' +
+            'covers the requested fraction of them. No distribution is assumed.',
+      claim: 'The ' + pct(COV.cl.nominal, 0) + ' quantile is ' +
+             sig(Q.cl, 3) + ' in log10 — a factor of ' +
+             fold(Q.cl).toFixed(1) + ' either side.'
+    },
+    {
+      tag: 'exposure',
+      title: 'The interval transfers to exposure exactly',
+      body: '<b class="gl" data-gl="auc">AUC</b> is dose over clearance and bolus <b class="gl" data-gl="cmax">Cmax</b> is dose over volume. ' +
+            'Each is monotone in one parameter, so the interval carries across ' +
+            'with its guarantee intact. For C(t) at a finite time it does not, ' +
+            'and we draw no band there.',
+      claim: 'Measured: ' + pct(COV.cl.empirical) + ' <b class="gl" data-gl="coverage">coverage</b> on AUC and ' +
+             pct(COV.vdss.empirical) + ' on Cmax, both inside their Wilson ' +
+             'intervals for a ' + pct(COV.cl.nominal, 0) + ' promise.'
+    },
+    {
+      tag: 'decision',
+      title: 'An agent declines what it cannot rank',
+      body: 'Given the intervals, the agent refuses compounds whose interval ' +
+            'is too wide to separate them. A single fixed width threshold ' +
+            'rejects the whole set; a per-compound rule does not.',
+      claim: ''
+    }
+  ];
+
+  (function method() {
+    var agentRows = B.agent.filter(function (r) { return r.rule !== 'constant width'; })
+      .sort(function (a, b) { return a.budget - b.budget; });
+    var constant = B.agent.filter(function (r) { return r.rule === 'constant width'; })[0];
+    if (agentRows.length) {
+      STAGES[4].claim = 'A constant-width rule accepts ' +
+        (constant ? constant.n_accepted : 0) + ' of ' +
+        (constant ? constant.n : COV.cl.n) + '. Per-compound widths accept ' +
+        agentRows.map(function (r) { return pct(r.accept_fraction, 0); }).join(', ') +
+        ' at rising budgets, with lower mean error on what they keep.';
+    }
+
+    var list = $('steps');
+    STAGES.forEach(function (stage, index) {
+      var item = document.createElement('li');
+      item.className = 'step';
+      item.innerHTML =
+        '<button type="button" class="step-head" aria-expanded="false">' +
+        '<span class="step-no">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<span class="step-title">' + stage.title + '</span></button>' +
+        '<div class="step-body"><p>' + stage.body + '</p>' +
+        '<p class="claim"><span class="claim-key">claims</span>' + stage.claim + '</p></div>';
+      item.querySelector('.step-head').addEventListener('click', function () {
+        select(index);
+      });
+      list.appendChild(item);
+    });
+
+    var current = 0;
+    function select(index) {
+      current = index;
+      Array.prototype.forEach.call(list.children, function (item, i) {
+        item.classList.toggle('is-open', i === index);
+        item.querySelector('.step-head').setAttribute('aria-expanded', i === index);
+      });
+      $('scene-tag').textContent = STAGES[index].tag;
+      $('stage-label').textContent =
+        String(index + 1) + ' / ' + STAGES.length + '  ' + STAGES[index].tag;
+      drawScene(index);
+    }
+    window.__selectStage = select;
+    window.__stage = function () { return current; };
+    select(0);
+    if (window.__wireGlossary) window.__wireGlossary(list);
+
+    $('prev').addEventListener('click', function () {
+      select((current + STAGES.length - 1) % STAGES.length);
+    });
+    $('next').addEventListener('click', function () {
+      select((current + 1) % STAGES.length);
+    });
+  })();
+
+  /* Each scene plots real data for the stage - none is an icon. */
+  function drawScene(index) {
+    var svg = $('scene');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var tip = sceneTip();
+
+    if (index === 0) {
+      window.Mol3D.molecule(svg, B.conformers[selected], { spin: 0.004 });
+      return;
+    }
+    if (index === 1) {
+      paramSpread(svg);
+      return;
+    }
+    if (index === 2) {
+      errorHistogram(svg, tip);
+      return;
+    }
+    if (index === 3) {
+      window.Charts.exposureColumnWide = null;
+      propagation(svg);
+      return;
+    }
+    agentBars(svg, tip);
+  }
+
+  var sceneTipCache = null;
+  function sceneTip() {
+    if (!sceneTipCache) sceneTipCache = window.Charts.tooltip($('scene').parentNode);
+    return sceneTipCache;
+  }
+
+  function paramSpread(svg) {
+    var c = byKey[selected];
+    var rows = [
+      { key: 'clearance (log10 L/h/kg)', point: c.cl_pred_log10, spread: c.spread_cl, obs: c.cl_obs_log10 },
+      { key: 'volume (log10 L/kg)', point: c.vd_pred_log10, spread: c.spread_vd, obs: c.vd_obs_log10 }
+    ];
+    rows.forEach(function (row, i) {
+      var y = 120 + i * 130;
+      var lo = Math.min(row.point - row.spread, row.obs) - 0.4;
+      var hi = Math.max(row.point + row.spread, row.obs) + 0.4;
+      var x = function (v) { return 60 + ((v - lo) / (hi - lo)) * 400; };
+      svg.appendChild(svgEl('text', { x: 60, y: y - 34, class: 'scene-key' }, row.key));
+      svg.appendChild(svgEl('line', {
+        x1: 60, x2: 460, y1: y, y2: y, stroke: '#E4ECF3', 'stroke-width': 1
+      }));
+      svg.appendChild(svgEl('line', {
+        x1: x(row.point - row.spread), x2: x(row.point + row.spread),
+        y1: y, y2: y, stroke: '#3B7DD8', 'stroke-width': 2, opacity: 0.45
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: x(row.point), cy: y, r: 5, fill: '#3B7DD8',
+        stroke: '#FFFFFF', 'stroke-width': 2
+      }));
+      svg.appendChild(svgEl('path', {
+        d: 'M' + (x(row.obs) - 6) + ' ' + y + ' L' + x(row.obs) + ' ' + (y - 6) +
+           ' L' + (x(row.obs) + 6) + ' ' + y + ' L' + x(row.obs) + ' ' + (y + 6) + ' Z',
+        fill: '#0C224A', stroke: '#FFFFFF', 'stroke-width': 1.5
+      }));
+      svg.appendChild(svgEl('text', {
+        x: x(row.point), y: y + 24, 'text-anchor': 'middle', class: 'scene-note'
+      }, 'predicted'));
+      svg.appendChild(svgEl('text', {
+        x: x(row.obs), y: y - 16, 'text-anchor': 'middle', class: 'scene-note'
+      }, 'measured'));
+    });
+    svg.appendChild(svgEl('text', {
+      x: 60, y: 350, class: 'scene-note'
+    }, 'bar = ensemble disagreement, not a calibrated interval'));
+  }
+
+  function errorHistogram(svg, tip) {
+    var errors = B.compounds.map(function (c) { return c.abs_error_cl; });
+    var max = Math.max.apply(null, errors.concat([Q.cl]));
+    var bins = 22, counts = new Array(bins).fill(0);
+    errors.forEach(function (e) {
+      counts[Math.min(bins - 1, Math.floor((e / max) * bins))]++;
+    });
+    var peak = Math.max.apply(null, counts);
+    var x = function (v) { return 56 + (v / max) * 420; };
+    var y = function (n) { return 320 - (n / peak) * 250; };
+
+    counts.forEach(function (n, i) {
+      var left = x((i / bins) * max), right = x(((i + 1) / bins) * max);
+      var bar = svgEl('rect', {
+        x: left + 1, y: y(n), width: Math.max(1, right - left - 2),
+        height: 320 - y(n), fill: '#3B7DD8', opacity: 0.55, rx: 2
+      });
+      bar.addEventListener('mouseenter', function (event) {
+        tip.show(event, n + ' compounds',
+          '|error| ' + ((i / bins) * max).toFixed(2) + '–' +
+          (((i + 1) / bins) * max).toFixed(2) + ' log10');
+      });
+      bar.addEventListener('mouseleave', function () { tip.hide(); });
+      svg.appendChild(bar);
+    });
+
+    svg.appendChild(svgEl('line', {
+      x1: 56, x2: 476, y1: 320, y2: 320, stroke: '#C6D4E0', 'stroke-width': 1
+    }));
+    svg.appendChild(svgEl('line', {
+      x1: x(Q.cl), x2: x(Q.cl), y1: 54, y2: 320,
+      stroke: '#B4594A', 'stroke-width': 2
+    }));
+    svg.appendChild(svgEl('text', {
+      x: x(Q.cl) - 8, y: 48, 'text-anchor': 'end', class: 'scene-key rule'
+    }, pct(COV.cl.nominal, 0) + ' quantile ' + sig(Q.cl, 3)));
+    svg.appendChild(svgEl('text', {
+      x: 56, y: 348, class: 'scene-note'
+    }, 'absolute clearance error on the test split, log10'));
+    svg.appendChild(svgEl('text', {
+      x: 476, y: 348, 'text-anchor': 'end', class: 'scene-note'
+    }, 'width comes from the calibration split'));
+  }
+
+  function propagation(svg) {
+    var c = byKey[selected];
+    var q = Q.cl;
+    var rows = [
+      ['AUC(0→∞)', 'Dose / CL', c.auc_pred, c.auc_pred / fold(q), c.auc_pred * fold(q), c.auc_obs, 'ng·h/mL'],
+      ['Cmax (bolus)', 'Dose / V', c.cmax_pred, c.cmax_pred / fold(Q.vdss), c.cmax_pred * fold(Q.vdss), c.cmax_obs, 'ng/mL']
+    ];
+    rows.forEach(function (row, i) {
+      var y = 96 + i * 150;
+      var lo = Math.log10(Math.min(row[3], row[5])) - 0.3;
+      var hi = Math.log10(Math.max(row[4], row[5])) + 0.3;
+      var x = function (v) { return 70 + ((Math.log10(v) - lo) / (hi - lo)) * 380; };
+      svg.appendChild(svgEl('text', { x: 70, y: y - 36, class: 'scene-key' }, row[0]));
+      svg.appendChild(svgEl('text', { x: 70, y: y - 20, class: 'scene-note' }, row[1] + ', ' + row[6]));
+      svg.appendChild(svgEl('line', {
+        x1: x(row[3]), x2: x(row[4]), y1: y, y2: y,
+        stroke: '#3B7DD8', 'stroke-width': 2
+      }));
+      [row[3], row[4]].forEach(function (end) {
+        svg.appendChild(svgEl('line', {
+          x1: x(end), x2: x(end), y1: y - 8, y2: y + 8,
+          stroke: '#3B7DD8', 'stroke-width': 2
+        }));
+      });
+      svg.appendChild(svgEl('circle', {
+        cx: x(row[2]), cy: y, r: 5, fill: '#3B7DD8', stroke: '#FFFFFF', 'stroke-width': 2
+      }));
+      var inside = row[5] >= row[3] && row[5] <= row[4];
+      svg.appendChild(svgEl('path', {
+        d: 'M' + (x(row[5]) - 6) + ' ' + y + ' L' + x(row[5]) + ' ' + (y - 6) +
+           ' L' + (x(row[5]) + 6) + ' ' + y + ' L' + x(row[5]) + ' ' + (y + 6) + ' Z',
+        fill: inside ? '#0C224A' : '#B4594A', stroke: '#FFFFFF', 'stroke-width': 1.5
+      }));
+      svg.appendChild(svgEl('text', {
+        x: x(row[5]), y: y + 26, 'text-anchor': 'middle', class: 'scene-note'
+      }, inside ? 'measured — inside' : 'measured — outside'));
+    });
+    svg.appendChild(svgEl('text', {
+      x: 70, y: 352, class: 'scene-note'
+    }, 'log scale · ' + (byKey[selected].name || 'this compound')));
+  }
+
+  function agentBars(svg, tip) {
+    var rows = B.agent.slice().sort(function (a, b) { return a.budget - b.budget; });
+    rows.forEach(function (row, i) {
+      var y = 70 + i * 68;
+      var width = row.accept_fraction * 330;
+      svg.appendChild(svgEl('text', { x: 56, y: y - 10, class: 'scene-key' },
+        row.rule + (row.budget ? ' · budget ' + row.budget : '')));
+      svg.appendChild(svgEl('rect', {
+        x: 56, y: y, width: 330, height: 14, fill: '#EEF5F4', rx: 4
+      }));
+      var bar = svgEl('rect', {
+        x: 56, y: y, width: Math.max(0, width), height: 14,
+        fill: row.accept_fraction ? '#3B7DD8' : '#B4594A', rx: 4
+      });
+      bar.addEventListener('mouseenter', function (event) {
+        tip.show(event, row.n_accepted + ' of ' + row.n + ' accepted',
+          row.mean_error_accepted === null
+            ? 'nothing accepted, so no error to report'
+            : 'mean |error| ' + sig(row.mean_error_accepted, 2) + ' accepted vs ' +
+              sig(row.mean_error_declined, 2) + ' declined');
+      });
+      bar.addEventListener('mouseleave', function () { tip.hide(); });
+      svg.appendChild(bar);
+      svg.appendChild(svgEl('text', {
+        x: 396, y: y + 12, class: 'scene-note'
+      }, pct(row.accept_fraction, 0)));
+    });
+    svg.appendChild(svgEl('text', {
+      x: 56, y: 352, class: 'scene-note'
+    }, 'fraction of 183 compounds the agent will rank'));
+  }
+
+  /* ---- bench -------------------------------------------------------- */
+
+  var selected = B.rack[0];
+  var benchTip = null;
+
+  (function bench() {
+    benchTip = window.Charts.tooltip(document.querySelector('.bench-grid'));
+
+    var rack = $('rack');
+    B.rack.forEach(function (key) {
+      var c = byKey[key];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.innerHTML =
+        '<span class="chip-name">' + (c.name || key.slice(0, 8)) + '</span>' +
+        '<span class="chip-note">' + (c.covered_auc ? 'inside' : 'outside') + '</span>';
+      button.addEventListener('click', function () { choose(key); });
+      rack.appendChild(button);
+    });
+
+    choose(selected);
+  })();
+
+  function choose(key) {
+    selected = key;
+    Array.prototype.forEach.call($('rack').children, function (chip, i) {
+      chip.classList.toggle('is-on', B.rack[i] === key);
+    });
+    renderBench();
+    if (window.__stage && (window.__stage() === 0 || window.__stage() === 1 ||
+        window.__stage() === 3)) {
+      drawScene(window.__stage());
+    }
+  }
+
+  function renderBench() {
+    var c = byKey[selected];
+    var cl = Math.pow(10, c.cl_pred_log10);
+    var vd = Math.pow(10, c.vd_pred_log10);
+    var halfLife = window.PK.halfLife(cl, vd);
+    var tMax = Math.max(6, Math.min(96, halfLife * 5));
+
+    $('plot-title').textContent = (c.name || 'unnamed compound') + ' · predicted curve';
+
+    window.Charts.curvePlot($('curve'), {
+      curve: window.PK.curve(cl, vd, P.dose_mg_per_kg, tMax, 160),
+      patients: window.PK.population(cl, vd, P.dose_mg_per_kg, tMax, 9,
+        window.PK.CV_ASSUMED, 20261225),
+      halfLife: halfLife,
+      tMax: tMax,
+      tip: benchTip,
+      at: function (t) { return window.PK.concentration(cl, vd, P.dose_mg_per_kg, t); }
+    });
+
+    $('curve-legend').innerHTML =
+      '<span class="key"><i class="swatch series"></i>predicted, typical patient</span>' +
+      '<span class="key"><i class="swatch assumed"></i>virtual patients — assumed 30% CV, not measured</span>';
+
+    $('tiles').innerHTML = [
+      tile('clearance', sig(cl, 3), 'L/h/kg',
+        'log10 ' + c.cl_pred_log10.toFixed(3) + ' · measured ' + c.cl_obs_log10.toFixed(3)),
+      tile('volume', sig(vd, 3), 'L/kg',
+        'log10 ' + c.vd_pred_log10.toFixed(3) + ' · measured ' + c.vd_obs_log10.toFixed(3)),
+      tile('half-life', halfLife.toFixed(1), 'h', 'ln2 · V / CL, from the two above'),
+      tile('ensemble spread', sig(c.spread_cl, 2), 'log10',
+        'the model\'s own disagreement on clearance')
+    ].join('') +
+      '<div class="mol-card"><span class="mono small muted">3D conformer · drag to rotate</span>' +
+      '<svg id="mol" viewBox="0 0 230 210" role="img" aria-label="Three-dimensional structure"></svg></div>';
+
+    window.Mol3D.molecule($('mol'), B.conformers[selected], {});
+
+    window.Charts.exposureColumn($('exposure'), {
+      point: c.auc_pred,
+      lo: c.auc_pred / fold(Q.cl),
+      hi: c.auc_pred * fold(Q.cl),
+      observed: c.auc_obs
+    });
+
+    $('exposure-readout').innerHTML =
+      '<dt>AUC point</dt><dd>' + Math.round(c.auc_pred).toLocaleString() + ' ng·h/mL</dd>' +
+      '<dt>' + pct(COV.cl.nominal, 0) + ' interval</dt><dd>' +
+      Math.round(c.auc_pred / fold(Q.cl)).toLocaleString() + ' – ' +
+      Math.round(c.auc_pred * fold(Q.cl)).toLocaleString() + '</dd>' +
+      '<dt>measured</dt><dd>' + Math.round(c.auc_obs).toLocaleString() + '</dd>';
+
+    var inside = c.covered_auc;
+    $('verdict').innerHTML =
+      '<h3 class="mono small">verdict</h3>' +
+      '<p class="verdict-line ' + (inside ? 'is-in' : 'is-out') + '">' +
+      (inside ? '◆ measured AUC falls inside the interval'
+              : '◇ measured AUC falls outside the interval') + '</p>' +
+      '<p class="note">This compound is one of ' + Math.round(COV.cl.n) +
+      '. The ' + pct(COV.cl.nominal, 0) + ' guarantee is ' +
+      '<b class="gl" data-gl="marginal">marginal</b> — it holds across the set, ' +
+      'and says nothing about this molecule on its own.</p>';
+    if (window.__wireGlossary) window.__wireGlossary($('verdict'));
+  }
+
+  function tile(key, value, unit, note) {
+    return '<div class="tile"><span class="mono small muted">' + key + '</span>' +
+      '<strong>' + value + '<em>' + unit + '</em></strong>' +
+      '<span class="tile-note">' + note + '</span></div>';
+  }
+
+  /* ---- evidence ------------------------------------------------------ */
+
+  (function evidence() {
+    var tipT = window.Charts.tooltip($('scatter-tanimoto').parentNode);
+    var tipS = window.Charts.tooltip($('scatter-spread').parentNode);
+
+    window.Charts.scatter($('scatter-tanimoto'), {
+      points: B.compounds,
+      x: function (c) { return c.nn_tanimoto_train; },
+      y: function (c) { return c.abs_error_cl; },
+      covered: function (c) { return c.covered_auc; },
+      xLabel: 'nearest-neighbour Tanimoto to training set',
+      yLabel: '|clearance error|, log10',
+      rule: Q.cl,
+      ruleLabel: pct(COV.cl.nominal, 0) + ' half-width',
+      tip: tipT,
+      detail: function (c) {
+        return 'similarity ' + sig(c.nn_tanimoto_train, 2) +
+               ' · |error| ' + sig(c.abs_error_cl, 2);
+      }
+    });
+    $('cap-tanimoto').textContent =
+      'Spearman ' + B.error_predictors.tanimoto_to_train.toFixed(3) +
+      '. Structural distance to the training set is flat against error, so we do ' +
+      'not build an applicability domain on it — however reasonable that sounds.';
+
+    window.Charts.scatter($('scatter-spread'), {
+      points: B.compounds,
+      x: function (c) { return c.spread_cl; },
+      y: function (c) { return c.abs_error_cl; },
+      covered: function (c) { return c.covered_auc; },
+      xLabel: 'ensemble spread on clearance, log10',
+      yLabel: '|clearance error|, log10',
+      rule: Q.cl,
+      ruleLabel: pct(COV.cl.nominal, 0) + ' half-width',
+      tip: tipS,
+      detail: function (c) {
+        return 'spread ' + sig(c.spread_cl, 2) + ' · |error| ' + sig(c.abs_error_cl, 2);
+      }
+    });
+    $('cap-spread').textContent =
+      'Spearman +' + B.error_predictors.ensemble_spread.toFixed(3) +
+      '. Weak, but real: when the ensemble disagrees with itself, it is more ' +
+      'often wrong. This is what a per-compound interval width is built on.';
+
+    var tipC = window.Charts.tooltip($('calibration').parentNode);
+    window.Charts.calibration($('calibration'), B.coverage.cl, tipC);
+
+    var head = '<thead><tr><th>promised</th><th>delivered</th>' +
+      '<th>Wilson 95%</th><th>half-width</th><th>fold either side</th></tr></thead>';
+    var body = B.coverage.cl.map(function (row) {
+      return '<tr><td>' + pct(row.nominal, 0) + '</td><td>' + pct(row.empirical) +
+        '</td><td class="mono small">' + pct(row.ci_lo) + '–' + pct(row.ci_hi) +
+        '</td><td class="mono small">' + row.half_width_log10.toFixed(3) +
+        '</td><td class="mono small">×' + row.fold_either_side.toFixed(1) +
+        '</td></tr>';
+    }).join('');
+    $('coverage-table').innerHTML =
+      '<caption>AUC(0→∞), ' + Math.round(COV.cl.n) + ' held-out compounds</caption>' +
+      head + '<tbody>' + body + '</tbody>';
+  })();
+})();

@@ -63,8 +63,14 @@
 
   /* Attach drag-to-rotate plus an idle spin. Returns a state object the
    * caller's draw function reads. */
-  function controller(svg, draw, spin) {
-    var state = { yaw: 0.5, pitch: -0.25, dragging: false, hover: false };
+  function controller(svg, draw, spin, options) {
+    options = options || {};
+    var state = {
+      yaw: options.yaw === undefined ? 0.5 : options.yaw,
+      pitch: options.pitch === undefined ? -0.25 : options.pitch,
+      dragging: false,
+      hover: false
+    };
     var last = null;
 
     function point(event) {
@@ -80,8 +86,13 @@
       if (!state.dragging) return;
       var now = point(event);
       state.yaw += (now[0] - last[0]) * 0.011;
-      state.pitch += (now[1] - last[1]) * 0.011;
-      state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+      /* A molecule may tumble; a standing human may not. With the pitch
+       * locked the figure turns on the spot, which is the only rotation
+       * that still reads as a body. */
+      if (!options.lockPitch) {
+        state.pitch += (now[1] - last[1]) * 0.011;
+        state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch));
+      }
       last = now;
       if (event.cancelable) event.preventDefault();
       draw(state);

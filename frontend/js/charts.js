@@ -65,10 +65,13 @@
     return function (value) { return r0 + ((value - d0) / span) * (r1 - r0); };
   }
 
-  /* Decade ticks spanning a log10 range, inclusive. */
+  /* Whole decades that fall INSIDE a log10 range. Rounding outwards instead
+   * would place gridlines off the plot, or force the axis to a decade
+   * boundary and leave a third of the panel empty above the data. */
   function decades(lo, hi) {
     var out = [];
-    for (var e = Math.floor(lo); e <= Math.ceil(hi); e++) out.push(e);
+    for (var e = Math.ceil(lo - 1e-9); e <= Math.floor(hi + 1e-9); e++) out.push(e);
+    if (!out.length) out.push(Math.round((lo + hi) / 2));
     return out;
   }
 
@@ -117,8 +120,9 @@
     var all = [].concat.apply([], (spec.patients || []).concat([spec.curve]));
     var values = all.map(function (p) { return p[1]; })
       .filter(function (v) { return v > 0 && isFinite(v); });
-    var top = Math.ceil(Math.log10(Math.max.apply(null, values)));
-    var floor = Math.max(top - 5, Math.floor(Math.log10(Math.min.apply(null, values))));
+    /* Frame to the data with a little headroom, not to the next decade. */
+    var top = Math.log10(Math.max.apply(null, values)) + 0.12;
+    var floor = Math.max(top - 4.2, Math.log10(Math.min.apply(null, values)) - 0.12);
 
     var x = linear(0, spec.tMax, f.x0, f.x1);
     var y = linear(floor, top, f.y1, f.y0);
@@ -385,11 +389,11 @@
     }));
     svg.appendChild(el('text', {
       x: (f.x0 + f.x1) / 2, y: f.y1 + 36, 'text-anchor': 'middle', class: 'axis-title'
-    }, 'nominal coverage');
+    }, 'nominal coverage'));
     svg.appendChild(el('text', {
       x: 13, y: (f.y0 + f.y1) / 2, 'text-anchor': 'middle', class: 'axis-title',
       transform: 'rotate(-90 13 ' + ((f.y0 + f.y1) / 2) + ')'
-    }, 'empirical');
+    }, 'empirical'));
 
     rows.forEach(function (row) {
       var group = el('g', {});
