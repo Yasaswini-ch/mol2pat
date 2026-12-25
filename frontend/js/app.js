@@ -390,6 +390,10 @@ why(t) + '</div>';
   var STAGES = [
     {
       tag: 'structure',
+      short: 'Fingerprint',
+      out: '2048 bits',
+      caption: 'The selected compound in 3D — the molecular graph is the only '
+             + 'input the model is given.',
       title: 'A molecule becomes a fingerprint',
       body: 'Morgan fingerprints hash each atom\'s circular neighbourhood into ' +
             '2048 bits. This is the only thing the model ever sees — no assay ' +
@@ -398,6 +402,10 @@ why(t) + '</div>';
     },
     {
       tag: 'parameters',
+      short: 'Predict',
+      out: 'CL and V',
+      caption: 'Predicted against measured for this compound. The bar is the '
+             + "ensemble's disagreement, not a calibrated interval.",
       title: 'An ensemble predicts two numbers',
       body: '<b class="gl" data-gl="clearance">Clearance</b> sets how fast the curve falls; <b class="gl" data-gl="volume">volume of distribution</b> ' +
             'sets how high it starts. The ensemble also reports its own ' +
@@ -408,6 +416,10 @@ why(t) + '</div>';
     },
     {
       tag: 'calibration',
+      short: 'Calibrate',
+      out: 'one width',
+      caption: 'Absolute error for all 183 test compounds, against the width '
+             + 'the calibration split chose. Everything right of the line missed.',
       title: 'Residuals on a held-out split set the width',
       body: '<b class="gl" data-gl="conformal">Split conformal</b> takes the absolute errors on a <b class="gl" data-gl="calibset">calibration set</b> ' +
             'the model never trained on, and reads off the quantile that ' +
@@ -418,6 +430,10 @@ why(t) + '</div>';
     },
     {
       tag: 'exposure',
+      short: 'Propagate',
+      out: 'interval on AUC',
+      caption: 'Both endpoints for this compound, on a log scale. Bracket is the '
+             + 'interval, dot the prediction, diamond the measured value.',
       title: 'The interval transfers to exposure exactly',
       body: '<b class="gl" data-gl="auc">AUC</b> is dose over clearance and bolus <b class="gl" data-gl="cmax">Cmax</b> is dose over volume. ' +
             'Each is monotone in one parameter, so the interval carries across ' +
@@ -429,6 +445,10 @@ why(t) + '</div>';
     },
     {
       tag: 'decision',
+      short: 'Decide',
+      out: 'rank or decline',
+      caption: 'How much of the test set each rule is willing to rank. One '
+             + 'fixed width accepts nothing at all.',
       title: 'An agent declines what it cannot rank',
       body: 'Given the intervals, the agent refuses compounds whose interval ' +
             'is too wide to separate them. A single fixed width threshold ' +
@@ -449,38 +469,51 @@ why(t) + '</div>';
         ' at rising budgets, with lower mean error on what they keep.';
     }
 
-    var list = $('steps');
-    STAGES.forEach(function (stage, index) {
-      var item = document.createElement('li');
-      item.className = 'step';
-      item.innerHTML =
-        '<button type="button" class="step-head" aria-expanded="false">' +
-        '<span class="step-no">' + String(index + 1).padStart(2, '0') + '</span>' +
-        '<span class="step-title">' + stage.title + '</span></button>' +
-        '<div class="step-body"><p>' + stage.body + '</p>' +
-        '<p class="claim"><span class="claim-key">claims</span>' + stage.claim + '</p></div>';
-      item.querySelector('.step-head').addEventListener('click', function () {
-        select(index);
-      });
-      list.appendChild(item);
+    /* The strip, not the prose, is what has to explain the pipeline. Five
+     * nodes in a row, each with a glyph and a chip saying what it hands to
+     * the next one, so a reader who never opens a stage can still follow
+     * SMILES -> bits -> two numbers -> a width -> an interval -> a decision. */
+    var strip = $('pipeline');
+    var nodes = STAGES.map(function (stage, index) {
+      var node = document.createElement('button');
+      node.type = 'button';
+      node.className = 'node';
+      node.setAttribute('role', 'tab');
+      node.innerHTML =
+        '<span class="node-no">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<svg class="node-glyph" viewBox="0 0 44 44" aria-hidden="true"></svg>' +
+        '<span class="node-title">' + stage.short + '</span>' +
+        '<span class="node-out">' + stage.out + '</span>';
+      drawGlyph(node.querySelector('.node-glyph'), index);
+      node.addEventListener('click', function () { select(index); });
+      strip.appendChild(node);
+      return node;
     });
 
     var current = 0;
     function select(index) {
       current = index;
-      Array.prototype.forEach.call(list.children, function (item, i) {
-        item.classList.toggle('is-open', i === index);
-        item.querySelector('.step-head').setAttribute('aria-expanded', i === index);
+      nodes.forEach(function (node, i) {
+        node.classList.toggle('is-on', i === index);
+        node.setAttribute('aria-selected', i === index);
       });
-      $('scene-tag').textContent = STAGES[index].tag;
+      var stage = STAGES[index];
+      $('stage-copy').innerHTML =
+        '<span class="stage-no">stage ' + (index + 1) + ' of ' + STAGES.length + '</span>' +
+        '<h3>' + stage.title + '</h3>' +
+        '<p>' + stage.body + '</p>' +
+        '<p class="claim"><span class="claim-key">what it claims</span>' +
+        stage.claim + '</p>';
+      $('scene-tag').textContent = stage.tag;
+      $('scene-caption').textContent = stage.caption;
       $('stage-label').textContent =
-        String(index + 1) + ' / ' + STAGES.length + '  ' + STAGES[index].tag;
+        String(index + 1) + ' / ' + STAGES.length + '  ' + stage.tag;
       drawScene(index);
+      if (window.__wireGlossary) window.__wireGlossary($('stage-copy'));
     }
     window.__selectStage = select;
     window.__stage = function () { return current; };
     select(0);
-    if (window.__wireGlossary) window.__wireGlossary(list);
 
     $('prev').addEventListener('click', function () {
       select((current + STAGES.length - 1) % STAGES.length);
@@ -488,6 +521,58 @@ why(t) + '</div>';
     $('next').addEventListener('click', function () {
       select((current + 1) % STAGES.length);
     });
+
+    /* A 44x44 mark per stage. Each one is a miniature of the figure that
+     * stage actually draws, so the strip previews the diagrams. */
+    function drawGlyph(svg, index) {
+      var ink = '#3B7DD8', soft = '#AEBDCA', warn = '#B4594A';
+      function add(name, attrs) {
+        svg.appendChild(svgEl(name, attrs));
+      }
+      if (index === 0) {
+        [[13, 15], [22, 11], [31, 16], [22, 22], [16, 31], [28, 31]].forEach(
+          function (pt, i) {
+            add('circle', { cx: pt[0], cy: pt[1], r: 2.6,
+              fill: i % 3 === 1 ? ink : soft });
+          });
+        [[13, 15, 22, 11], [22, 11, 31, 16], [22, 11, 22, 22],
+         [22, 22, 16, 31], [22, 22, 28, 31]].forEach(function (l) {
+          add('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3],
+            stroke: soft, 'stroke-width': 1.4 });
+        });
+      } else if (index === 1) {
+        [14, 28].forEach(function (y, i) {
+          add('line', { x1: 9, y1: y, x2: 35, y2: y, stroke: soft, 'stroke-width': 1.4 });
+          add('circle', { cx: i ? 19 : 26, cy: y, r: 3.2, fill: ink });
+        });
+        add('line', { x1: 9, y1: 36, x2: 35, y2: 36, stroke: '#E4ECF3', 'stroke-width': 1 });
+      } else if (index === 2) {
+        [6, 12, 17, 13, 8, 5].forEach(function (h, i) {
+          add('rect', { x: 8 + i * 4.6, y: 32 - h, width: 3.4, height: h,
+            fill: ink, opacity: 0.55, rx: 1 });
+        });
+        add('line', { x1: 31, y1: 8, x2: 31, y2: 34, stroke: warn, 'stroke-width': 1.8 });
+      } else if (index === 3) {
+        add('line', { x1: 22, y1: 10, x2: 22, y2: 34, stroke: ink, 'stroke-width': 1.8 });
+        [10, 34].forEach(function (y) {
+          add('line', { x1: 15, y1: y, x2: 29, y2: y, stroke: ink, 'stroke-width': 1.8 });
+        });
+        add('circle', { cx: 22, cy: 21, r: 3.2, fill: ink,
+          stroke: '#FFFFFF', 'stroke-width': 1.4 });
+      } else {
+        [0, 1, 2].forEach(function (row) {
+          [0, 1, 2].forEach(function (col) {
+            var keep = row + col < 3;
+            add('circle', {
+              cx: 13 + col * 9, cy: 13 + row * 9, r: 3,
+              fill: keep ? ink : 'none',
+              stroke: keep ? 'none' : warn, 'stroke-width': 1.4,
+              opacity: keep ? 0.75 : 1
+            });
+          });
+        });
+      }
+    }
   })();
 
   /* Each scene plots real data for the stage - none is an icon. */

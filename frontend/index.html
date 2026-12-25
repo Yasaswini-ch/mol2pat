@@ -69,13 +69,17 @@
       <div class="section-head">
         <span class="pill">&#9632; method</span>
         <h2>Five stages, and what each one <em>actually claims</em></h2>
-        <p>Select a stage. The diagram redraws, and the bench below follows it.</p>
+        <p>Read the row below left to right. Each stage takes in whatever the stage before it produced, and the chip underneath says what it hands on. Select any stage to see it drawn against real data.</p>
       </div>
+
+      <div class="pipeline" id="pipeline" role="tablist" aria-label="Pipeline stages"></div>
+
       <div class="method-grid">
-        <ol class="steps" id="steps"></ol>
+        <div class="stage-copy" id="stage-copy"></div>
         <figure class="scene">
           <figcaption id="scene-tag"></figcaption>
           <svg id="scene" viewBox="0 0 520 380" role="img" aria-label="Diagram of the selected stage"></svg>
+          <p class="scene-caption" id="scene-caption"></p>
         </figure>
       </div>
     </div>

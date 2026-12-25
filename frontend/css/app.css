@@ -287,36 +287,94 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   align-items: start;
 }
 
-.steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
-.step { border-bottom: 1px solid var(--hair); }
-.step-head {
-  width: 100%;
-  display: flex; align-items: baseline; gap: 16px;
-  background: none; border: 0; cursor: pointer;
-  padding: 20px 2px;
+/* The pipeline strip. This is the part that has to teach the flow with no
+ * prose at all, so each node carries a glyph and the chip of what it hands
+ * on, and the arrows between them do the rest. */
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: stretch;
+  gap: 0;
+  margin-bottom: 44px;
+}
+.node {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  padding: 16px 14px 14px;
+  margin-right: 26px;
+  cursor: pointer;
+  font: inherit;
   text-align: left;
-  font: inherit; color: inherit;
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+  align-content: start;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.step-no {
-  font: 500 0.72rem/1 var(--mono);
+.node:last-of-type { margin-right: 0; }
+.node:hover { border-color: var(--pale, #B5CCDC); }
+.node.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.node-no {
+  font: 500 0.66rem/1 var(--mono);
+  letter-spacing: 0.12em;
   color: var(--faint);
-  letter-spacing: 0.08em;
 }
-.step-title { font-size: 1.06rem; }
-.step.is-open .step-title { color: var(--deep); }
-.step-body {
-  display: none;
-  padding: 0 2px 22px 44px;
+.node.is-on .node-no { color: var(--accent); }
+.node-glyph { width: 44px; height: 44px; display: block; }
+.node-title { font-size: 0.95rem; font-weight: 500; line-height: 1.25; }
+
+/* What this stage produces. The next stage takes exactly this. */
+.node-out {
+  font: 400 0.68rem/1 var(--mono);
+  letter-spacing: 0.03em;
+  color: var(--deep);
+  background: var(--wash);
+  border: 1px solid var(--hair);
+  border-radius: 100px;
+  padding: 5px 9px;
+  margin-top: 2px;
 }
-.step.is-open .step-body { display: block; }
-.step-body p { color: var(--muted); font-size: 0.92rem; }
+
+/* The arrow sits in the gutter each node reserves to its right. Drawn on
+ * the node itself rather than as its own element, so the strip stays five
+ * grid cells wide and the chevrons cannot take cells of their own. */
+.node::after {
+  content: '';
+  position: absolute;
+  right: -18px;
+  top: 50%;
+  margin-top: -5px;
+  width: 10px;
+  height: 10px;
+  border-top: 1.5px solid var(--pale, #B5CCDC);
+  border-right: 1.5px solid var(--pale, #B5CCDC);
+  transform: rotate(45deg);
+}
+.node:last-child::after { display: none; }
+.node.is-on::after { border-color: var(--accent); }
+
+.stage-copy .stage-no {
+  display: block;
+  font: 500 0.66rem/1 var(--mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 12px;
+}
+.stage-copy h3 { font-size: 1.32rem; line-height: 1.2; margin-bottom: 14px; }
+.stage-copy p { color: var(--muted); font-size: 0.95rem; }
 .claim {
-  margin: 0;
-  padding: 12px 14px;
+  margin: 20px 0 0;
+  padding: 14px 16px;
   background: var(--wash);
   border-left: 2px solid var(--accent);
-  border-radius: 0 8px 8px 0;
-  font-size: 0.86rem !important;
+  border-radius: 0 10px 10px 0;
+  font-size: 0.88rem !important;
   color: var(--ink) !important;
 }
 .claim-key {
@@ -325,7 +383,7 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   letter-spacing: 0.17em;
   text-transform: uppercase;
   color: var(--deep);
-  margin-bottom: 6px;
+  margin-bottom: 7px;
 }
 
 .scene {
@@ -338,6 +396,12 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
 }
 .scene svg { width: 100%; height: auto; display: block; cursor: grab; }
 .scene svg.is-dragging { cursor: grabbing; }
+.scene-caption {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 10px 2px 0;
+}
 .scene figcaption {
   font: 500 0.66rem/1 var(--mono);
   letter-spacing: 0.17em;
@@ -564,6 +628,11 @@ table.data td {
 @media (max-width: 1080px) {
   .bench-grid { grid-template-columns: 1fr; }
   .method-grid { grid-template-columns: 1fr; }
+  /* Two columns, so the gutter the chevrons lived in becomes the grid gap.
+   * Clearing the margin keeps the last card the same width as the rest. */
+  .pipeline { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .node { margin-right: 0; }
+  .node::after { display: none; }
   .hero-grid { grid-template-columns: 1fr; gap: 40px; }
   .cards.two, .cards.three { grid-template-columns: 1fr; }
   .rosetta-grid { grid-template-columns: 1fr; }
