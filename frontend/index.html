@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molecule to patient &mdash; a calibrated curve from structure</title>
+<meta name="description" content="We predict a drug's human concentration-time curve from its structure and attach an interval whose coverage is measured, not assumed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <span class="brand"><span class="dot" aria-hidden="true"></span>molecule&nbsp;&rarr;&nbsp;patient</span>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#method">Method</a>
+      <a href="#bench">Bench</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill">&#9632; calibrated pharmacokinetics</span>
+        <h1>Predicting a human curve &mdash; and saying <em>how sure we are</em></h1>
+        <p class="lede">We predict a drug's blood concentration over time from its structure alone, then attach an interval whose coverage we <strong>measure</strong> against held-out human data rather than assume. The calibration layer is the contribution; the predictor is not.</p>
+        <div class="stats" id="hero-stats"></div>
+      </div>
+      <figure class="cloud-wrap">
+        <svg id="cloud" viewBox="0 0 440 400" role="img" aria-label="Each mark is one held-out compound, placed by predicted exposure and interval width"></svg>
+        <figcaption>183 held-out compounds. Filled marks fall inside their 90% interval.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ladder">
+    <div class="wrap">
+      <div class="centred">
+        <span class="pill">&#9632; the scale ladder</span>
+        <h2>Four scales stand between a <em>structure</em> and a patient</h2>
+      </div>
+      <svg id="orbit" viewBox="0 0 1000 640" role="img" aria-label="Molecular, parameter, exposure and population levels arranged around a virtual patient"></svg>
+      <div class="cards two">
+        <article class="card">
+          <h3>Where propagation is exact</h3>
+          <p>AUC is dose over clearance, and bolus Cmax is dose over volume. Each is monotone in a single parameter, so an interval transfers across exactly &mdash; and both routes must agree, which is our correctness check.</p>
+        </article>
+        <article class="card">
+          <h3>Where it stops</h3>
+          <p>Concentration at any finite time depends on clearance <em>and</em> volume together, so it must be calibrated on curve residuals directly. We do not carry an interval across to it, and we do not show one.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="method">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; method</span>
+        <h2>Five stages, and what each one <em>actually claims</em></h2>
+        <p>Select a stage. The diagram redraws, and the bench below follows it.</p>
+      </div>
+      <div class="method-grid">
+        <ol class="steps" id="steps"></ol>
+        <figure class="scene">
+          <figcaption id="scene-tag"></figcaption>
+          <svg id="scene" viewBox="0 0 520 380" role="img" aria-label="Diagram of the selected stage"></svg>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="bench" class="bench">
+    <div class="wrap">
+      <div class="section-head row">
+        <div>
+          <span class="pill">&#9632; the bench</span>
+          <h2>Run it on a <em>held-out compound</em></h2>
+        </div>
+        <div class="stepper">
+          <button type="button" id="prev" aria-label="Previous stage">&larr;</button>
+          <span id="stage-label"></span>
+          <button type="button" id="next" aria-label="Next stage">&rarr;</button>
+        </div>
+      </div>
+
+      <div class="bench-grid">
+        <aside class="rail" aria-label="Predicted parameters">
+          <div id="tiles"></div>
+        </aside>
+
+        <figure class="stage-panel">
+          <div class="plot-head">
+            <span class="mono small" id="plot-title"></span>
+            <span class="mono small muted">1 mg/kg IV bolus</span>
+          </div>
+          <svg id="curve" viewBox="0 0 660 340" role="img" aria-label="Predicted concentration against time"></svg>
+          <div class="legend" id="curve-legend"></div>
+        </figure>
+
+        <aside class="rail" aria-label="Exposure and verdict">
+          <div class="card tight">
+            <h3 class="mono small">exposure</h3>
+            <div class="exposure">
+              <svg id="exposure" viewBox="0 0 80 260" role="img" aria-label="Predicted exposure, its interval, and the measured value"></svg>
+              <dl id="exposure-readout"></dl>
+            </div>
+          </div>
+          <div class="card tight" id="verdict"></div>
+        </aside>
+      </div>
+
+      <div class="carousel" role="group" aria-label="Choose a compound">
+        <div class="track" id="rack"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="evidence" class="evidence">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; evidence</span>
+        <h2>What predicts a hard compound &mdash; and what <em>does not</em></h2>
+        <p>Both panels plot the same 183 held-out compounds. Only one of these signals carries information about error, and it is not the intuitive one.</p>
+      </div>
+      <div class="cards two">
+        <figure class="card">
+          <h3>Structural distance &mdash; no signal</h3>
+          <svg id="scatter-tanimoto" viewBox="0 0 440 300" role="img" aria-label="Nearest-neighbour similarity against absolute error, showing no relationship"></svg>
+          <figcaption id="cap-tanimoto"></figcaption>
+        </figure>
+        <figure class="card">
+          <h3>Ensemble spread &mdash; some signal</h3>
+          <svg id="scatter-spread" viewBox="0 0 440 300" role="img" aria-label="Ensemble spread against absolute error, showing a weak positive relationship"></svg>
+          <figcaption id="cap-spread"></figcaption>
+        </figure>
+      </div>
+
+      <div class="cards two wide">
+        <figure class="card">
+          <h3>Calibration</h3>
+          <svg id="calibration" viewBox="0 0 440 320" role="img" aria-label="Nominal against empirical coverage with Wilson intervals"></svg>
+          <figcaption>A point on the dashed line is perfectly calibrated. Below it, the interval covers less than it claims. Bars are Wilson 95% intervals.</figcaption>
+        </figure>
+        <div class="card">
+          <h3>Coverage and width</h3>
+          <table class="data" id="coverage-table"></table>
+          <p class="note">Width is the price of the guarantee. Narrowing an interval without re-measuring coverage would not be an improvement; it would be a weaker claim told as a stronger one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits" class="limits">
+    <div class="wrap">
+      <span class="pill">&#9632; what we do not claim</span>
+      <div class="cards three">
+        <article>
+          <h3>Marginal, not conditional</h3>
+          <p>Coverage holds across the population of compounds, never for a named one. No single molecule on this page has a 90% guarantee.</p>
+        </article>
+        <article>
+          <h3>Population means, not patients</h3>
+          <p>Residuals describe error about the typical patient. The virtual-patient spread is an assumed 30% coefficient of variation &mdash; stated, not measured, and never merged with the calibrated interval.</p>
+        </article>
+        <article>
+          <h3>Parameters, not yet curves</h3>
+          <p>These intervals calibrate AUC and bolus Cmax, the two endpoints where propagation is exact. Coverage of C(t) itself needs curated human profiles, which are still being assembled.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="mono small" id="provenance"></p>
+    <p class="note">Every number on this page is generated from the committed splits and models by <code>scripts/25_build_frontend.py</code>. None is typed in by hand.</p>
+  </div>
+</footer>
+
+<noscript><div class="wrap"><p class="note">This page draws its figures with JavaScript. The underlying numbers are in <code>frontend/data/bundle.json</code> and in <code>results/RESULTS.md</code>.</p></div></noscript>
+
+<script src="data/bundle.js"></script>
+<script src="js/pk.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

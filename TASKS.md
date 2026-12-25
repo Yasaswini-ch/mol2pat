@@ -278,6 +278,25 @@ and plenty for one person.
       as you go: it checks I-3 and I-4 by name and catches unit slips
       against the frozen parameters (D-034). Columns: `inchikey, name,
       time_h, conc_ng_ml, dose_mg_kg, infusion_min, source`
+
+      **Work the queue in `data/profiles/CURATION_RANKED_IV.csv`, not the
+      old ranking** (D-058). It carries an IV paper count and a status per
+      compound. A zero means the drug is never given intravenously and no
+      search will help - 42 of 86 candidates are in that state, including
+      amlodipine, carvedilol, estradiol, lamivudine and isoniazide. **27
+      remain untried with at least one IV paper.** Standing at 25 Dec:
+      3 curated, 17 rejected with reasons recorded.
+
+      **Check the route first; it is the cheapest rejection.** Nine
+      papers the screen called CLEAN were rejected on route alone and
+      every one of them contained the word "intravenous". The screen now
+      has a sixth disqualifier for it, deliberately reluctant - it is
+      advisory and you can overrule it.
+
+      **Do not plan on twenty curves from figures.** The yield from a
+      CLEAN verdict measured 0 of 9. If this stays thin, the endpoint
+      route (D-056) is the way through: a paper that reports AUC and Cmax
+      in its own table needs no readable figure at all.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
 - [ ] Curate and sign off ONE pilot curve before doing the rest, to shake

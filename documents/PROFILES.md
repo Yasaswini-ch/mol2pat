@@ -179,6 +179,40 @@ remember. It does not replace reading the paper.**
 
 ---
 
+
+## 3b-1. Check the route before anything else (D-058)
+
+**The single cheapest rejection, and the one we missed for a week.** We need
+intravenous dosing, because only then does the whole dose reach the blood
+and `AUC = Dose/CL` hold with bioavailability of 1. An oral study cannot be
+used at all, however good its figure.
+
+Nine papers the screen called CLEAN were all rejected on this, and every one
+of them contained the word "intravenous". A mention is not a route.
+
+**Two things to check, in this order.**
+
+1. **Is the drug ever given IV?** Amlodipine, carvedilol, estradiol,
+   lamivudine and isoniazide are oral drugs. No search will find an IV study
+   of them, and 42 of our 86 candidates are in this category. Check
+   `data/profiles/CURATION_RANKED_IV.csv` first: a zero in `iv_pmc_papers`
+   means stop.
+2. **Does THIS paper dose intravenously?** `scripts/21_screen_profile_paper.py`
+   now flags `route` when the paper's own administration language is more
+   than twice as often non-IV as IV. Read the Methods and confirm; the flag
+   is advisory, and it is deliberately reluctant to reject.
+
+**Shapes that look promising and are not.**
+
+| Shape | Why it fails |
+|---|---|
+| "Bioequivalence of ..." | comparing two oral formulations; that is the point of the study |
+| "Fixed-dose combination" | oral, nearly always |
+| A subcutaneous or intranasal arm | not IV, and absorption is not complete |
+| "IV or subcutaneously" in one arm | the routes are not separable, so neither is usable |
+| A review | no primary data, whatever its figures show |
+
+
 ## 3c. How to read a figure, and how accurate that is
 
 Measured, not assumed. The doxorubicin paper reports its PK parameters in a

@@ -1,0 +1,87 @@
+old_rank,name,old_score_papers,iv_pmc_papers,status
+1,Midazolam,347,55,curated (PMC1853074)
+2,Doxorubicin,242,31,curated (PMC6997100)
+3,Methotrexate,175,19,rejected: saturable kinetics (D-051)
+4,Phenytoin,122,9,rejected: saturable kinetics (D-051)
+11,Tedizolid,20,9,rejected: no curve figure (D-058)
+10,Sildenafil,23,8,rejected: oral tablets (D-058)
+5,Diazepam,104,7,rejected: no IV arm (D-058)
+8,Zidovudine,43,7,untried
+49,Azacitidine,17,6,rejected: IV/SC not separable (D-058)
+7,Nifedipine,54,5,untried
+9,Clonidine,41,5,rejected: continuous infusion schedule (D-054)
+27,Decitabine,16,5,rejected: preclinical (D-058)
+6,Epirubicin,51,4,"rejected: rats, rectal (D-053)"
+13,Delafloxacin,13,4,"rejected: review, no curve (D-058)"
+14,Melatonin,20,4,rejected: paediatric (D-058)
+12,Diclofenac,29,3,curated (PMC6746683)
+15,Daunorubicin,33,3,untried
+16,Nicardipine,29,3,untried
+21,Cannabidiol,7,3,untried
+22,Lamivudine,12,3,rejected: oral (D-058)
+25,Nitrendipine,7,3,untried
+46,Fosphenytoin,27,3,untried
+18,Felodipine,19,2,untried
+23,Tegafur,23,2,untried
+24,Nimodipine,18,2,untried
+26,Amlodipine,13,2,rejected: oral (D-058)
+28,Idarubicin,26,2,untried
+42,Sumatriptan,6,2,untried
+57,Clevidipine,19,2,untried
+17,Estradiol,33,1,rejected: oral (D-058)
+19,Thiopental,37,1,untried
+29,Clonazepam,17,1,untried
+30,Desipramine,13,1,untried
+32,Flunitrazepam,12,1,untried
+35,Lormetazepam,4,1,untried
+38,Nisoldipine,11,1,untried
+41,Nefopam,7,1,untried
+44,Paricalcitol,5,1,untried
+45,Dapsone,4,1,untried
+48,Antazoline,2,1,untried
+50,Olodaterol,1,1,untried
+51,Alosetron,1,1,untried
+52,Trametinib,3,1,untried
+71,Vismodegib,1,1,untried
+20,Isoniazide,16,0,rejected: paper is not about it (D-058)
+31,Haloperidol,13,0,untried
+33,Pindolol,11,0,untried
+34,Apomorphine,12,0,rejected: subcutaneous (D-058)
+36,Deferasirox,3,0,untried
+37,Brexpiprazole,3,0,untried
+39,Carvedilol,11,0,rejected: oral (D-058)
+40,Imipramine,11,0,untried
+43,Nitrazepam,5,0,untried
+47,Isosorbide dinitrate,25,0,untried
+53,Bosentan,12,0,untried
+54,Enoximone,10,0,untried
+55,Dexrazoxane,7,0,untried
+56,Ethinylestradiol,6,0,untried
+58,Pirenzepine,4,0,untried
+59,Moclobemide,4,0,untried
+60,Nicorandil,4,0,untried
+61,Clomipramine,4,0,untried
+62,Pinacidil,4,0,untried
+63,Estramustine phosphate,4,0,untried
+64,Tolfenamic acid,3,0,untried
+65,Zolpidem,3,0,untried
+66,Isosorbide mononitrate,2,0,untried
+67,Chlorazepate,2,0,untried
+68,Dezocine,2,0,untried
+69,Glipizide,2,0,untried
+70,Regadenoson,2,0,untried
+72,Oxybutynin,1,0,untried
+73,Betaxolol,1,0,untried
+74,Trimipramine,1,0,untried
+75,Dronabinol,1,0,untried
+76,Moxonidine,1,0,untried
+77,Venlafaxine,1,0,untried
+78,Eletriptan,1,0,untried
+79,Acamprosate,1,0,untried
+80,Dalfampridine,1,0,untried
+81,Crizotinib,0,0,untried
+82,Risedronic acid (Risedronate),0,0,untried
+83,Zolmitriptan,0,0,untried
+84,Vardenafil,0,0,untried
+85,Licarbazepine,0,0,untried
+86,Metadoxine,0,0,untried

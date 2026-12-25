@@ -1,0 +1,385 @@
+"""Build the frontend's data bundle from the committed splits and models.
+
+    python scripts/25_build_frontend.py
+
+Writes `frontend/data/bundle.json`, the single file the static frontend
+reads. Nothing in `frontend/` holds a number of its own.
+
+WHY THIS SCRIPT EXISTS. `review/index.html` carries its numbers as
+hand-copied literals and a warning that it goes stale after `make results`.
+That warning was right, and the fix it suggests is this: generate the page's
+data from the files that already hold the committed numbers. A number shown
+to a reader now has the same provenance as a number in `results/`.
+
+WHERE EACH NUMBER COMES FROM. Accuracy and coverage come from
+`_report.collect`, which is what `scripts/10_make_results.py` uses, so the
+frontend and `results/RESULTS.md` cannot disagree. Per-compound predictions
+come from `predict.predict_batch` on the committed model. Endpoints come
+from `simulate.auc_iv` and `simulate.cmax_iv`. The agent and
+out-of-distribution rows are passed through from `studies/`.
+
+WHAT IT DOES NOT DO. It fits nothing. It reads `calib.csv` only to measure
+an already-fitted model's residuals, which is that split's purpose and is
+what gives the interval its guarantee (I-4). It writes nothing outside
+`frontend/data/`.
+
+TWO ENDPOINTS, AND ONLY TWO. Under I-1 the exactly-valid propagations are
+`AUC(0->inf) = Dose/CL`, monotone in CL alone, and `Cmax(bolus) = Dose/V`,
+monotone in V alone. Those are the two endpoints the bundle carries an
+interval for. It carries none for C(t) at finite t, which depends on both
+parameters and must be calibrated on curve residuals directly.
+
+THE POPULATION SPREAD IS NOT IN HERE. The frontend draws virtual patients
+from the closed-form simulator in the browser, at the assumed 30% CV, and
+labels them as assumed. Keeping them out of this file keeps the bundle to
+quantities that were measured (I-7, T-5).
+"""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from _report import ALPHAS, VARIANTS, collect, provenance  # noqa: E402
+
+from mol2pat.conformal import conformal_quantile  # noqa: E402
+from mol2pat.predict import TARGETS, morgan_fingerprint, predict_batch  # noqa: E402
+from mol2pat.simulate import auc_iv, cmax_iv  # noqa: E402
+from mol2pat.evaluate import LITERATURE  # noqa: E402
+from mol2pat.types import REFERENCE_DOSE_MG_PER_KG  # noqa: E402
+
+SPLIT_NAME = "v2 balanced"
+OUT = Path("frontend/data/bundle.json")
+NAMES_CSV = Path("data/interim/compound_names.csv")
+STUDIES = Path("studies")
+
+#: The nominal level the frontend leads with. The others stay in the
+#: coverage table; this one drives the bench's interval.
+HEADLINE_ALPHA = 0.1
+
+
+def _round(value, places: int = 6):
+    """JSON-safe rounding. NaN and infinity become null, not 'NaN'."""
+    if value is None:
+        return None
+    number = float(value)
+    if not np.isfinite(number):
+        return None
+    return round(number, places)
+
+
+def _residuals(frame: pd.DataFrame, batch: dict, target: str) -> np.ndarray:
+    column = {"cl": "cl_log10", "vdss": "vdss_log10"}[target]
+    observed = frame[column].to_numpy(float)
+    point = batch[target]["point"]
+    return np.abs(point - observed)
+
+
+def nearest_train_similarity(test_smiles, train_smiles) -> np.ndarray:
+    """Max Tanimoto from each test compound to any training compound.
+
+    Carried so the frontend can SHOW the negative result rather than assert
+    it: structural distance to the training set does not predict this
+    model's error (T-8, D-030). A reader can see the lack of a relationship
+    instead of being told about it.
+    """
+    train_bits = [morgan_fingerprint(s) for s in train_smiles]
+    train_matrix = np.array([b for b in train_bits if b is not None], dtype=bool)
+    train_counts = train_matrix.sum(axis=1)
+
+    out = np.full(len(test_smiles), np.nan)
+    for i, smiles in enumerate(test_smiles):
+        bits = morgan_fingerprint(smiles)
+        if bits is None:
+            continue
+        query = np.asarray(bits, dtype=bool)
+        intersection = train_matrix @ query
+        union = train_counts + query.sum() - intersection
+        with np.errstate(divide="ignore", invalid="ignore"):
+            tanimoto = np.where(union > 0, intersection / union, 0.0)
+        out[i] = float(tanimoto.max()) if tanimoto.size else np.nan
+    return out
+
+
+def compound_rows(splits: Path, model: Path, quantiles: dict) -> list[dict]:
+    """One row per test compound: prediction, truth, endpoints, coverage."""
+    frame = pd.read_csv(splits / "test.csv")
+    train = pd.read_csv(splits / "train.csv")
+    batch = predict_batch(frame["smiles"], str(model))
+
+    names = {}
+    if NAMES_CSV.exists():
+        table = pd.read_csv(NAMES_CSV)
+        for key, name in zip(table["inchikey"], table["name"]):
+            if isinstance(name, str) and name.strip():
+                names[key] = name.strip()
+
+    similarity = nearest_train_similarity(frame["smiles"], train["smiles"])
+    space = chemical_space_3d(frame["smiles"])
+    dose = REFERENCE_DOSE_MG_PER_KG
+
+    rows = []
+    for i, record in frame.iterrows():
+        cl_pred = batch["cl"]["point"][i]
+        vd_pred = batch["vdss"]["point"][i]
+        if not (np.isfinite(cl_pred) and np.isfinite(vd_pred)):
+            continue
+        cl_obs = float(record["cl_log10"])
+        vd_obs = float(record["vdss_log10"])
+
+        rows.append(
+            {
+                "inchikey": record["inchikey"],
+                "name": names.get(record["inchikey"]),
+                "smiles": record["smiles"],
+                "cl_pred_log10": _round(cl_pred),
+                "cl_obs_log10": _round(cl_obs),
+                "vd_pred_log10": _round(vd_pred),
+                "vd_obs_log10": _round(vd_obs),
+                "spread_cl": _round(batch["cl"]["spread"][i]),
+                "spread_vd": _round(batch["vdss"]["spread"][i]),
+                # Endpoints from the simulator, never recomputed here.
+                "auc_pred": _round(auc_iv(10.0**cl_pred, dose), 3),
+                "auc_obs": _round(auc_iv(10.0**cl_obs, dose), 3),
+                "cmax_pred": _round(cmax_iv(10.0**vd_pred, dose), 3),
+                "cmax_obs": _round(cmax_iv(10.0**vd_obs, dose), 3),
+                "abs_error_cl": _round(abs(cl_pred - cl_obs)),
+                "abs_error_vd": _round(abs(vd_pred - vd_obs)),
+                "covered_auc": bool(abs(cl_pred - cl_obs) <= quantiles["cl"]),
+                "covered_cmax": bool(abs(vd_pred - vd_obs) <= quantiles["vdss"]),
+                "nn_tanimoto_train": _round(similarity[i], 4),
+                # Fingerprint-space position, for the rotating hero cloud.
+                "pc": [_round(space[i][k], 4) for k in range(3)],
+            }
+        )
+    return rows
+
+
+#: How many compounds get a 3D conformer. Embedding is the slow step, and
+#: the bench shows one molecule at a time, so this is the carousel's length
+#: rather than the whole test split.
+RACK_SIZE = 14
+
+
+def conformer(smiles: str, seed: int = 0xC0FFEE) -> dict | None:
+    """Real 3D coordinates for one molecule, or None if embedding fails.
+
+    ETKDG puts the atoms in space and MMFF relaxes them; both are RDKit's,
+    not ours. Hydrogens are added for the embedding, because geometry comes
+    out wrong without them, then dropped so the viewer draws the heavy-atom
+    skeleton a chemist expects.
+
+    This is geometry for drawing. It is not a reported number and nothing
+    in the pipeline reads it back.
+    """
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import AllChem
+
+    RDLogger.DisableLog("rdApp.*")
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is None:
+        return None
+    mol = Chem.AddHs(mol)
+
+    params = AllChem.ETKDGv3()
+    params.randomSeed = seed
+    if AllChem.EmbedMolecule(mol, params) != 0:
+        return None
+    try:
+        AllChem.MMFFOptimizeMolecule(mol, maxIters=400)
+    except Exception:
+        pass  # An unparameterised atom type leaves the ETKDG geometry, which draws fine.
+
+    mol = Chem.RemoveHs(mol)
+    block = mol.GetConformer()
+    centre = np.zeros(3)
+    positions = []
+    for atom in mol.GetAtoms():
+        p = block.GetAtomPosition(atom.GetIdx())
+        positions.append([p.x, p.y, p.z])
+    coordinates = np.array(positions, dtype=float)
+    if not coordinates.size:
+        return None
+    centre = coordinates.mean(axis=0)
+    coordinates -= centre
+
+    return {
+        "atoms": [
+            {
+                "el": atom.GetSymbol(),
+                "x": _round(coordinates[atom.GetIdx()][0], 3),
+                "y": _round(coordinates[atom.GetIdx()][1], 3),
+                "z": _round(coordinates[atom.GetIdx()][2], 3),
+            }
+            for atom in mol.GetAtoms()
+        ],
+        "bonds": [
+            [b.GetBeginAtomIdx(), b.GetEndAtomIdx(), int(round(b.GetBondTypeAsDouble()))]
+            for b in mol.GetBonds()
+        ],
+    }
+
+
+def chemical_space_3d(smiles_list) -> np.ndarray:
+    """Three principal components of the Morgan fingerprints, per compound.
+
+    The hero's rotating cloud is this. It is a projection of the same
+    fingerprints the model sees, so a reader is looking at the feature
+    space the predictions come from, not an arrangement chosen to look
+    good. Axes carry no units and the page says so.
+    """
+    bits = []
+    for smiles in smiles_list:
+        fingerprint = morgan_fingerprint(smiles)
+        bits.append(
+            np.zeros(2048) if fingerprint is None else np.asarray(fingerprint, float)
+        )
+    matrix = np.vstack(bits)
+    matrix = matrix - matrix.mean(axis=0, keepdims=True)
+    _, singular, components = np.linalg.svd(matrix, full_matrices=False)
+    coordinates = matrix @ components[:3].T
+
+    # Scale each axis into [-1, 1] so the viewer needs no knowledge of the
+    # data to frame it. Relative position is preserved; absolute is meaningless.
+    span = np.abs(coordinates).max(axis=0)
+    span[span == 0] = 1.0
+    return coordinates / span
+
+
+def choose_rack(rows: list[dict]) -> list[str]:
+    """Named compounds for the carousel, spanning covered and missed.
+
+    Deterministic, and deliberately not all-covered: a bench where every
+    interval contains the truth would misrepresent a 91.8% result.
+    """
+    named = [r for r in rows if r["name"]]
+    missed = [r for r in named if not r["covered_auc"]]
+    covered = [r for r in named if r["covered_auc"]]
+    # Widest misses first; they are the honest half of the story.
+    missed.sort(key=lambda r: -(r["abs_error_cl"] or 0))
+    # Spread the covered ones across the exposure range rather than taking
+    # the easiest, so the curve shapes on the bench actually differ.
+    covered.sort(key=lambda r: r["cl_pred_log10"])
+    keep_missed = missed[: max(3, RACK_SIZE // 4)]
+    step = max(1, len(covered) // max(1, RACK_SIZE - len(keep_missed)))
+    keep_covered = covered[::step][: RACK_SIZE - len(keep_missed)]
+    chosen = keep_covered + keep_missed
+    chosen.sort(key=lambda r: r["name"])
+    return [r["inchikey"] for r in chosen]
+
+
+def study_rows(path: Path, **filters) -> list[dict]:
+    """Pass a study CSV through, optionally filtered, as JSON-safe rows."""
+    if not path.exists():
+        return []
+    frame = pd.read_csv(path)
+    for column, value in filters.items():
+        frame = frame[frame[column] == value]
+    return json.loads(frame.to_json(orient="records"))
+
+
+def main() -> int:
+    name = sys.argv[1] if len(sys.argv) > 1 else SPLIT_NAME
+    if name not in VARIANTS:
+        raise SystemExit(f"unknown split {name!r}; one of {sorted(VARIANTS)}")
+    splits, model = VARIANTS[name]
+
+    data = collect(name)
+    commit, dirty = provenance()
+
+    # The headline half-widths, from the same calibration residuals the
+    # coverage table was built from.
+    quantiles = {}
+    for target in TARGETS:
+        rows = data["coverage"][target]
+        row = next(r for r in rows if abs(r["nominal"] - (1 - HEADLINE_ALPHA)) < 1e-9)
+        quantiles[target] = float(row["half_width_log10"])
+
+    bundle = {
+        "provenance": {
+            "commit": commit,
+            "dirty": dirty,
+            "generated": date.today().isoformat(),
+            "split": name,
+            "split_dir": str(splits).replace("\\", "/"),
+            "model": str(model).replace("\\", "/"),
+            "dose_mg_per_kg": REFERENCE_DOSE_MG_PER_KG,
+            "alphas": list(ALPHAS),
+            "headline_alpha": HEADLINE_ALPHA,
+        },
+        "accuracy": {
+            target: {
+                key: _round(value) if isinstance(value, (int, float)) else value
+                for key, value in data["accuracy"][target].items()
+            }
+            for target in TARGETS
+        },
+        "coverage": {
+            target: [
+                {key: _round(value) for key, value in row.items()}
+                for row in data["coverage"][target]
+            ]
+            for target in TARGETS
+        },
+        "quantiles_90": {t: _round(q) for t, q in quantiles.items()},
+        "literature": LITERATURE,
+        "compounds": [],
+        "rack": [],
+        "conformers": {},
+        "agent": study_rows(
+            STUDIES / "agent_discrimination" / "selective.csv", target="cl"
+        ),
+        "ood_by_similarity": study_rows(
+            STUDIES / "ood_degradation" / "coverage_by_similarity.csv"
+        ),
+        "error_predictors": (
+            study_rows(STUDIES / "ood_degradation" / "error_predictors.csv") or [{}]
+        )[0],
+    }
+
+    rows = compound_rows(splits, model, quantiles)
+    bundle["compounds"] = rows
+    bundle["rack"] = choose_rack(rows)
+
+    by_key = {r["inchikey"]: r for r in rows}
+    failed = []
+    for key in bundle["rack"]:
+        geometry = conformer(by_key[key]["smiles"])
+        if geometry is None:
+            failed.append(by_key[key]["name"])
+            continue
+        bundle["conformers"][key] = geometry
+    if failed:
+        # An exclusion, logged with its reason, per CLAUDE.md section 8.
+        print(f"  no 3D embedding for: {', '.join(failed)} (drawn flat instead)")
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps(bundle, indent=1)
+    OUT.write_text(payload, encoding="utf-8")
+    # The same bundle as a script tag, so `frontend/index.html` opens by
+    # double-click. A browser refuses `fetch` on a file:// page, and asking
+    # a reader to start a web server to look at a results page is a worse
+    # trade than writing the bytes twice. JSON stays the canonical copy.
+    OUT.with_suffix(".js").write_text(
+        "window.MTP_BUNDLE = " + payload + ";\n", encoding="utf-8"
+    )
+
+    named = sum(1 for c in bundle["compounds"] if c["name"])
+    covered = sum(1 for c in bundle["compounds"] if c["covered_auc"])
+    total = len(bundle["compounds"])
+    print(f"wrote {OUT}  ({OUT.stat().st_size / 1024:.0f} kB)")
+    print(f"  split      {name} at commit {commit}{' (dirty)' if dirty else ''}")
+    print(f"  compounds  {total} test, {named} named")
+    print(f"  AUC 90%    {covered}/{total} covered = {covered / total:.1%}")
+    print(f"  half-width {quantiles['cl']:.3f} log10 = {10 ** quantiles['cl']:.1f}x")
+    if dirty:
+        print("  WARNING: working tree is dirty; these numbers have no clean hash.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

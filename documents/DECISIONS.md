@@ -3092,6 +3092,80 @@ until P2 signs it.
 
 ---
 
+## D-058 · The screen rewarded the word "intravenous", not the route, and the candidate list was never route-aware
+**Date** 2026-12-25 · **Status** measured · **By** P1 · code at HEAD of this commit
+
+Curation resumed against the nine compounds the v3 screen called CLEAN and
+had not yet been tried. **None of the nine is usable. The yield from a CLEAN
+verdict is 0 of 9.**
+
+| Drug | Paper | Why it fails |
+|---|---|---|
+| Diazepam | PMC7154760 | intranasal / oral / rectal; no IV arm at all |
+| Tedizolid | PMC6025247 | figure is PK parameter ratios, not a curve |
+| Delafloxacin | PMC7511281 | a review of pneumonia epidemiology |
+| Estradiol | PMC13281669 | oral fixed-dose combination, bioequivalence |
+| Isoniazide | PMC7719366 | the paper is about doravirine and rifapentine |
+| Lamivudine | PMC7028125 | oral bioequivalence |
+| Amlodipine | PMC5857156 | oral bioequivalence |
+| Apomorphine | PMC11075157 | subcutaneous |
+| Carvedilol | PMC4468955 | oral sustained-release |
+
+**Two independent causes, and neither is the screen being careless.**
+
+**1. The screen checked for the WORD.** `GOOD["iv"]` counts
+`intravenous|i.v.|infusion|bolus` anywhere in the text. Every one of the
+nine says it somewhere - in a background paragraph, in a reference, as a
+comparator from the literature - and not one gives the drug that way. Five
+disqualifiers existed (species, formulation, dose regime, dosing schedule,
+population) and route was not among them, because route was supposed to be
+handled by the PubMed query. It is not: the query is deliberately loose
+(D-052 measured that narrowing it cost two thirds of the queue), so route
+has to be decided from the full text, which is where the other five live.
+
+**2. The ranked list scored reachability, not the drug.** D-046 ranked by
+paper counts. Amlodipine, carvedilol, estradiol, lamivudine and isoniazide
+are **oral drugs**; they will never have an IV study, and no amount of
+screening will find one. Measured across all 86 candidates with an
+IV-requiring query: **42 have zero IV pharmacokinetic papers in PMC.** Half
+the queue was never reachable.
+
+**Added.** `route_flag()` in `scripts/21_screen_profile_paper.py`, a sixth
+disqualifier. It is comparative, not a keyword hit: it counts the paper's own
+administration language - "administered intravenously", "infused over",
+against "administered orally", "tablets", "subcutaneously" - and flags a
+paper when the non-IV count exceeds **twice** the IV count.
+
+**Why a margin and not a majority.** A bare majority rejected the midazolam
+paper we actually curated from: Kuepfer 2007 models IV and oral side by
+side, 11 non-IV against 7 IV. A false reject costs more than a false flag
+here, because the usable pool is tiny and a person reads the flag and can
+overrule it. On the ten papers of record - the three curated and seven
+rejected above - the margin rule is **10 of 10**. Ten papers is a prior, not
+a measurement.
+
+**Measured and NOT adopted.** An IV-requiring PubMed query cuts diazepam from
+5645 hits to 7 and does surface genuine IV studies. It is not adopted
+because those studies are overwhelmingly pre-2000, and old PMC records are
+abstract-only: PMC245484, "Intravenous and oral zidovudine pharmacokinetics",
+is 7.6 KB with no body. This reproduces D-052 from the other direction -
+precision in the query buys papers we cannot read.
+
+**Consequence.**
+
+1. `data/profiles/CURATION_RANKED_IV.csv` replaces the old ranking as the
+   queue. It carries the IV paper count and a status per compound. **27
+   compounds remain untried with at least one IV paper**, the best having 7.
+2. **A CLEAN verdict is a shortlist, not a result.** It means no
+   disqualifier fired on the text, never that a usable curve exists.
+3. **Twenty curves from this source is no longer a safe plan.** Three are
+   curated, 42 of 86 candidates are unreachable, and the untried remainder
+   is thin. D-056's endpoint route matters more than it did this morning: a
+   paper that *reports* AUC and Cmax in its own table needs no readable
+   figure, and reaches studies whose figures we cannot use.
+
+---
+
 ## Template for new entries
 
 ```
