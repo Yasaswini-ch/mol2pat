@@ -457,6 +457,44 @@ def check_predictors(rows: list[dict], committed: dict, tolerance: float = 0.01)
             print("       the scatter and its caption disagree; fix before shipping")
 
 
+def depends_on(splits: Path, model: Path) -> tuple[str, ...]:
+    """What can change the numbers in the bundle, and nothing else (D-061).
+
+    The default behaviour of `provenance` marks a result dirty when any
+    file in the repository is uncommitted. For this script that is close to
+    useless: the bundle is written by a page, so editing a stylesheet or a
+    chart would mark its coverage figures as having no clean hash, and a
+    flag that cannot distinguish a stylesheet from a split is not telling
+    anyone anything. Narrowing it is what makes the flag mean what section
+    8 wants it to mean.
+
+    Everything this script reads is listed here. Two honest gaps:
+
+    `models/` is in .gitignore, so git cannot report it dirty and listing
+    it changes no outcome. It stays in the list because the list is also
+    documentation of what feeds the bundle, and a reader checking this
+    against the code should find it. 26_three_curves.py lists its model for
+    the same reason.
+
+    `results/` and `studies/` are read - the agent, out-of-distribution and
+    three-curve blocks come straight from their CSVs - but `provenance`
+    excludes both as generated output for every caller, so naming them here
+    would have no effect either. The consequence is real and worth knowing:
+    a bundle built against an uncommitted study is not flagged. The
+    agreement checks below are what actually guard that, by refusing to
+    write a bundle whose numbers disagree with the committed ones.
+    """
+    return (
+        "scripts/25_build_frontend.py",
+        "scripts/_report.py",
+        "src/mol2pat",
+        str(splits).replace("\\", "/"),
+        "data/profiles",
+        str(NAMES_CSV).replace("\\", "/"),
+        str(model).replace("\\", "/"),
+    )
+
+
 def main() -> int:
     name = sys.argv[1] if len(sys.argv) > 1 else SPLIT_NAME
     if name not in VARIANTS:
@@ -464,7 +502,7 @@ def main() -> int:
     splits, model = VARIANTS[name]
 
     data = collect(name)
-    commit, dirty = provenance()
+    commit, dirty = provenance(depends_on=depends_on(splits, model))
 
     # The headline half-widths, from the same calibration residuals the
     # coverage table was built from.
