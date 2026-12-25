@@ -3046,7 +3046,7 @@ evaluation prefer a reported endpoint over one derived from a figure?**
 Everything needed to judge it is in the repository and green.
 
 ## D-057 · The agent discriminates once widths vary, and the spread was never ruled out
-**Date** 2026-12-25 · **Status** measured, UNCOMMITTED · **By** P1
+**Date** 2026-12-25 · **Status** measured · **By** P1 · code at `01ca532`
 · Takes D-048 under the TASKS.md takeover rule. **P2 sign-off on the §6
 change is outstanding.**
 
@@ -3078,8 +3078,9 @@ compounds is still unmeasured: D-030 leaves "out of domain" with no
 operational definition. `MAX_USABLE_LOG10_WIDTH = 0.7` is left in place but
 nothing fits under it; the budget threshold replaces it for this analysis.
 
-**Consequence.** The study was run on a dirty tree, so its numbers carry no
-hash and are not reportable until committed and rerun.
+**Consequence.** The code is committed at `01ca532`, but the study was run on a
+dirty tree, so its numbers carry no clean hash and are not reportable until
+rerun on a clean one.
 
 ---
 

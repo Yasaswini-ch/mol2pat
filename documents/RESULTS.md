@@ -126,13 +126,28 @@ data, because nothing we have measured predicts this model's error (3.3).
 **Question.** T-8 says coverage degrades out of distribution. Out of *which*
 distribution, and can we detect it per compound?
 
-**Finding — a clean negative result.** Nearest-neighbour Tanimoto similarity
-carries **no information** about this model's error: **Spearman −0.00**.
-Ensemble spread, the obvious fallback, measures the same. (D-030)
+**Finding — a null for structure, a signal for the model itself.** Three
+predictors of absolute error were measured on all 183 test compounds:
+
+| Predictor of absolute error | Spearman |
+|---|---:|
+| nearest-neighbour Tanimoto to train | **−0.002** |
+| nearest-neighbour Tanimoto to calib | −0.076 |
+| the model's own ensemble spread | **+0.307** |
 
 **Consequence.** Do not build an applicability domain on structural
-similarity here. This is why the agent still cannot discriminate (section 5),
-and it is a genuine open research question rather than an unfinished chore.
+similarity: it would flag the wrong compounds. The ensemble spread is the
+candidate that has signal, and D-057 acts on it. It is weak — the same
+correlation on the calibration split is only +0.12 on clearance — so it is
+enough to rank compounds by difficulty and not enough to claim per-compound
+coverage.
+
+**Why structure fails here, which makes it less surprising.** Clearance is
+set by metabolic enzymes and transporters. One fluorine blocking a site of
+metabolism can shift clearance several fold while barely moving a Morgan
+fingerprint, and two unrelated compounds cleared by the same enzyme behave
+alike. Structural neighbourhood is a poor proxy for pharmacokinetic
+neighbourhood.
 
 ### 3.4 A scaffold split can pass its test and still be degenerate
 `studies/split_degeneracy/`, commit `599f531`

@@ -281,11 +281,14 @@ accepts the whole set or none of it. The fix is per-compound widths —
 `normalised_conformal_quantile()`, already written and unused. It changes what
 Stage 2 hands Stage 4, so it is a §6 contract call. (D-048)
 
-**Nothing is known to predict difficulty.** A normalised interval needs
-something to scale by. We measured two candidates and both failed: nearest-
-neighbour Tanimoto similarity and ensemble spread, each at Spearman −0.00
-against this model's error (D-030). This is open research, and a negative
-result is still a result.
+**The difficulty estimate is weak, not absent.** A normalised interval needs
+something to scale by. Of the two candidates D-030 measured, nearest-neighbour
+Tanimoto similarity carries nothing (Spearman −0.002) but the model's own
+**ensemble spread does: +0.307** on clearance, +0.43 on VDss. D-057 acts on
+it, and the agent now discriminates. It is a *weak* estimate — on the
+calibration split the same correlation is only +0.12 on clearance — so a
+stronger one is open research, and the widths it produces are not yet a
+guarantee of per-compound coverage (trap T-7).
 
 **The evaluation set is three curves.** `data/profiles/profiles.csv` does not
 exist yet. There are three PILOT files, each with a stated limitation. We want

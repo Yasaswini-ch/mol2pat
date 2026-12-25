@@ -161,8 +161,10 @@ under-predict on average.
 atoms and bonds instead of a pre-made fingerprint, learning its own features.
 
 **Ensemble** — training the same model several times and comparing answers.
-Disagreement is meant to flag unusual input. *Here:* we measured it and it
-carries no signal (Spearman −0.00). A negative result we report.
+Disagreement is meant to flag unusual input. *Here:* it is the one
+difficulty signal we have — Spearman +0.307 against error on clearance,
+against −0.002 for structural similarity (D-030). Weak but usable: D-057
+scales each compound's interval width by it.
 
 **Applicability domain** — the region of chemical space where predictions can
 be trusted. *Here:* we tried to build one on structural similarity and

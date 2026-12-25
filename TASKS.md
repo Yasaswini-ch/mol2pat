@@ -174,10 +174,12 @@ board had none, which is part of why there was nothing to start.
       compounds. Written and tested. **The number it returns is 0.00, and
       that is vacuous** — an agent that declines everything can never
       falsely accept, so this has to be measured again once the item below
-      is fixed. (This line used to say the agent must key off ensemble
-      spread rather than Tanimoto distance. D-030 measured **both** at
-      Spearman −0.00 against this model's error, so neither works and the
-      instruction was pointing at a dead end.)
+      is fixed. (This line's original instruction — key off ensemble spread
+      rather than Tanimoto distance — was **right**, and a correction here
+      on 24 Dec wrongly called it a dead end by reading D-030 as ruling out
+      both. D-030 ruled out Tanimoto at −0.002 and measured the spread at
+      **+0.307**, naming it the candidate with signal. Restored, and acted
+      on in D-057.)
 - [x] Pin the `anthropic` version in `requirements.txt` when the agent starts
 - [x] Sign off D-026 and D-032, or object — see [documents/notes/D-020-NOTE.md](documents/notes/D-020-NOTE.md).
       **Only a second lead can do this; P1 cannot ratify its own contract
@@ -192,7 +194,7 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
 
 - [~ P1] **Make the agent able to discriminate at all — D-048.** Taken by
       P1 under the takeover rule (blocking, P2 had not started). Implemented
-      and measured, uncommitted: `normalised_halfwidth()`,
+      and measured, code on `main` at `01ca532`: `normalised_halfwidth()`,
       `calibrate_max_width()`, `selective_summary()`, `scripts/24`; with
       widths scaled by the forest's spread and the threshold set on calib,
       the agent keeps lower-error compounds (clearance 0.35 vs 0.47 mean
