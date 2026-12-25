@@ -3223,6 +3223,66 @@ open-access pool was thin from the start rather than badly searched.
 
 ---
 
+## D-060 · The endpoint route does not widen the pool, and the figure was never the constraint
+**Date** 2026-12-25 · **Status** measured · **By** P1 · code at HEAD of this commit
+
+The argument for endpoints (D-056) was that a paper can report AUC in a table
+even when its figure is unusable, so dropping the figure requirement should
+reach papers curation cannot. **Measured on the same 14 compounds: it reaches
+none.**
+
+An endpoint-oriented query was used in place of the figure-oriented one -
+`"pharmacokinetic parameters" AND (AUC OR "area under the")` instead of
+`"plasma concentration"` - and every surviving paper was passed to the
+harvester.
+
+| Where papers died | n |
+|---|---:|
+| title is not about this drug | 79 |
+| route is not IV (paper level) | 17 |
+| species, population, formulation, schedule | 15 |
+| the drug's own route is not IV (D-059) | 1 |
+| **survived but had no AUC table** | **0** |
+| **usable** | **0** |
+
+**The fifth row is the finding.** Not one paper that passed the screens
+lacked an AUC table. The figure requirement was never what was blocking
+curation, so removing it changes nothing. What blocks it is upstream: the
+paper is about a different compound, or dosed by another route, or
+preclinical, liposomal, paediatric, or multi-dose.
+
+The 79 were checked rather than assumed, after the first version of D-059's
+sweep reported a zero that was my own harness bug. No title parsed empty and
+no rejected paper's title names its drug: the rejections are real, and they
+are what D-052's deliberately loose query costs.
+
+**What was built anyway, because it is worth having.** Every committed
+endpoint had been read off a table by hand, and a transcription slip there is
+invisible - the number is plausible, `07_check_endpoints.py` only tests it
+against Dose/CL to a tolerance, and nothing else would ever disagree.
+`scripts/27_verify_endpoints.py` goes back to the paper and pulls the named
+cell from the named table. **All four committed numbers match exactly**:
+diclofenac 5409.8 and 17712.5, doxorubicin 2580 and 2570.
+
+Dose in mg/kg stays hand-derived and is deliberately not parsed. Papers give
+75 mg or 75 mg/m2 and the conversion needs cohort weight or BSA from the
+methods prose; a regex over prose is the exact failure this script exists to
+catch, so the derivation stays in each row's `source` string.
+
+**Midazolam cannot be upgraded.** Its paper (PMC1853074) reports no AUC - the
+only clearances in it are PBPK model-fitted metabolic terms, CL(1OH) and
+CL(Glu), not observed exposure. So midazolam stays a digitised curve, T-2
+genuinely applies to it, and the n = 3 study's 1.59x is the right number
+rather than a gap waiting to be closed.
+
+**Consequence.** `endpoints.csv` stays PROPOSED at its contract path and
+nothing reads it into an evaluation; D-056 still needs P2. This entry does
+not change that, and nothing here is a reason to. What it removes is the hope
+that the endpoint route was a way past D-058 and D-059 - it is not. The
+curation bottleneck is the open-access IV single-dose adult pool itself.
+
+---
+
 ## Template for new entries
 
 ```
