@@ -1,7 +1,7 @@
 {
  "provenance": {
-  "commit": "efd4a88",
-  "dirty": true,
+  "commit": "90aa273",
+  "dirty": false,
   "generated": "2026-12-25",
   "split": "v2 balanced",
   "split_dir": "C:/Opensource/Moltopa/molecule-to-patient/data/splits_scaffold_balanced",
