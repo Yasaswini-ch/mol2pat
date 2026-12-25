@@ -87,3 +87,42 @@ def test_subcutaneous_and_rectal_count_as_not_iv(screen):
 def test_route_appears_in_the_screen_output(screen):
     flags, good = screen.screen(ORAL_STUDY)
     assert "route" in flags, "the screen must surface the route flag"
+
+
+# --- drug-level route attribution (D-059) ---
+
+SUMATRIPTAN = (
+    "healthy adult subjects were randomized to receive either intravenous "
+    "placebo and subcutaneous sumatriptan 12 mg or intravenous erenumab "
+    "140 mg and subcutaneous sumatriptan 12 mg. Blood samples were taken."
+)
+
+
+def test_route_for_drug_sees_past_a_second_drugs_route(screen):
+    """The sumatriptan near-miss.
+
+    The paper is full of intravenous language and all of it belongs to
+    erenumab and the placebo. route_flag() passes it; this must not.
+    """
+    n_iv, n_other = screen.route_for_drug(SUMATRIPTAN, "sumatriptan")
+    assert n_other > n_iv, "the drug's own route is subcutaneous"
+
+
+def test_the_paper_level_check_is_the_one_that_was_fooled(screen):
+    """Pins WHY route_for_drug exists, so nobody deletes it as redundant."""
+    assert screen.route_flag(SUMATRIPTAN) is None
+
+
+def test_route_for_drug_is_none_when_the_drug_is_absent(screen):
+    assert screen.route_for_drug("a paper about something else", "sumatriptan") is None
+
+
+def test_an_iv_study_attributes_iv_to_its_own_drug(screen):
+    text = "midazolam was given by intravenous infusion over 15 minutes"
+    n_iv, n_other = screen.route_for_drug(text, "midazolam")
+    assert n_iv > n_other
+
+
+def test_the_window_is_tight_enough_to_separate_two_arms(screen):
+    """40 characters was measured to fail; the constant must stay under it."""
+    assert screen.DRUG_ROUTE_WINDOW < 40

@@ -89,6 +89,50 @@ ROUTE_OTHER = re.compile(
     r"|\b(?:tablets?|capsules?)\b|\bp\.o\.|\bbioequivalen\w*", re.I)
 
 
+# How far from the drug's name a route word still describes THAT drug.
+# "intravenous placebo and subcutaneous sumatriptan" puts the wrong route
+# a few words from the right drug, so the window has to be tight. Measured
+# on four papers: 18, 25 and 30 all separate them; 40 does not, because at
+# that distance sumatriptan picks up the erenumab arm's "intravenous".
+DRUG_ROUTE_WINDOW = 25
+_IV_WORD = re.compile(r"intravenous\w*|\bi\.v\.|\bIV\b", re.I)
+_OTHER_WORD = re.compile(
+    r"subcutaneous\w*|\bs\.c\.|intramuscular\w*|oral\w*|rectal\w*|"
+    r"intranasal\w*|sublingual\w*|transdermal\w*|oromucosal|tablets?|capsules?",
+    re.I)
+
+
+def route_for_drug(text: str, drug: str):
+    """Which route is attached to THIS drug, not to the paper.
+
+    route_flag() counts routes across the whole paper, which is right for a
+    single-drug study and wrong for a combination one. PMC6348461 gives
+    "intravenous placebo and subcutaneous sumatriptan 12 mg": the paper is
+    full of IV language, all of it about erenumab and the placebo, and the
+    drug we wanted is subcutaneous. It passed route_flag() and had to be
+    rejected by hand (D-059). Same failure as D-053's caption fix, one level
+    up: a paper-level property is not a drug-level one.
+
+    Returns (n_iv, n_other) counted only within DRUG_ROUTE_WINDOW characters
+    of a mention of the drug. Returns None when the drug is never named.
+
+    **Advisory, and deliberately not wired into screen().** On the four
+    papers it was tuned against, the sumatriptan margin is a single hit, 5
+    against 6. A rule that close is worth reading, not worth obeying: print
+    both numbers and let the curator look at the Methods. route_flag() does
+    the rejecting; this says which arm the drug was in.
+    """
+    spans = [m.start() for m in re.finditer(re.escape(drug), text, re.I)]
+    if not spans:
+        return None
+    n_iv = n_other = 0
+    for i in spans:
+        window = text[max(0, i - DRUG_ROUTE_WINDOW): i + DRUG_ROUTE_WINDOW + len(drug)]
+        n_iv += len(_IV_WORD.findall(window))
+        n_other += len(_OTHER_WORD.findall(window))
+    return n_iv, n_other
+
+
 def route_flag(text: str):
     """Flag a paper whose own dosing language is not intravenous.
 

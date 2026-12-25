@@ -3166,6 +3166,63 @@ precision in the query buys papers we cannot read.
 
 ---
 
+## D-059 · Twelve more compounds, 72 papers, no curve; and a route belongs to a drug, not to a paper
+**Date** 2026-12-25 · **Status** measured · **By** P1 · code at HEAD of this commit
+
+Curation continued against the twelve highest compounds in
+`CURATION_RANKED_IV.csv` that had at least one IV paper and had not been
+tried. **72 papers screened, 0 usable curves.**
+
+| Where a paper died | n |
+|---|---:|
+| title is not about this drug | 36 |
+| route is not IV | 17 |
+| species, schedule, population or formulation | 18 |
+| survived the screen, rejected by hand | 1 |
+| **usable** | **0** |
+
+**The first run of this sweep was wrong and is not the result above.** It
+cached `scripts/21_screen_profile_paper.py`'s `fetch()`, which strips every
+tag, and then passed that text to `is_subject()` and to a `<caption>` regex,
+both of which need the XML. Every title came back empty, so all 72 papers
+were rejected as "not the subject" and the run reported 0 survivors for a
+reason that was an artefact. Re-run against raw XML, 1 paper survives the
+automated screen. The funnel above is the corrected one. `is_subject()` was
+then checked for over-rejection and has none: no paper whose title names the
+drug is rejected by it.
+
+**The one survivor exposed the real defect.** PMC6348461 passed every check
+and is unusable: *"intravenous placebo and subcutaneous sumatriptan 12 mg …
+intravenous erenumab 140 mg and subcutaneous sumatriptan"*. The paper is
+full of IV language, all of it belonging to erenumab and the placebo, and
+the drug we wanted went in subcutaneously.
+
+`route_flag()` counts routes across a whole paper, which is right for a
+single-drug study and wrong for a combination one. **This is D-053's bug one
+level up** — there, a paper genuinely about phenytoin carried a figure
+plotting warfarin, and the fix was `caption_names_drug()`. A paper-level
+property is not a drug-level one, and this project has now been bitten by
+that twice.
+
+**Added.** `route_for_drug(text, drug)`, which counts route words only
+within 25 characters of a mention of the drug. Measured on four papers: 18,
+25 and 30 separate them, 40 does not, because at 40 sumatriptan reaches the
+erenumab arm's "intravenous".
+
+**It is advisory and deliberately not wired into `screen()`.** On those four
+papers the sumatriptan margin is one hit, 5 against 6. A rule that close is
+worth reading, not worth obeying: it prints both counts and the curator
+reads the Methods. `route_flag()` keeps the rejecting.
+
+**Consequence.** Three curated curves stand. Fifteen compounds remain untried
+with at least one IV paper, and nothing in this sweep suggests they are
+richer than the twelve just worked. **Across D-058 and D-059 the measured
+yield is 0 usable curves from 21 compounds and 81 papers.** The three we hold
+were found before either screen existed, which is itself evidence that the
+open-access pool was thin from the start rather than badly searched.
+
+---
+
 ## Template for new entries
 
 ```
