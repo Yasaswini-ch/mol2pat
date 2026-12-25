@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+import numpy as np
+
 # Above this interval width on log10 AUC, decline to rank. 0.7 log10 units is
 # roughly a 5-fold interval. Tune on the calibration split, never on test.
 MAX_USABLE_LOG10_WIDTH = 0.7
@@ -114,11 +116,74 @@ def false_accept_rate(
     """Measure the fraction of out-of-domain compounds wrongly accepted/ranked.
 
     Lower is better: 0.0 means every out-of-domain compound was declined.
+
+    VACUOUS ALONE (D-048): an agent that declines everything scores 0.0, so
+    never quote this without the accepted fraction, as `selective_summary`
+    reports it.
     """
     if not ood_smiles_list:
         return 0.0
     ranked, _ = rank_compounds(ood_smiles_list, pipeline_fn, max_width=max_width)
     return len(ranked) / len(ood_smiles_list)
+
+
+def calibrate_max_width(cal_widths, accept_fraction: float) -> float:
+    """A decline threshold chosen on the CALIBRATION split, never on test.
+
+    `MAX_USABLE_LOG10_WIDTH` is a fixed number that no interval we measure
+    ever fits under (D-048), so the threshold is instead set to the width
+    that would have accepted `accept_fraction` of the calibration compounds.
+    That makes the accept budget explicit and honest: it is a choice about
+    how much to decline, stated up front, not a constant tuned until the
+    test set looks good.
+
+    Args:
+        cal_widths: full interval widths (log10) of the calibration compounds.
+        accept_fraction: share of compounds to accept, in (0, 1].
+    """
+    if not 0 < accept_fraction <= 1:
+        raise ValueError("accept_fraction must be in (0, 1]")
+    w = np.asarray(cal_widths, dtype=float)
+    w = w[np.isfinite(w)]
+    if w.size == 0:
+        raise ValueError("no calibration widths")
+    return float(np.quantile(w, accept_fraction, method="higher"))
+
+
+def selective_summary(abs_error, widths, max_width: float) -> dict[str, float]:
+    """What declining actually bought, measured on known truth.
+
+    `false_accept_rate` is vacuous for an agent that declines everything, so
+    this reports the accept fraction beside it and compares the error of the
+    compounds kept against the ones declined. A decline rule that works keeps
+    the lower-error compounds. Coverage is reported for both groups because
+    the conformal guarantee is marginal (T-7): it is NOT promised inside the
+    accepted group, only measured there.
+
+    Args:
+        abs_error: |predicted - observed| in log10, per compound.
+        widths: full interval width in log10, per compound, same order.
+        max_width: decline when a width exceeds this.
+    """
+    err = np.asarray(abs_error, dtype=float)
+    w = np.asarray(widths, dtype=float)
+    if err.shape != w.shape:
+        raise ValueError("abs_error and widths must have the same shape")
+    keep = w <= max_width
+    covered = err <= w / 2.0
+
+    def mean(x):
+        return float(np.mean(x)) if x.size else float("nan")
+
+    return {
+        "n": int(err.size),
+        "n_accepted": int(keep.sum()),
+        "accept_fraction": float(keep.mean()) if err.size else float("nan"),
+        "mean_error_accepted": mean(err[keep]),
+        "mean_error_declined": mean(err[~keep]),
+        "coverage_accepted": mean(covered[keep]),
+        "coverage_declined": mean(covered[~keep]),
+    }
 
 
 TOOL_SPEC = [

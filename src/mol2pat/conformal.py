@@ -115,6 +115,22 @@ def normalised_conformal_quantile(cal_residuals, cal_sigma, alpha: float) -> flo
     return conformal_quantile(r / floor, alpha)
 
 
+def normalised_halfwidth(q: float, sigma, floor: float = 1e-6) -> np.ndarray:
+    """Per-compound half-width from a normalised quantile (D-048).
+
+    `q` is the value returned by `normalised_conformal_quantile`; `sigma` is
+    each compound's own difficulty estimate, on the same scale as the
+    `cal_sigma` used to get `q`. The floor MUST match the one inside
+    `normalised_conformal_quantile`, or the marginal guarantee no longer
+    transfers to the widths reported here.
+
+    Unlike `conformal_quantile`, this returns one width PER COMPOUND, which is
+    what lets a downstream threshold discriminate: with a single shared width
+    any threshold accepts everything or declines everything.
+    """
+    return float(q) * np.maximum(np.asarray(sigma, dtype=float), floor)
+
+
 def empirical_coverage(lo, hi, observed) -> float:
     """Fraction of observations falling inside their interval."""
     lo = np.asarray(lo, dtype=float)
