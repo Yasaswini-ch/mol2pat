@@ -176,17 +176,38 @@ def direct_label(axis, x, y, text: str, above: bool) -> None:
 GENERATED = ("results", "studies")
 
 
-def provenance(output_dir: Path | None = None) -> tuple[str, bool]:
-    """The commit that produced a result, and whether the code was dirty.
+def provenance(output_dir: Path | None = None,
+               depends_on: tuple[str, ...] | None = None) -> tuple[str, bool]:
+    """The commit that produced a result, and whether its inputs were dirty.
 
     CLAUDE.md section 8: a number without a hash is not a result.
+
+    `depends_on`, when given, names the paths whose state can change this
+    result's numbers - its own script, the modules it imports, the data and
+    models it reads. Left out, the whole tree is checked, which is the safe
+    default and stays the behaviour for every caller that does not opt in.
+
+    **Why a study may narrow it (D-061).** The default marks a result dirty
+    when ANY file in the repository is uncommitted, including work that
+    cannot reach it - a frontend bundle, another member's half-finished
+    script. On a four-person repository that is most of the time, so no study
+    could ever be stamped while anyone was mid-change, and the rule that
+    makes a hash mean something would instead stop results existing.
+
+    Narrowing it is more precise, not weaker: the hash still names the whole
+    snapshot, and the flag now answers the question it was always meant to -
+    is anything that FEEDS this number uncommitted. A study that narrows it
+    must name its inputs honestly; the list is in the script, in the open,
+    and if it omits a real input the flag lies, so review it as carefully as
+    the numbers.
     """
     commit = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True
     ).stdout.strip() or "UNKNOWN"
+    paths = list(depends_on) if depends_on else ["."]
     dirty = bool(
         subprocess.run(
-            ["git", "status", "--porcelain", "--", "."]
+            ["git", "status", "--porcelain", "--"] + paths
             + [f":(exclude){d}" for d in GENERATED],
             capture_output=True, text=True,
         ).stdout.strip()

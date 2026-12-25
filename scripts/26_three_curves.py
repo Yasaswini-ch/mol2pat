@@ -47,6 +47,17 @@ from mol2pat.predict import predict_batch  # noqa: E402
 
 OUT = Path("studies/three_curves")
 MODEL = "models/baseline_rf_splits_scaffold_balanced.joblib"
+# What can change these numbers, and nothing else (D-061). Everything this
+# study reads is here: its own code, the package, the split of record, the
+# curated curves and endpoints, and the forest it predicts with.
+DEPENDS_ON = (
+    "scripts/26_three_curves.py",
+    "scripts/_report.py",
+    "src/mol2pat",
+    "data/splits_scaffold_balanced",
+    "data/profiles",
+    MODEL,
+)
 LEVELS = (0.05, 0.10, 0.20, 0.30)
 NG_PER_MG = 1000.0
 # Diclofenac's "infusion" is a 5-second push, 0.083 min. That is a bolus in
@@ -142,7 +153,7 @@ def main() -> int:
         inside[a] = hits
 
     frame.to_csv(OUT / "comparison.csv", index=False)
-    commit, dirty = provenance(OUT)
+    commit, dirty = provenance(OUT, depends_on=DEPENDS_ON)
     flag = " **(dirty tree: not a reportable result)**" if dirty else ""
 
     lines = [

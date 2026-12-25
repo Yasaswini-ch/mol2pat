@@ -3283,6 +3283,40 @@ curation bottleneck is the open-access IV single-dose adult pool itself.
 
 ---
 
+## D-061 · A result is dirty when ITS OWN inputs are uncommitted, not when anything in the repo is
+**Date** 2026-12-25 · **Status** adopted · **By** P1
+
+`provenance()` ran `git status --porcelain -- .`, so a study was stamped
+dirty when **any** file in the repository was uncommitted. The three-curve
+study (D-?, `studies/three_curves/`) could not be stamped at all: the tree
+held a frontend bundle and `scripts/25_build_frontend.py` mid-change, none of
+which can reach a number in that study.
+
+That is not a conservative rule, it is a broken one. On a four-person
+repository someone is mid-change almost always, so the rule meant to make a
+hash mean something would instead stop results existing - and the way out
+would be to commit other people's unfinished work into a results commit,
+which is exactly the mistake made in `a7eae98`.
+
+**Changed.** `provenance(output_dir, depends_on=...)` takes the paths whose
+state can change this result: its own script, `_report.py`, the package, the
+split of record, the curated data, the model. The default is unchanged and
+still checks the whole tree, so no existing caller is loosened by this.
+
+**This is more precise, not weaker.** The hash still names the whole
+snapshot. The flag now answers the question it was always meant to: is
+anything that FEEDS this number uncommitted. A study that leaves a real input
+out of its list makes the flag lie, so the list belongs in the script, in the
+open, reviewed as carefully as the numbers. A test asserts that the
+three-curve study at least names its own script, the package and the model,
+since a study omitting its own code would report clean while being edited.
+
+**Consequence.** `studies/three_curves/` is now stamped at a real commit.
+Anyone adding a study either names its inputs or gets the whole-tree default;
+both are honest, and the narrow one has to be argued for in the script.
+
+---
+
 ## Template for new entries
 
 ```
