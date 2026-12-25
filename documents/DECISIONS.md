@@ -3078,9 +3078,17 @@ compounds is still unmeasured: D-030 leaves "out of domain" with no
 operational definition. `MAX_USABLE_LOG10_WIDTH = 0.7` is left in place but
 nothing fits under it; the budget threshold replaces it for this analysis.
 
-**Consequence.** The code is committed at `01ca532`, but the study was run on a
-dirty tree, so its numbers carry no clean hash and are not reportable until
-rerun on a clean one.
+**Consequence.** Rerun on a clean tree at `48dac6c`, and the table above is
+what it produced, so these numbers are reportable. The agent is no longer
+all-or-nothing: at a 50% accept budget it keeps 117 of 183 clearance
+compounds at mean error 0.350 and declines the rest at 0.473, so the ranking
+is doing real work.
+
+**What this does NOT settle.** The spread is a weak estimate (+0.307 on
+test, +0.12 on calib for clearance), the accepted group's coverage is
+measured and not promised (T-7), and the false-accept rate still has no
+operational definition of out-of-domain. The §6 change stays unratified
+until P2 signs it.
 
 ---
 
