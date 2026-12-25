@@ -427,9 +427,128 @@
     });
   }
 
+
+  /* Round hour ticks. Dividing the range into five equal parts gives
+   * labels like 1.1 and 3.2, which nobody reads as a time. */
+  function niceTicks(max) {
+    var raw = max / 5;
+    var magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * magnitude; })
+      .filter(function (candidate) { return candidate >= raw; })[0] || magnitude * 10;
+    var out = [];
+    for (var t = 0; t <= max + 1e-9; t += step) {
+      out.push(Math.round(t * 1000) / 1000);
+    }
+    return out;
+  }
+
+  /* Predicted curve against the points it is predicting.
+   *
+   * The measured marks are the only independent truth on this page, so
+   * they are drawn last, largest, and in the darkest ink: nothing should
+   * read as more authoritative than the measurement.
+   *
+   * There is deliberately no band around the line. The calibrated interval
+   * attaches to AUC and is drawn on the endpoint beside the plot (I-1); a
+   * ribbon hugging C(t) would assert a guarantee this project does not
+   * have, and would look exactly like one that does.
+   */
+  function measuredCurve(svg, spec) {
+    if (!svg) return;
+    clear(svg);
+    var pad = { left: 58, right: 20, top: 18, bottom: 42 };
+    var f = frame(svg, pad);
+
+    var values = []
+      .concat(spec.predicted.map(function (p) { return p[1]; }))
+      .concat(spec.lombardo.map(function (p) { return p[1]; }))
+      .concat(spec.measured.map(function (p) { return p[1]; }))
+      .filter(function (v) { return v > 0 && isFinite(v); });
+    var top = Math.log10(Math.max.apply(null, values)) + 0.14;
+    var floor = Math.log10(Math.min.apply(null, values)) - 0.18;
+    if (top - floor < 1.2) { floor = top - 1.2; }
+
+    var tMax = spec.measured[spec.measured.length - 1][0] * 1.06;
+    var x = linear(0, tMax, f.x0, f.x1);
+    var y = linear(floor, top, f.y1, f.y0);
+
+    var grid = el('g', { class: 'grid' });
+    decades(floor, top).forEach(function (e) {
+      grid.appendChild(el('line', {
+        x1: f.x0, x2: f.x1, y1: y(e), y2: y(e),
+        stroke: INK.grid, 'stroke-width': 1
+      }));
+      grid.appendChild(el('text', {
+        x: f.x0 - 9, y: y(e) + 3.5, 'text-anchor': 'end', class: 'tick'
+      }, siLabel(e)));
+    });
+    svg.appendChild(grid);
+
+    var axes = el('g', { class: 'grid' });
+    niceTicks(tMax).forEach(function (t) {
+      axes.appendChild(el('text', {
+        x: x(t), y: f.y1 + 20, 'text-anchor': 'middle', class: 'tick'
+      }, String(t)));
+    });
+    axes.appendChild(el('text', {
+      x: (f.x0 + f.x1) / 2, y: f.y1 + 36, 'text-anchor': 'middle',
+      class: 'axis-title'
+    }, 'hours after dose'));
+    axes.appendChild(el('text', {
+      x: 12, y: (f.y0 + f.y1) / 2, 'text-anchor': 'middle',
+      class: 'axis-title',
+      transform: 'rotate(-90 12 ' + ((f.y0 + f.y1) / 2) + ')'
+    }, 'ng/mL'));
+    svg.appendChild(axes);
+
+    function path(points) {
+      return points
+        .filter(function (p) { return p[1] > 0 && p[0] <= tMax; })
+        .map(function (p, i) {
+          return (i ? 'L' : 'M') + x(p[0]).toFixed(2) + ' ' +
+                 y(Math.max(floor, Math.log10(p[1]))).toFixed(2);
+        })
+        .join(' ');
+    }
+
+    /* What the curve would be with the measured parameters rather than the
+     * predicted ones - the ceiling this model is working towards. */
+    svg.appendChild(el('path', {
+      d: path(spec.lombardo), fill: 'none', stroke: INK.assumed,
+      'stroke-width': 1.5, 'stroke-dasharray': '5 4', opacity: 0.9
+    }));
+    svg.appendChild(el('path', {
+      d: path(spec.predicted), fill: 'none', stroke: INK.series,
+      'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+    }));
+
+    var tip = spec.tip;
+    spec.measured.forEach(function (point) {
+      if (!(point[1] > 0)) return;
+      var cx = x(point[0]);
+      var cy = y(Math.max(floor, Math.log10(point[1])));
+      /* A surface ring so a mark stays legible where it sits on the line. */
+      svg.appendChild(el('circle', {
+        cx: cx, cy: cy, r: 4.5, fill: INK.observed,
+        stroke: '#FFFFFF', 'stroke-width': 2
+      }));
+      if (!tip) return;
+      var hit = el('circle', { cx: cx, cy: cy, r: 12, fill: 'transparent' });
+      hit.style.cursor = 'crosshair';
+      hit.addEventListener('mouseenter', function (event) {
+        tip.show(event,
+          point[1].toLocaleString() + ' ng/mL',
+          'measured at ' + point[0] + ' h');
+      });
+      hit.addEventListener('mouseleave', function () { tip.hide(); });
+      svg.appendChild(hit);
+    });
+  }
+
   global.Charts = {
     tooltip: tooltip,
     curvePlot: curvePlot,
+    measuredCurve: measuredCurve,
     exposureColumn: exposureColumn,
     scatter: scatter,
     calibration: calibration,

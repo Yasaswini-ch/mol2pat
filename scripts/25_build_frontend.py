@@ -48,7 +48,8 @@ from _report import ALPHAS, VARIANTS, collect, provenance  # noqa: E402
 
 from mol2pat.conformal import conformal_quantile  # noqa: E402
 from mol2pat.predict import TARGETS, morgan_fingerprint, predict_batch  # noqa: E402
-from mol2pat.simulate import auc_iv, cmax_iv  # noqa: E402
+from mol2pat.simulate import auc_iv, cmax_iv, simulate  # noqa: E402
+from mol2pat.evaluate import trapezoid_auc  # noqa: E402
 from mol2pat.evaluate import LITERATURE  # noqa: E402
 from mol2pat.types import REFERENCE_DOSE_MG_PER_KG  # noqa: E402
 
@@ -282,6 +283,147 @@ def choose_rack(rows: list[dict]) -> list[str]:
     return [r["inchikey"] for r in chosen]
 
 
+# The three curated human curves. Every other number on the page takes its
+# truth from Lombardo, the database the model trains on - disjoint by
+# InChIKey, so not leakage, but the same measurement tradition. These three
+# are measured in patients in published trials, and are the only
+# independent truth the project holds (D-034, studies/three_curves).
+#
+# The arithmetic below is scripts/26_three_curves.py's, deliberately: that
+# script owns this comparison and the page must not invent a second answer
+# to it. main() checks what it computes here against that study's committed
+# comparison.csv and refuses to write a bundle that disagrees.
+#
+# Two traps decide these numbers and both are visible on the page.
+# T-2: a digitised curve gives AUC(0->t_last) while the analytic prediction
+# runs to infinity, so where the paper reports no AUC the prediction is
+# truncated to the curve's own last sample. T-3: one compartment
+# under-predicts Cmax, and an infusion has no bolus Cmax at all, so Cmax is
+# compared only where the study gave a bolus.
+CURVES = {
+    "DDLIGBOFAVUZHB-UHFFFAOYSA-N": ("Midazolam", "PILOT_midazolam.csv"),
+    "AOJJSUZBOXZQNB-TZSSRYMLSA-N": ("Doxorubicin", "PILOT_doxorubicin.csv"),
+    "DCOPUUMXTXDBNB-UHFFFAOYSA-N": ("Diclofenac", "PILOT_diclofenac.csv"),
+}
+BOLUS_MAX_MIN = 0.5
+NG_PER_MG = 1000.0
+CURVE_POINTS = 110
+
+
+def _auc_to(cl_log10: float, vdss_log10: float, dose: float,
+            t_last: float | None) -> float:
+    """Analytic AUC, truncated to t_last when the observation is (T-2)."""
+    cl = 10.0 ** cl_log10
+    auc_inf = dose / cl * NG_PER_MG
+    if t_last is None:
+        return auc_inf
+    k = cl / (10.0 ** vdss_log10)
+    return auc_inf * (1.0 - np.exp(-k * t_last))
+
+
+def measured_curves(splits: Path, model: Path, quantiles: dict) -> list[dict]:
+    """Predicted curves drawn against the points they are predicting.
+
+    The curve itself is simulated here rather than in the browser because
+    two of the three are 15-minute infusions, and the page's pk.js knows
+    only the bolus form. Sending the points keeps the infusion arithmetic
+    in simulate.py, where it is tested, instead of adding a second copy of
+    it to the frontend.
+    """
+    test = pd.read_csv(splits / "test.csv").set_index("inchikey")
+    reported = pd.read_csv(
+        "data/profiles/PILOT_endpoints.csv").set_index("inchikey")
+    out = []
+    for key, (name, pilot) in CURVES.items():
+        if key not in test.index:
+            raise SystemExit(f"{name} is not in the test split - I-3 (D-034)")
+        curve = pd.read_csv(Path("data/profiles") / pilot).sort_values("time_h")
+        dose = float(curve["dose_mg_kg"].iloc[0])
+        infusion = float(curve["infusion_min"].iloc[0])
+        times = curve["time_h"].to_numpy(float)
+        conc = curve["conc_ng_ml"].to_numpy(float)
+
+        predicted = predict_batch([test.loc[key, "smiles"]], model)
+        cl_p = float(predicted["cl"]["point"][0])
+        v_p = float(predicted["vdss"]["point"][0])
+        cl_l = float(test.loc[key, "cl_log10"])
+        v_l = float(test.loc[key, "vdss_log10"])
+
+        if key in reported.index:
+            auc_obs = float(reported.loc[key, "auc_ng_h_ml"])
+            basis = str(reported.loc[key, "auc_basis"])
+            t_last = None if basis == "0-inf" else float(times.max())
+            truth = "reported in the paper"
+        else:
+            auc_obs = float(trapezoid_auc(times, conc))
+            basis = f"0-{times.max():g}h"
+            t_last = float(times.max())
+            truth = "trapezoid on the digitised curve"
+
+        # A dense grid for the line, from the first sample to a little past
+        # the last, log-spaced because the page plots concentration on a
+        # log axis and a linear grid wastes its resolution on the tail.
+        grid = np.geomspace(max(times.min() * 0.6, 1e-3),
+                            times.max() * 1.08, CURVE_POINTS)
+        predicted_curve = simulate(10.0 ** cl_p, 10.0 ** v_p, dose, grid, infusion)
+        lombardo_curve = simulate(10.0 ** cl_l, 10.0 ** v_l, dose, grid, infusion)
+
+        auc_pred = _auc_to(cl_p, v_p, dose, t_last)
+        bolus = infusion <= BOLUS_MAX_MIN
+        half = quantiles["cl"]
+        out.append({
+            "inchikey": key,
+            "name": name,
+            "dose_mg_kg": _round(dose),
+            "infusion_min": _round(infusion),
+            "bolus": bool(bolus),
+            "times": [_round(t, 4) for t in times],
+            "conc": [_round(c, 3) for c in conc],
+            "grid": [_round(t, 4) for t in grid],
+            "predicted": [_round(c, 4) for c in predicted_curve],
+            "lombardo": [_round(c, 4) for c in lombardo_curve],
+            "auc_basis": basis,
+            "auc_truth_source": truth,
+            "auc_pred": _round(auc_pred, 1),
+            "auc_obs": _round(auc_obs, 1),
+            "auc_lombardo": _round(_auc_to(cl_l, v_l, dose, t_last), 1),
+            # The calibrated interval belongs on the endpoint, never as a
+            # ribbon around the curve (I-1).
+            "auc_lo": _round(10.0 ** (np.log10(auc_pred) - half), 1),
+            "auc_hi": _round(10.0 ** (np.log10(auc_pred) + half), 1),
+            "fold_model": _round(auc_pred / auc_obs, 2),
+            "fold_lombardo": _round(_auc_to(cl_l, v_l, dose, t_last) / auc_obs, 2),
+            "cmax_pred": _round(dose / (10.0 ** v_p) * NG_PER_MG, 1) if bolus else None,
+            "cmax_obs": _round(float(conc.max()), 1) if bolus else None,
+            "source": str(curve["source"].iloc[0]),
+        })
+    return out
+
+
+def check_curves(rows: list[dict], path: Path, tolerance: float = 0.02) -> None:
+    """Refuse to disagree with the study that owns this comparison."""
+    if not path.exists():
+        print(f"  note: {path} not built; curve agreement unchecked")
+        return
+    committed = pd.read_csv(path).set_index("name")
+    for row in rows:
+        if row["name"] not in committed.index:
+            raise SystemExit(f"{row['name']} missing from {path}")
+        theirs = committed.loc[row["name"]]
+        for field in ("auc_pred", "auc_observed", "fold_model"):
+            mine = row[field.replace("auc_observed", "auc_obs")]
+            if pd.isna(theirs[field]):
+                continue
+            if abs(mine - float(theirs[field])) > tolerance * max(
+                    1.0, abs(float(theirs[field]))):
+                raise SystemExit(
+                    f"{row['name']} {field}: page {mine} vs "
+                    f"studies/ {theirs[field]} - the page and the study "
+                    f"disagree; fix before publishing")
+        print(f"  ok   {row['name']}: predicted/observed "
+              f"{row['fold_model']:.2f} matches studies/three_curves")
+
+
 def study_rows(path: Path, **filters) -> list[dict]:
     """Pass a study CSV through, optionally filtered, as JSON-safe rows."""
     if not path.exists():
@@ -369,10 +511,14 @@ def main() -> int:
         "ood_by_similarity": study_rows(
             STUDIES / "ood_degradation" / "coverage_by_similarity.csv"
         ),
+        "curves": [],
         "error_predictors": (
             study_rows(STUDIES / "ood_degradation" / "error_predictors.csv") or [{}]
         )[0],
     }
+
+    bundle["curves"] = measured_curves(splits, model, quantiles)
+    check_curves(bundle["curves"], STUDIES / "three_curves" / "comparison.csv")
 
     rows = compound_rows(splits, model, quantiles)
     bundle["compounds"] = rows

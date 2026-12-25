@@ -19,6 +19,7 @@
     <nav class="tabs" aria-label="Sections">
       <a href="#method">Method</a>
       <a href="#bench">Bench</a>
+      <a href="#curves">Curves</a>
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
       <a href="#rosetta">Plain terms</a>
@@ -128,6 +129,27 @@
       <div class="carousel" role="group" aria-label="Choose a compound">
         <div class="track" id="rack"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="curves" class="curves">
+    <div class="section-head">
+      <span class="pill">measured in people</span>
+      <h2>Three curves the model <em>has never seen</em></h2>
+      <p>Every other number on this page takes its truth from Lombardo &mdash; the same database the model trains on. Different compounds, disjoint by InChIKey, so it is not leakage, but it is the same measurement tradition, and a model can agree with a database for reasons that have nothing to do with patients. These three are measured in people, in published trials. They are the only independent truth the project holds.</p>
+    </div>
+
+    <div class="legend" role="list">
+      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><circle cx="13" cy="6" r="4.5" fill="#0C224A" stroke="#fff" stroke-width="2"/></svg>measured in patients</span>
+      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#3B7DD8" stroke-width="2"/></svg>predicted from structure</span>
+      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#9FB0C0" stroke-width="1.5" stroke-dasharray="5 4"/></svg>with measured CL and V</span>
+    </div>
+
+    <div class="curve-grid" id="curve-grid"></div>
+
+    <div class="caveat">
+      <h3>What these three cannot tell you</h3>
+      <ul id="curve-caveats"></ul>
     </div>
   </section>
 

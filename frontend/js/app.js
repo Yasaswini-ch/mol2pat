@@ -385,6 +385,100 @@ why(t) + '</div>';
     }
   })();
 
+  /* ---- the three measured curves ------------------------------------ */
+
+  (function curves() {
+    var grid = $('curve-grid');
+    if (!grid || !B.curves || !B.curves.length) return;
+    var tip = Charts.tooltip(document.body);
+
+    B.curves.forEach(function (c) {
+      var card = document.createElement('article');
+      card.className = 'curve-card';
+
+      var route = c.bolus
+        ? 'IV bolus'
+        : c.infusion_min + ' min infusion';
+      /* Predicted over measured, as a fold. 1.00 is exact. */
+      var fold = c.fold_model;
+      var verdict = fold >= 0.5 && fold <= 2.0
+        ? 'within 2-fold'
+        : 'outside 2-fold';
+
+      card.innerHTML =
+        '<header class="curve-head">' +
+        '<h3>' + c.name + '</h3>' +
+        '<span class="curve-dose">' + c.dose_mg_kg + ' mg/kg &middot; ' + route + '</span>' +
+        '</header>' +
+        '<svg class="curve-plot" viewBox="0 0 360 230" role="img" aria-label="' +
+        c.name + ': predicted curve against measured points"></svg>' +
+        '<dl class="curve-figures">' +
+        '<div><dt>predicted AUC</dt><dd>' + fmt(c.auc_pred) + '</dd></div>' +
+        '<div><dt>measured AUC</dt><dd class="is-truth">' + fmt(c.auc_obs) + '</dd></div>' +
+        '<div><dt>fold error</dt><dd>&times;' + fold.toFixed(2) +
+        ' <span class="curve-verdict">' + verdict + '</span></dd></div>' +
+        '</dl>' +
+        '<p class="curve-basis">AUC on a <b>' + c.auc_basis + '</b> basis, ' +
+        c.auc_truth_source + '. The 90% interval runs ' + fmt(c.auc_lo) +
+        ' to ' + fmt(c.auc_hi) + ' ng&middot;h/mL' +
+        (c.auc_obs >= c.auc_lo && c.auc_obs <= c.auc_hi
+          ? ', and the measurement falls inside it.'
+          : ', and the measurement falls outside it.') +
+        '</p>' +
+        (c.cmax_pred
+          ? '<p class="curve-note">Cmax predicted ' + fmt(c.cmax_pred) +
+            ' against ' + fmt(c.cmax_obs) + ' ng/mL measured, out by &times;' +
+            (c.cmax_pred / c.cmax_obs).toFixed(2) +
+            '. One compartment under-predicts the peak of a drug that ' +
+            'distributes in two, which is a known limit of the simulator ' +
+            'rather than of the prediction.</p>'
+          : '');
+
+      grid.appendChild(card);
+
+      Charts.measuredCurve(card.querySelector('.curve-plot'), {
+        measured: zip(c.times, c.conc),
+        predicted: zip(c.grid, c.predicted),
+        lombardo: zip(c.grid, c.lombardo),
+        tip: tip
+      });
+    });
+
+    /* The limits, written from the data rather than asserted. */
+    var names = B.curves.map(function (c) { return c.name; });
+    var bases = B.curves.map(function (c) { return c.auc_basis; });
+    var distinct = bases.filter(function (b, i) { return bases.indexOf(b) === i; });
+    var caveats = [
+      '<b>Three is not a coverage experiment.</b> ' + names.join(', ') +
+      ' are three compounds. The 91.8% coverage reported above rests on ' +
+      B.coverage.cl[1].n + ' compounds against Lombardo; these three test ' +
+      'something different and smaller &mdash; whether the model agrees with ' +
+      'patients at all.',
+      '<b>The curves are digitised by eye</b> from published figures, ' +
+      'accurate to roughly 10&ndash;15%, and are marked PILOT in the ' +
+      'repository rather than curated. A fold error of 1.08 and one of ' +
+      '1.00 are not meaningfully different at that precision.',
+      '<b>The AUC basis is not the same for all three</b> (' +
+      distinct.join(', ') + '). A digitised curve gives you area up to its ' +
+      'last sample, while the prediction runs to infinity, so where the ' +
+      'paper reported no AUC the prediction is truncated to the curve\'s own ' +
+      'last time point. Comparing the two directly would overstate the error ' +
+      '&mdash; for midazolam, by about a factor of two.',
+      '<b>All three sit in the test split</b>, so none was trained or ' +
+      'calibrated on. That is the one thing here that is beyond doubt.'
+    ];
+    $('curve-caveats').innerHTML = caveats.map(function (c) {
+      return '<li>' + c + '</li>';
+    }).join('');
+
+    function zip(a, b) {
+      return a.map(function (v, i) { return [v, b[i]]; });
+    }
+    function fmt(v) {
+      return v >= 1000 ? Math.round(v).toLocaleString() : sig(v, 3);
+    }
+  })();
+
   /* ---- method: five stages, each tied to real numbers --------------- */
 
   var STAGES = [
