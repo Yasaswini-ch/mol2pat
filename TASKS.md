@@ -376,6 +376,6 @@ and plenty for one person.
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E
       interface, so both leads
-- [ ] **D-056 — may `endpoints.csv` join §6, and should the evaluation
+- [x] **D-056 — may `endpoints.csv` join §6, and should the evaluation
       prefer a reported endpoint over a digitised one?** Drafted as working
       code with 19 tests and read by nothing. Both leads
