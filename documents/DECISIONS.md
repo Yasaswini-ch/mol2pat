@@ -2277,8 +2277,8 @@ Three tests pin it, including the absent-compound case that was wrong.
 ---
 
 ## D-048 · The agent declines everything, and the reason is structural
-**Date** 2026-12-22 · **Status** open · **By** P1
-· Raised against P2's Track E work (`c61603a`), which is sound
+**Date** 2026-12-22 · **Status** accepted (both leads) · **By** P1
+· Raised against P2's Track E work (`c61603a`), which is sound . **P2 sign-off: Approved by Divya (P2), 26 Dec 2026**
 
 **P2 has started.** `agent.py` now has `should_decline`, `rank_compounds` and
 `false_accept_rate` with four tests, `anthropic==0.40.0` is pinned, and D-026
@@ -2943,8 +2943,8 @@ reported endpoint, so it is the closer match to what we actually claim.
 ---
 
 ## D-056 · PROPOSED: record reported endpoints beside the curves
-**Date** 2026-12-22 · **Status** proposed, awaiting P2 · **By** P1
-· **P2 sign-off: _outstanding_**
+**Date** 2026-12-22 · **Status** accepted (both leads) · **By** P1
+· **P2 sign-off: Approved by Divya (P2), 26 Dec 2026**
 
 A §6 change, so it is not mine to make alone. Drafted as working code so it
 can be reviewed rather than imagined. **Nothing in the project reads it**:
