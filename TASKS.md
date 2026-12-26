@@ -219,7 +219,7 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       The spread is a usable but weak estimate (calib clearance only
       +0.12); a stronger one is open research. A negative result here is still a result, and the
       constant-versus-normalised comparison is already a planned finding
-- [ ] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
+- [x] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
       join §6, and should the evaluation prefer an endpoint a paper reports
       over one derived from a figure? Implemented, tested and wired into
       nothing pending this. Measured stake: deriving AUC from diclofenac's
@@ -372,7 +372,7 @@ and plenty for one person.
       P2's sign-off is outstanding and recorded as such
 - [ ] ~~D-020~~ superseded by the line above. Decide before
       any result is reported against them. Still cheap today
-- [ ] **D-048 — must `conformal.py` expose per-compound interval widths?**
+- [x] **D-048 — must `conformal.py` expose per-compound interval widths?**
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E
       interface, so both leads
