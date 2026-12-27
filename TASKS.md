@@ -299,8 +299,20 @@ and plenty for one person.
       in its own table needs no readable figure at all.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
-- [ ] Curate and sign off ONE pilot curve before doing the rest, to shake
-      out the format and the traps on a single compound.
+- [x] Curate and sign off ONE pilot curve before doing the rest, to shake
+      out the format and the traps on a single compound. **Done — three
+      stand**, and they are now at the contract paths rather than in
+      `PILOT_*.csv`: `data/profiles/profiles.csv` (midazolam, doxorubicin,
+      diclofenac, 35 points) and `data/profiles/endpoints.csv` (diclofenac
+      and doxorubicin, re-read from their source tables by
+      `scripts/27_verify_endpoints.py`). Checkers 06 and 07 pass with no
+      errors; the two warnings that remain are doxorubicin's T-3 first
+      point, which the checker says to keep, and midazolam's missing
+      subject count, which is real. Doxorubicin's 15-minute infusion turned
+      out to be STATED in the paper, not assumed — D-049's note on that is
+      wrong and D-062 corrects it. One thing is open in D-062: the
+      doxorubicin dose uses the pooled Table 1 means (1.796 mg/kg) where
+      Part A's own give 1.746, 2.9% lower, which moves a reported number.
       **Not phenacetin.** `example_phenacetin.csv` is a FORMAT example only:
       it was curated against v1, where phenacetin is a test compound, and
       under the adopted split it is a TRAINING compound, so putting it in
