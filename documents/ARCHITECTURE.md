@@ -193,8 +193,9 @@ compound may sit in train or calib.
 
 `endpoints.py` is newer. It lets an evaluation use the summary numbers a
 paper *states* (AUC, Cmax in its own table) instead of values derived from a
-digitised figure. It is **proposed, not adopted**: implemented, 19 tests,
-read by nothing, pending a second-lead sign-off (D-056).
+digitised figure. It is **adopted but read by nothing**: implemented, 19
+tests, and signed off by P2 on 26 Dec 2026 (D-056). The sign-off permits an
+evaluation to use it; no evaluation does yet.
 
 ---
 

@@ -85,7 +85,7 @@ def auc_to(cl_log10: float, vdss_log10: float, dose: float,
 
 def compare() -> pd.DataFrame:
     test = pd.read_csv(SPLITS_OF_RECORD / "test.csv").set_index("inchikey")
-    reported = pd.read_csv("data/profiles/PILOT_endpoints.csv").set_index("inchikey")
+    reported = pd.read_csv("data/profiles/endpoints.csv").set_index("inchikey")
     rows = []
     for key, (name, pilot) in CURVES.items():
         if key not in test.index:

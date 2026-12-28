@@ -224,7 +224,9 @@ can never falsely accept.
 **Nothing is known to predict difficulty** (3.3), which is what a per-compound
 width would need.
 
-**`endpoints.py` is read by nothing**, pending the D-056 sign-off.
+**`endpoints.py` is read by nothing.** D-056 was signed off by P2 on
+26 Dec 2026, so this is no longer waiting on a decision — it is waiting on
+the work.
 
 ---
 
