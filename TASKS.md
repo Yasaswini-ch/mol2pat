@@ -418,6 +418,30 @@ and plenty for one person.
 
 ## Integration · everyone, driven by the integration owner
 
+- [ ] **Every `make` target except `make test` fails on a clean clone.** The
+      Makefile runs the scripts as `python scripts/NN_x.py` with no
+      `PYTHONPATH`, and the package is never installed - there is no
+      `pip install -e .` and no `pyproject.toml`. So `make data`,
+      `make baseline`, `make results`, `make study`, `make frontend` and
+      `make pipeline` all stop at
+      `ModuleNotFoundError: No module named 'mol2pat'`. Only `make test`
+      works, and only because `pytest.ini` sets `pythonpath = src`.
+
+      This is the documented workflow not working as written: README's quick
+      start says `make data`, and the handover checklist's "P2 has run the
+      full pipeline alone, twice, from a clean clone" cannot be ticked while
+      it stands. The fix is one line - `PYTHONPATH=src` on the recipes, or a
+      `pyproject.toml` and an editable install, which would also fix running
+      a script by hand. Found 28 Dec by P4, who worked around it with
+      `PYTHONPATH=src` on every invocation.
+
+      **Also: `make baseline` fits the same model twice.** Both of its lines
+      resolve to `data/splits_scaffold_balanced` - the bare call defaults to
+      `SPLITS_OF_RECORD`, which IS that directory - so it writes
+      `baseline_rf_splits_scaffold_balanced.joblib`, then writes it again.
+      Harmless, and it doubles the runtime for nothing. If the intent was to
+      fit v1 and v2 side by side, the first line needs `data/splits`
+      spelled out
 - [x] `make pipeline` runs end to end on mock predictions
 - [x] Same, on real predictions from Track C, with residuals measured on
       `calib.csv` rather than fabricated (D-027)
