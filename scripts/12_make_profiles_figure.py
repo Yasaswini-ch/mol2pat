@@ -10,10 +10,12 @@ shows is the three human IV curves curated so far, each with its dose,
 cohort size and source, on the log concentration axis that pharmacokinetics
 is read on.
 
-**It plots the pilot files.** `data/profiles/profiles.csv` does not exist
-yet; these are PILOT_*.csv, held separately because each carries a stated
-limitation (D-047, D-049, D-054). The figure says so rather than implying a
-finished evaluation set.
+**It plots `data/profiles/profiles.csv`**, the contract path named in
+CLAUDE.md section 6. That file exists as of `8f09c3c`; this script read the
+separate PILOT_*.csv copies until 28 Dec, which meant the figure and the
+contract could drift apart without anything noticing. Each curve still
+carries a stated limitation (D-047, D-049, D-054), and the figure says so
+rather than implying a finished evaluation set.
 
 Small multiples rather than one panel, because the three differ by three
 orders of magnitude in concentration and by 36x in duration - overlaying
@@ -41,15 +43,16 @@ RESULTS = Path("results")
 PROFILES = Path("data/profiles")
 SERIES = "#257de0"
 
-# Each pilot's one-line limitation, from the decision that curated it. The
+# Each curve's one-line limitation, from the decision that curated it. The
 # figure carries these because a curve without its caveat invites a reader
-# to assume it has none.
-PILOTS = [
-    ("PILOT_midazolam.csv", "Midazolam",
+# to assume it has none. Keyed by InChIKey, the only safe compound key.
+CURVES_CSV = PROFILES / "profiles.csv"
+CURVES = [
+    ("DDLIGBOFAVUZHB-UHFFFAOYSA-N", "Midazolam",
      "Kuepfer 2007, PMC1853074", "semi-log source"),
-    ("PILOT_doxorubicin.csv", "Doxorubicin",
+    ("AOJJSUZBOXZQNB-TZSSRYMLSA-N", "Doxorubicin",
      "Chiorean 2020, PMC6997100", "semi-log source"),
-    ("PILOT_diclofenac.csv", "Diclofenac",
+    ("DCOPUUMXTXDBNB-UHFFFAOYSA-N", "Diclofenac",
      "Leuratti 2019, PMC6746683", "linear source - Cmax only (D-054)"),
 ]
 
@@ -67,16 +70,19 @@ def style(axis) -> None:
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    if not CURVES_CSV.exists():
+        print(f"missing {CURVES_CSV}")
+        return 1
+    curves = pd.read_csv(CURVES_CSV)
     frames = []
-    for filename, name, source, caveat in PILOTS:
-        path = PROFILES / filename
-        if not path.exists():
-            print(f"missing {path} - skipping {name}")
+    for key, name, source, caveat in CURVES:
+        curve = curves[curves["inchikey"] == key].sort_values("time_h")
+        if curve.empty:
+            print(f"missing {name} ({key}) in {CURVES_CSV} - skipping")
             continue
-        frames.append((pd.read_csv(path).sort_values("time_h"),
-                       name, source, caveat))
+        frames.append((curve, name, source, caveat))
     if not frames:
-        print("no pilot profiles found")
+        print("no curated profiles found")
         return 1
 
     fig, axes = plt.subplots(1, len(frames), figsize=(10.6, 3.9))
@@ -103,9 +109,9 @@ def main() -> int:
                        color=INK_SOFT)
     fig.text(
         0.008, 0.015,
-        "Curated human IV curves, digitised by eye from published figures. "
-        "PILOT files: each carries a stated limitation and none is yet in "
-        "profiles.csv. No prediction is shown.",
+        "Curated human IV curves, digitised by eye from published figures, "
+        "read from data/profiles/profiles.csv. Each carries a stated "
+        "limitation. No prediction is shown.",
         fontsize=7.4, color=INK_SOFT,
     )
     fig.tight_layout(rect=(0, 0.055, 1, 1))
