@@ -198,8 +198,8 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       `calibrate_max_width()`, `selective_summary()`, `scripts/24`; with
       widths scaled by the forest's spread and the threshold set on calib,
       the agent keeps lower-error compounds (clearance 0.35 vs 0.47 mean
-      log10 error at a 50% budget). **P2's sign-off on the §6 change is
-      outstanding.** Against our
+      log10 error at a 50% budget). **P2 signed off on the §6 change on
+      26 Dec** (D-048, `60cd63a`). Against our
       measured AUC intervals `rank_compounds()` declines **183 of 183**
       compounds at 95, 90, 80 and 70%. Not a threshold to tune: `_report.py`
       applies **one scalar quantile to every compound**, so any threshold
@@ -296,7 +296,10 @@ and plenty for one person.
       **Do not plan on twenty curves from figures.** The yield from a
       CLEAN verdict measured 0 of 9. If this stays thin, the endpoint
       route (D-056) is the way through: a paper that reports AUC and Cmax
-      in its own table needs no readable figure at all.
+      in its own table needs no readable figure at all. **That route is
+      open** - D-056 carries Divya's sign-off as of 26 Dec (`60cd63a`), so
+      what it needs now is the work, not a decision. `endpoints.csv` holds
+      two rows and nothing reads it yet.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
 - [x] Curate and sign off ONE pilot curve before doing the rest, to shake
@@ -323,6 +326,33 @@ and plenty for one person.
       all 11 are in the adopted test split and carry a PMID. Midazolam has
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
+- [~ P4] Point the endpoint checkers at the contract path — **on branch
+      `fix-endpoints-contract-path`, not on `main`**. `07_check_endpoints.py`,
+      `26_three_curves.py`, `27_verify_endpoints.py` and
+      `test_verify_endpoints.py` all read `PILOT_endpoints.csv` while
+      `endpoints.py` loads `data/profiles/endpoints.csv`, so the provenance
+      check and the loader were using different files — an error typed into
+      the contract path would have passed every check we have. Both files
+      hold the same two rows and differ only in float formatting, so no
+      reported number moves; 27 re-reads all four endpoints from their
+      source tables and matches. Same branch records D-056's and D-048's
+      sign-offs in CLAUDE.md §6, ARCHITECTURE.md and RESULTS.md, which all
+      still called `endpoints.csv` proposed.
+
+      **Left open on purpose:** `26_three_curves.py` reads the three curves
+      from `PILOT_midazolam/doxorubicin/diclofenac.csv`, not from
+      `profiles.csv`. The two agree exactly — 35 rows, 15 + 9 + 11,
+      concentrations identical — but
+      `models/baseline_rf_splits_scaffold_balanced.joblib` is absent on a
+      clean clone, so the study cannot be run and the swap cannot be
+      verified. `PILOT_endpoints.csv` is also still on disk, read by nothing
+- [~ P4] Correct the stale test counts in README, WORKFLOW, CLAUDE and
+      ARCHITECTURE — **on branch `fix-test-counts`, not on `main`**. The
+      suite is 275 tests across 33 files, 265 passing and 10 skipping on a
+      clean clone; the docs claimed 129, 217 and 274, and WORKFLOW told a
+      new member to expect "129 passed", so a correct fresh clone looked
+      broken. Historical counts in DECISIONS.md and the dated notes left
+      untouched
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
 
 ## Integration · everyone, driven by the integration owner
