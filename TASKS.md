@@ -395,18 +395,42 @@ and plenty for one person.
       sign-offs in CLAUDE.md §6, ARCHITECTURE.md and RESULTS.md, which all
       still called `endpoints.csv` proposed.
 
-- [!] Point the three-curve study at the contract path too, and retire the
-      PILOT copies. `26_three_curves.py` still reads its curves from
-      `PILOT_midazolam/doxorubicin/diclofenac.csv` rather than
-      `profiles.csv`, so the same split the item above closed for endpoints
-      is still open for curves. The two agree exactly — 35 rows,
-      15 + 9 + 11, concentrations identical — so the swap should change no
-      number, which is precisely what has to be *shown* rather than assumed.
-      `PILOT_endpoints.csv` is also still on disk, now read by nothing.
-      **Blocked:** `models/baseline_rf_splits_scaffold_balanced.joblib` is
-      absent on a clean clone, so the study cannot be run and the swap
-      cannot be verified. Needs `make baseline` first; until then this is
-      not a safe edit to a script that produces a reported number
+- [x] Point the three-curve study and the profiles figure at the contract
+      path, and retire the PILOT copies. Both halves are done and each was
+      verified by showing the output did not move, rather than by assuming
+      it could not.
+
+      **The study** — merged in #7. `26_three_curves.py` read its curves
+      from `PILOT_midazolam/doxorubicin/diclofenac.csv` rather than
+      `profiles.csv`, leaving open for curves the same split the item above
+      closed for endpoints. The earlier *blocked* note was wrong about the
+      cause: the baseline fits from the committed splits alone (852 rows
+      carrying `smiles` and both targets), so no raw download was needed.
+      `make baseline` reproduced the documented accuracy exactly — cl R²
+      0.336, VDss 0.503 (D-032) — and `comparison.csv` came out
+      byte-identical before and after the swap.
+
+      **The figure** — `12_make_profiles_figure.py` was the last reader of
+      the PILOT curve files, and its docstring still said *"`profiles.csv`
+      does not exist yet"*, which has been false since `8f09c3c`. It now
+      reads `profiles.csv`, keyed by InChIKey. Migrated in two steps so the
+      claim is checkable: the data swap alone left `fig2_profiles.png`
+      **byte-identical** to the committed one, and only the second step,
+      correcting the caption that called these PILOT files not yet in
+      `profiles.csv`, changed any pixel.
+
+      `tests/test_profiles_figure.py` globbed `PILOT_*.csv` to catch a
+      curve added to `data/` but not plotted. That guard pointed at the
+      wrong files: a curve could enter `profiles.csv` and the figure would
+      keep showing the old three without failing. It now compares the
+      plotted InChIKeys against `profiles.csv`, and was confirmed to fail
+      when a fourth curve is added there — checked, then reverted.
+
+      Still on disk and now read by nothing: `PILOT_midazolam.csv`,
+      `PILOT_doxorubicin.csv`, `PILOT_diclofenac.csv`,
+      `PILOT_endpoints.csv`. Deleting them is a separate call, since the
+      three curve files are the digitisation of record behind D-047, D-049
+      and D-054 — left for whoever owns that decision
 - [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
       ARCHITECTURE — merged in #3 (`cd5704c`). The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a
