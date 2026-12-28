@@ -76,7 +76,7 @@ def test_every_committed_compound_has_a_recorded_source(verify):
     """If a row is added to the CSV without its table and column, the check
     cannot see it, so this fails rather than passing a silent gap."""
     import pandas as pd
-    frame = pd.read_csv(ROOT / "data" / "profiles" / "PILOT_endpoints.csv")
+    frame = pd.read_csv(ROOT / "data" / "profiles" / "endpoints.csv")
     missing = set(frame["inchikey"]) - set(verify.SOURCES)
     assert not missing, f"no table/column recorded for {missing}"
 

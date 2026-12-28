@@ -2,15 +2,21 @@
 
     python scripts/27_verify_endpoints.py
 
-Every endpoint in `PILOT_endpoints.csv` was read off a table by hand. A
+Every endpoint in `endpoints.csv` was read off a table by hand. A
 transcription slip there is invisible: the number is plausible, the checker
 in `scripts/07_check_endpoints.py` only tests it against Dose/CL to a
 tolerance, and nothing else would ever disagree with it. So this script goes
 back to the paper, pulls the named cell out of the named table, and compares.
 
-It does NOT read endpoints.csv into an evaluation. CLAUDE.md section 6 holds
-that behind a P2 sign-off on D-056. This is a provenance check on curated
-data, which is the part that needs no contract change.
+It does NOT read endpoints.csv into an evaluation. D-056 carries its P2
+sign-off as of 26 Dec 2026, so that is now permitted, but wiring it in is a
+separate change and nothing here does it. This is a provenance check on
+curated data, which needed no contract change even before the sign-off.
+
+It reads the contract path `data/profiles/endpoints.csv`, which is the file
+`endpoints.py` loads and section 6 names. It read `PILOT_endpoints.csv`
+until 28 Dec, which meant the verifier and the loader were checking and
+using two different files.
 
 What stays hand-derived, and why it has to be: the dose in mg/kg. Papers
 give 75 mg, or 75 mg/m2, and converting needs the cohort's mean weight or
@@ -32,7 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[0] / "src"))
 
-CSV = Path("data/profiles/PILOT_endpoints.csv")
+CSV = Path("data/profiles/endpoints.csv")
 TOLERANCE = 0.005          # 0.5%: rounding in how a paper prints a cell
 
 # The table and column each committed row was read from. A row with no entry

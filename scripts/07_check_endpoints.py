@@ -1,6 +1,6 @@
 """Check a reported-endpoint file, as 06 checks a curve file.
 
-    python scripts/07_check_endpoints.py data/profiles/PILOT_endpoints.csv
+    python scripts/07_check_endpoints.py data/profiles/endpoints.csv
 
 Errors mean the file must not be used. Warnings mean read that row again.
 Part of D-056 and, like the rest of it, read by nothing else yet.
