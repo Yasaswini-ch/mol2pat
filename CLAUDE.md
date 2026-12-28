@@ -265,7 +265,7 @@ falls apart when someone asks about it.
 | `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
 
 **Contribution to date, 28 Dec 2026.** Three people have committed, across
-56 commits: P1 43, P4 7, P2 6. P2 is no longer absent from the history —
+62 commits: P1 45, P4 11, P2 6. P2 is no longer absent from the history —
 `c61603a` (22 Dec) is P2's own Track E work in `agent.py`, and both
 sign-off commits are P2's. What is still true is that **Tracks B and D have
 no commits from their owners**: `simulate.py` (P3) and `evaluate.py` (P4)

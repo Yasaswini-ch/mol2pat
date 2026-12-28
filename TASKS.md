@@ -267,8 +267,36 @@ and plenty for one person.
       116 have a searchable name and **106 are approved drugs** — the pool
       GREW from v1's 98. At n=40 the confidence interval on a measured 90%
       coverage is roughly 77–97%, which is weak evidence; n=100 gives about
-      82–95%. So the count is a precision decision, not a feasibility one.
+      82–95%.
       **Both leads**
+
+      **Prepared for you, 28 Dec — [documents/notes/D-017-NOTE.md](documents/notes/D-017-NOTE.md).**
+      P4 cannot settle this one, so the note does the arithmetic instead and
+      leaves two boxes. Three things in it change the shape of the decision:
+
+      1. **"A precision decision, not a feasibility one" no longer holds.**
+         That was true when the pool was the constraint; the queue is now.
+         `CURATION_RANKED_IV.csv` leaves 3 curated + 27 untried with an IV
+         paper, so the **ceiling from the ranked queue is 30**, below 40
+         before any retrieval is attempted — and measured yield from a CLEAN
+         verdict is 0 of 9 (D-058). Reaching 40 means working outside the
+         queue, where the ranking already put the harder compounds.
+      2. **Interval width was the wrong statistic.** Power is the right one.
+         At n=40, a guarantee truly delivering 85% is missed 3 times in 4;
+         even n=100 misses it more often than not. A profile set this size
+         can show the guarantee has COLLAPSED but cannot show it is
+         CALIBRATED — only the first claim is available at any reachable n.
+      3. **85% coverage needs n=193** and should stop being an aspiration;
+         80% needs 55, 75% needs 33, 70% needs 22.
+
+      The board's own figures were checked and all hold — 183, 116, 76.3–97.2%
+      at n=40, 82.4–95.1% at n=100. The 106 could not be reproduced on a clean
+      clone (it needs `data/raw/drugbank_structure_links.csv`, which `make
+      data` fetches); the weaker name-derived column gives 83. Nothing turns
+      on which, since the pool is not the constraint.
+
+      P4 recommends **20–25**, with the write-up claiming collapse-detection
+      rather than calibration. The leads decide.
 - [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
       split of record (D-026); anything else breaks I-3. This line said
@@ -328,8 +356,8 @@ and plenty for one person.
       all 11 are in the adopted test split and carry a PMID. Midazolam has
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
-- [x] Point the endpoint checkers at the contract path — P4, **merged to
-      `main` 28 Dec (PRs #1 and #2)**. `07_check_endpoints.py`,
+- [x] Point the endpoint checkers at the contract path — merged in #1 and
+      #2 (`cea5dff`, `bcd9da0`). `07_check_endpoints.py`,
       `26_three_curves.py`, `27_verify_endpoints.py` and
       `test_verify_endpoints.py` all read `PILOT_endpoints.csv` while
       `endpoints.py` loads `data/profiles/endpoints.csv`, so the provenance
@@ -341,15 +369,20 @@ and plenty for one person.
       sign-offs in CLAUDE.md §6, ARCHITECTURE.md and RESULTS.md, which all
       still called `endpoints.csv` proposed.
 
-      **Left open on purpose:** `26_three_curves.py` reads the three curves
-      from `PILOT_midazolam/doxorubicin/diclofenac.csv`, not from
-      `profiles.csv`. The two agree exactly — 35 rows, 15 + 9 + 11,
-      concentrations identical — but
-      `models/baseline_rf_splits_scaffold_balanced.joblib` is absent on a
-      clean clone, so the study cannot be run and the swap cannot be
-      verified. `PILOT_endpoints.csv` is also still on disk, read by nothing
+- [!] Point the three-curve study at the contract path too, and retire the
+      PILOT copies. `26_three_curves.py` still reads its curves from
+      `PILOT_midazolam/doxorubicin/diclofenac.csv` rather than
+      `profiles.csv`, so the same split the item above closed for endpoints
+      is still open for curves. The two agree exactly — 35 rows,
+      15 + 9 + 11, concentrations identical — so the swap should change no
+      number, which is precisely what has to be *shown* rather than assumed.
+      `PILOT_endpoints.csv` is also still on disk, now read by nothing.
+      **Blocked:** `models/baseline_rf_splits_scaffold_balanced.joblib` is
+      absent on a clean clone, so the study cannot be run and the swap
+      cannot be verified. Needs `make baseline` first; until then this is
+      not a safe edit to a script that produces a reported number
 - [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
-      ARCHITECTURE — P4, **merged to `main` 28 Dec (PR #3)**. The
+      ARCHITECTURE — merged in #3 (`cd5704c`). The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a
       clean clone; the docs claimed 129, 217 and 274, and WORKFLOW told a
       new member to expect "129 passed", so a correct fresh clone looked
