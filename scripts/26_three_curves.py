@@ -65,10 +65,15 @@ NG_PER_MG = 1000.0
 # threw away the one Cmax comparison the three curves support.
 BOLUS_MAX_MIN = 0.5
 
+# Read from the contract path section 6 names, not the PILOT_*.csv copies.
+# profiles.csv is an exact concatenation of the three - 35 rows, 15 + 9 + 11,
+# concentrations identical - and this run was compared against the committed
+# comparison.csv to confirm the swap moves no number.
+CURVES_CSV = Path("data/profiles/profiles.csv")
 CURVES = {
-    "DDLIGBOFAVUZHB-UHFFFAOYSA-N": ("Midazolam", "PILOT_midazolam.csv"),
-    "AOJJSUZBOXZQNB-TZSSRYMLSA-N": ("Doxorubicin", "PILOT_doxorubicin.csv"),
-    "DCOPUUMXTXDBNB-UHFFFAOYSA-N": ("Diclofenac", "PILOT_diclofenac.csv"),
+    "DDLIGBOFAVUZHB-UHFFFAOYSA-N": "Midazolam",
+    "AOJJSUZBOXZQNB-TZSSRYMLSA-N": "Doxorubicin",
+    "DCOPUUMXTXDBNB-UHFFFAOYSA-N": "Diclofenac",
 }
 
 
@@ -86,11 +91,14 @@ def auc_to(cl_log10: float, vdss_log10: float, dose: float,
 def compare() -> pd.DataFrame:
     test = pd.read_csv(SPLITS_OF_RECORD / "test.csv").set_index("inchikey")
     reported = pd.read_csv("data/profiles/endpoints.csv").set_index("inchikey")
+    curves = pd.read_csv(CURVES_CSV)
     rows = []
-    for key, (name, pilot) in CURVES.items():
+    for key, name in CURVES.items():
         if key not in test.index:
             raise SystemExit(f"{name} is not in the test split - I-3 (D-034)")
-        curve = pd.read_csv(Path("data/profiles") / pilot).sort_values("time_h")
+        curve = curves[curves["inchikey"] == key].sort_values("time_h")
+        if curve.empty:
+            raise SystemExit(f"{name} ({key}) is not in {CURVES_CSV}")
         dose = float(curve["dose_mg_kg"].iloc[0])
         infusion = float(curve["infusion_min"].iloc[0])
         times = curve["time_h"].to_numpy(float)
