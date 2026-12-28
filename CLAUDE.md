@@ -265,7 +265,11 @@ falls apart when someone asks about it.
 | `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
 
 **Contribution to date, 28 Dec 2026.** Three people have committed, across
-62 commits: P1 45, P4 11, P2 6. P2 is no longer absent from the history —
+101 commits excluding merges: P1 84, P4 11, P2 6. This used to read "62
+commits: P1 45, P4 11, P2 6", which was counted from a history starting at
+`99679fc` — see the correction below. P4's 11 and P2's 6 were right either
+way; the 41 commits that paragraph could not see are all P1's. P2 is no
+longer absent from the history —
 `c61603a` (22 Dec) is P2's own Track E work in `agent.py`, and both
 sign-off commits are P2's. What is still true is that **Tracks B and D have
 no commits from their owners**: `simulate.py` (P3) and `evaluate.py` (P4)
@@ -282,10 +286,34 @@ to audit. The mapping:
 | `Sridurga` (`sridurgacsm.genai@gmail.com`) | P2, Divya — same person, two names |
 | `maddusirivalli-cloud` | works P4's track; identity not confirmed here |
 
-The earliest commit in this repository is `99679fc`, 21 Dec. Earlier
-history, including the 18 Dec scaffold commit that this section used to
-cite as `72e48e6`, is not in this repository, so any claim resting on it
-cannot be checked here.
+**The scaffold commit is in this repository, and this section's numbers
+come from it.** `72e48e6`, 18 Dec, "Initial scaffold: simulator, conformal
+calibration, contracts and tests", is the **root commit** of `main` — not
+missing, and not unreachable. This paragraph used to say the opposite, and
+told a reader that any claim resting on it could not be checked here. Every
+such claim can be, and the table above is the main one: its "before"
+figures are that commit's line counts, exactly.
+
+| | scaffold | now |
+|---|---|---|
+| `types.py` | 68 | 68 |
+| `data.py` | 51 | 412 |
+| `standardize.py` | 59 | 226 |
+| `predict.py` | 66 | 732 |
+| `conformal.py` | 141 | 157 |
+| `simulate.py` | 148 | 148 |
+| `evaluate.py` | 78 | 78 |
+| `pipeline.py` | 61 | 98 |
+| `agent.py` | 42 | 194 |
+
+`git diff 72e48e6 HEAD -- src/mol2pat/evaluate.py` is empty, so "untouched
+since the first commit" is now a checkable fact rather than a recollection,
+and `types.py` and `simulate.py` differ from the scaffold by exactly the
+one docs-path line each that the table records.
+
+Corrected 28 Dec 2026 by P4. Verified with `git merge-base --is-ancestor
+72e48e6 main` and `git rev-list --max-parents=0 main`, which returns
+`72e48e6` and nothing else.
 
 | | Name | Role | Owns |
 |---|---|---|---|
