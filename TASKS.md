@@ -265,8 +265,36 @@ and plenty for one person.
       116 have a searchable name and **106 are approved drugs** — the pool
       GREW from v1's 98. At n=40 the confidence interval on a measured 90%
       coverage is roughly 77–97%, which is weak evidence; n=100 gives about
-      82–95%. So the count is a precision decision, not a feasibility one.
+      82–95%.
       **Both leads**
+
+      **Prepared for you, 28 Dec — [documents/notes/D-017-NOTE.md](documents/notes/D-017-NOTE.md).**
+      P4 cannot settle this one, so the note does the arithmetic instead and
+      leaves two boxes. Three things in it change the shape of the decision:
+
+      1. **"A precision decision, not a feasibility one" no longer holds.**
+         That was true when the pool was the constraint; the queue is now.
+         `CURATION_RANKED_IV.csv` leaves 3 curated + 27 untried with an IV
+         paper, so the **ceiling from the ranked queue is 30**, below 40
+         before any retrieval is attempted — and measured yield from a CLEAN
+         verdict is 0 of 9 (D-058). Reaching 40 means working outside the
+         queue, where the ranking already put the harder compounds.
+      2. **Interval width was the wrong statistic.** Power is the right one.
+         At n=40, a guarantee truly delivering 85% is missed 3 times in 4;
+         even n=100 misses it more often than not. A profile set this size
+         can show the guarantee has COLLAPSED but cannot show it is
+         CALIBRATED — only the first claim is available at any reachable n.
+      3. **85% coverage needs n=193** and should stop being an aspiration;
+         80% needs 55, 75% needs 33, 70% needs 22.
+
+      The board's own figures were checked and all hold — 183, 116, 76.3–97.2%
+      at n=40, 82.4–95.1% at n=100. The 106 could not be reproduced on a clean
+      clone (it needs `data/raw/drugbank_structure_links.csv`, which `make
+      data` fetches); the weaker name-derived column gives 83. Nothing turns
+      on which, since the pool is not the constraint.
+
+      P4 recommends **20–25**, with the write-up claiming collapse-detection
+      rather than calibration. The leads decide.
 - [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
       split of record (D-026); anything else breaks I-3. This line said
