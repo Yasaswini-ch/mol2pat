@@ -354,8 +354,8 @@ and plenty for one person.
       all 11 are in the adopted test split and carry a PMID. Midazolam has
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
-- [~ P4] Point the endpoint checkers at the contract path — **on branch
-      `fix-endpoints-contract-path`, not on `main`**. `07_check_endpoints.py`,
+- [x] Point the endpoint checkers at the contract path — merged in #1 and
+      #2 (`cea5dff`, `bcd9da0`). `07_check_endpoints.py`,
       `26_three_curves.py`, `27_verify_endpoints.py` and
       `test_verify_endpoints.py` all read `PILOT_endpoints.csv` while
       `endpoints.py` loads `data/profiles/endpoints.csv`, so the provenance
@@ -367,15 +367,20 @@ and plenty for one person.
       sign-offs in CLAUDE.md §6, ARCHITECTURE.md and RESULTS.md, which all
       still called `endpoints.csv` proposed.
 
-      **Left open on purpose:** `26_three_curves.py` reads the three curves
-      from `PILOT_midazolam/doxorubicin/diclofenac.csv`, not from
-      `profiles.csv`. The two agree exactly — 35 rows, 15 + 9 + 11,
-      concentrations identical — but
-      `models/baseline_rf_splits_scaffold_balanced.joblib` is absent on a
-      clean clone, so the study cannot be run and the swap cannot be
-      verified. `PILOT_endpoints.csv` is also still on disk, read by nothing
-- [~ P4] Correct the stale test counts in README, WORKFLOW, CLAUDE and
-      ARCHITECTURE — **on branch `fix-test-counts`, not on `main`**. The
+- [!] Point the three-curve study at the contract path too, and retire the
+      PILOT copies. `26_three_curves.py` still reads its curves from
+      `PILOT_midazolam/doxorubicin/diclofenac.csv` rather than
+      `profiles.csv`, so the same split the item above closed for endpoints
+      is still open for curves. The two agree exactly — 35 rows,
+      15 + 9 + 11, concentrations identical — so the swap should change no
+      number, which is precisely what has to be *shown* rather than assumed.
+      `PILOT_endpoints.csv` is also still on disk, now read by nothing.
+      **Blocked:** `models/baseline_rf_splits_scaffold_balanced.joblib` is
+      absent on a clean clone, so the study cannot be run and the swap
+      cannot be verified. Needs `make baseline` first; until then this is
+      not a safe edit to a script that produces a reported number
+- [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
+      ARCHITECTURE — merged in #3 (`cd5704c`). The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a
       clean clone; the docs claimed 129, 217 and 274, and WORKFLOW told a
       new member to expect "129 passed", so a correct fresh clone looked
