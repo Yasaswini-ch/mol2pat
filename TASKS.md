@@ -126,6 +126,32 @@ clearance is success.**
       ensemble spread tracks error WORSE than the forest's tree variance
       (Spearman +0.15 / −0.06 against +0.31 / +0.29), which was the reason
       to build it. Kept, not adopted. See D-025
+- [ ] **The I-4 guard does not fire on the chemprop path when chemprop is
+      missing.** `fit_chemprop_ensemble()` imports lightning, torch and
+      chemprop at `predict.py:580-585` and only then calls
+      `_assert_not_calibration()` at 588. In an environment without those
+      installed, `fit_chemprop_ensemble(train_csv=".../calib.csv")` raises
+      `ModuleNotFoundError: No module named 'lightning'` before the guard
+      runs, so `tests/test_chemprop.py::test_fitting_on_the_calibration_split_is_refused`
+      ERRORS rather than passes and **I-4 is never exercised on that path**.
+      Nothing passes silently, so this is not a live wrong number — it is a
+      hole in the check that would matter on a machine where the heavy
+      install failed, which is exactly the second-machine case
+      `requirements.txt` warns about.
+
+      The forest path is already correct: `fit_baseline()` validates before
+      it does anything heavy and refuses `calib.csv` with the I-4
+      ValueError under the same conditions. **The fix is to move
+      `_assert_not_calibration(train_path)` above the import block**, two
+      lines, matching what `fit_baseline` does. An `importorskip` in the
+      test was the other suggestion and is weaker: it makes the skip honest
+      but still never exercises the invariant without chemprop.
+
+      Found and reproduced by P4 on 28 Dec; **left for P1 because
+      `predict.py` is Track C** and CLAUDE.md §5 says stay inside your own
+      track. Reproduction: block `chemprop`, `lightning` and `torch` on
+      `sys.meta_path`, import `mol2pat.predict` (which succeeds — the heavy
+      imports are function-local), then call the function on `calib.csv`
 - [x] Ensemble of five members, the spread feeding the calibration. **P1**.
       The expectation written here beforehand was a modest accuracy gain at
       n=852 and a better-grounded uncertainty signal for the normalised
