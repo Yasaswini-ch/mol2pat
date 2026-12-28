@@ -215,7 +215,7 @@ evaluation to use it; no evaluation does yet.
 | `endpoints.py` | 174 | P4 | reported endpoints (proposed) |
 | `pipeline.py` | 98 | shared | the end-to-end entry point |
 
-Supporting: 26 scripts in `scripts/`, 27 test files holding 217 tests.
+Supporting: 30 scripts in `scripts/`, 33 test files holding 275 tests.
 
 ---
 
@@ -302,7 +302,8 @@ roughly twenty. This is currently the narrowest point in the project.
 ## 8. Running it
 
 ```bash
-make test      # 217 tests, no data required. Green on main at all times.
+make test      # 275 tests, no data required. Green on main at all times.
+               # 10 skip until a model is fitted.
 make data      # pull, standardise, split
 make pipeline  # end-to-end demo
 ```

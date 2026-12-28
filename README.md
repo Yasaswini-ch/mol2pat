@@ -38,7 +38,7 @@ the reported exposure, and measures whether the guarantee actually holds.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 129 tests, no data needed
+make test          # 275 tests, no data needed
 make data          # pull, standardise, split
 ```
 
@@ -46,7 +46,8 @@ PyTDC is not a dependency: `make data` downloads TDC's files straight from
 Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
 `documents/DECISIONS.md` D-011.
 
-`make test` passes on a clean clone today — 217 tests. The data pipeline,
+`make test` passes on a clean clone today — 275 tests, of which 265
+pass and 10 skip until a model is fitted. The data pipeline,
 the predictor, the simulator, the conformal machinery and the agent are all
 written. What is not finished is the evaluation set: three curated human
 curves against a target of roughly twenty. See

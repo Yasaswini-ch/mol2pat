@@ -20,9 +20,14 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-The last line must say **129 passed**. If it does not, stop and ask in the
-group before changing anything — a red suite on a fresh clone is our
-problem, not yours.
+The last line must say **265 passed, 10 skipped**. If anything *failed*,
+stop and ask in the group before changing anything — a red suite on a fresh
+clone is our problem, not yours.
+
+The 10 skips are expected and are not failures. They wait on a fitted model,
+which `make baseline` and `scripts/12_fit_chemprop.py` produce; until you run
+those, the tests that would check their output skip themselves rather than
+pass on nothing.
 
 On macOS or Linux, use `source .venv/bin/activate` instead.
 
