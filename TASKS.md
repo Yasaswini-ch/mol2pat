@@ -288,6 +288,34 @@ The agent moved to Track E on 21 Dec (D-037). What is left here is Stage 4,
 the evaluation harness and the curated curves — which is the headline result
 and plenty for one person.
 
+- [ ] **`coverage()` does not exist, and a ticked box says it does.**
+      CLAUDE.md section 6 names Track B's contract as `fold_error / gmfe /
+      within_fold / coverage`, the module table describes `evaluate.py` as
+      "fold error, GMFE, coverage", and the metrics box below is ticked
+      naming all four. There is no `def coverage` anywhere in `src/`.
+      `evaluate.py` has `fold_error`, `gmfe`, `within_fold`, `afe`,
+      `trapezoid_auc` and `summarise`, and `summarise()` returns gmfe, afe
+      and three within-fold figures — no coverage. The near-misses belong
+      to other tracks: `coverage_curve` in `conformal.py` (Track C/E,
+      different signature) and inline `coverage_accepted` /
+      `coverage_declined` in `agent.py`.
+
+      This is not a small gap. Section 1 calls empirical interval coverage
+      the thing that matters "crucially", the glossary calls it "the thing
+      we measure", and section 4 says an interval that cannot be wrong
+      cannot inform a decision — coverage is how we tell those apart. The
+      headline Integration item below ("empirical coverage against the
+      measured curves") has no function to call.
+
+      **Two ways out, and the choice is the leads'.** Either implement
+      `coverage()` in `evaluate.py` against the section 6 signature, or
+      amend section 6 to point at `conformal.py`'s `coverage_curve` and say
+      Track B never owned it. P4 cannot do the second: section 6 is "do not
+      change without both leads agreeing". Found 28 Dec by P4 while
+      checking whether the metrics tick was honest; the tick is left as it
+      is rather than quietly flipped, because it is the leads' call which
+      of the two statements was wrong
+
 - [ ] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
       116 have a searchable name and **106 are approved drugs** — the pool
