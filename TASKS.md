@@ -14,9 +14,11 @@ in the **same commit** as the code. One person per task.
 [x]  done and on main   [!]  blocked - say what on the line below
 ```
 
-> **Divya (P2), read this first (19 Dec 2026).** Two §6 contract changes were made
+> **Divya (P2), read this first (19 Dec 2026).** *Answered: you signed both
+> on 22 Dec (`aa234c2`), and D-048 and D-056 on 26 Dec (`60cd63a`). Kept
+> here as the record of what was asked.* Two §6 contract changes were made
 > while you were away, both by P1 alone, both with your sign-off recorded
-> as outstanding. The split of record changed —
+> as outstanding at the time. The split of record changed —
 > `data/splits_scaffold_balanced/` replaces `data/splits/` (D-026) — and
 > the feature set is now per target, with VDss taking RDKit descriptors
 > (D-032). No code in `conformal.py` changes, but its reported Cmax
@@ -31,7 +33,7 @@ in the **same commit** as the code. One person per task.
 | P1 | **Yasaswini** | project lead | A (data, splits, leakage) and C (predictor) |
 | P2 | **Divya** | second lead | uncertainty and metrics, `conformal.py` |
 | P3 | **Sravani** | member | D, simulator and virtual patients |
-| P4 | **Siri** | member | B, profiles, agent, evaluation harness |
+| P4 | **Siri** | member | B, profiles, evaluation harness (the agent moved to P2, D-037) |
 
 The P-numbers are kept because `CLAUDE.md`, `documents/DECISIONS.md` and every commit
 message so far uses them; the names are what you call each other.
@@ -146,7 +148,7 @@ clearance is success.**
 - [x] **Descriptors adopted for VDss only** (D-032). Per-target feature
       set; VDss R2 0.503 and its Cmax interval 5.9-fold either side against
       6.8 before, at unchanged coverage. Clearance untouched. Decided by P1;
-      **P2's sign-off is outstanding on this and on D-026**
+      **P2 signed off on this and on D-026 on 22 Dec** (`aa234c2`)
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
@@ -326,8 +328,8 @@ and plenty for one person.
       all 11 are in the adopted test split and carry a PMID. Midazolam has
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
-- [~ P4] Point the endpoint checkers at the contract path — **on branch
-      `fix-endpoints-contract-path`, not on `main`**. `07_check_endpoints.py`,
+- [x] Point the endpoint checkers at the contract path — P4, **merged to
+      `main` 28 Dec (PRs #1 and #2)**. `07_check_endpoints.py`,
       `26_three_curves.py`, `27_verify_endpoints.py` and
       `test_verify_endpoints.py` all read `PILOT_endpoints.csv` while
       `endpoints.py` loads `data/profiles/endpoints.csv`, so the provenance
@@ -346,8 +348,8 @@ and plenty for one person.
       `models/baseline_rf_splits_scaffold_balanced.joblib` is absent on a
       clean clone, so the study cannot be run and the swap cannot be
       verified. `PILOT_endpoints.csv` is also still on disk, read by nothing
-- [~ P4] Correct the stale test counts in README, WORKFLOW, CLAUDE and
-      ARCHITECTURE — **on branch `fix-test-counts`, not on `main`**. The
+- [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
+      ARCHITECTURE — P4, **merged to `main` 28 Dec (PR #3)**. The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a
       clean clone; the docs claimed 129, 217 and 274, and WORKFLOW told a
       new member to expect "129 passed", so a correct fresh clone looked
@@ -411,7 +413,7 @@ and plenty for one person.
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
       the balanced split is adopted, v1 kept frozen (D-026). Decided by P1;
-      P2's sign-off is outstanding and recorded as such
+      P2 signed off on 22 Dec (`aa234c2`)
 - [ ] ~~D-020~~ superseded by the line above. Decide before
       any result is reported against them. Still cheap today
 - [x] **D-048 — must `conformal.py` expose per-compound interval widths?**

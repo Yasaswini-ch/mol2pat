@@ -253,45 +253,57 @@ falls apart when someone asks about it.
 
 | Module | What | Owner | Written by | State |
 |---|---|---|---|---|
-| `types.py` | shared types, frozen units | P1 | scaffold | unchanged since 18 Dec |
+| `types.py` | shared types, frozen units | P1 | scaffold | 68 lines, scaffold content; one docs path updated 25 Dec |
 | `data.py` | dataset loading, frozen splits | P1 | **P1** | 51 → 412 lines |
 | `standardize.py` | InChIKey standardisation, leakage | P1 | **P1** | 59 → 226 lines |
 | `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 732 lines, baseline + Chemprop |
-| `conformal.py` | split conformal at the endpoint | P2 | scaffold | unchanged since 18 Dec |
-| `simulate.py` | one-compartment IV simulator | P3 | scaffold | unchanged since 18 Dec |
-| `evaluate.py` | fold error, GMFE, coverage | P4 | scaffold | unchanged since 18 Dec |
+| `conformal.py` | split conformal at the endpoint | P2 | **P1** | 141 → 157 lines, per-compound widths (D-048, `01ca532`) |
+| `simulate.py` | one-compartment IV simulator | P3 | scaffold | 148 lines, scaffold content; one docs path updated 25 Dec |
+| `evaluate.py` | fold error, GMFE, coverage | P4 | scaffold | 78 lines, untouched since the first commit |
 | `profiles.py` | curated curves, trap checks | P4 | **P1** | written 19 Dec, D-034 |
 | `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
-| `agent.py` | tool-calling agent | P2 | scaffold | stub, moved from P4 (D-037) |
+| `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
 
-**Contribution to date, 19 Dec 2026.** Every commit in this repository is
-P1's. `conformal.py`, `simulate.py`, `evaluate.py` and `types.py` are
-byte-identical to the initial scaffold commit `72e48e6` and have had no
-commits since, so the scaffold is doing that work, not a team member. This
-is recorded because the alternative — four names against DONE — reads as
-four people's work and is not.
+**Contribution to date, 28 Dec 2026.** Three people have committed, across
+56 commits: P1 43, P4 7, P2 6. P2 is no longer absent from the history —
+`c61603a` (22 Dec) is P2's own Track E work in `agent.py`, and both
+sign-off commits are P2's. What is still true is that **Tracks B and D have
+no commits from their owners**: `simulate.py` (P3) and `evaluate.py` (P4)
+hold scaffold content, so the scaffold is doing that work, not a team
+member. That distinction is the reason this table exists — four names
+against DONE would read as four people's work and is not.
 
-It is a statement of where the code came from on a given date, nothing more.
-Tracks B and D are still owned as below, and the moment someone commits to
-one, this table changes.
+Git author names do not match the names below, which makes a sign-off hard
+to audit. The mapping:
+
+| Git identity | Who |
+|---|---|
+| `Yasaswini-ch` | P1, Yasaswini |
+| `Sridurga` (`sridurgacsm.genai@gmail.com`) | P2, Divya — same person, two names |
+| `maddusirivalli-cloud` | works P4's track; identity not confirmed here |
+
+The earliest commit in this repository is `99679fc`, 21 Dec. Earlier
+history, including the 18 Dec scaffold commit that this section used to
+cite as `72e48e6`, is not in this repository, so any claim resting on it
+cannot be checked here.
 
 | | Name | Role | Owns |
 |---|---|---|---|
 | P1 | **Yasaswini** | Project lead | Stage 1 predictor (`predict.py`, baseline and Chemprop), data pipeline, leakage control, integration **until 15 Jan**. Also completing Track C's uncertainty work — see below |
-| P2 | **Divya** | Second lead | Uncertainty and metrics (`conformal.py`) and the agent that consumes the intervals (`agent.py`, moved from P4, D-037). Scheduled to take integration and become driver **from 15 Jan** — **at risk, see below** |
+| P2 | **Divya** | Second lead | Uncertainty and metrics (`conformal.py`) and the agent that consumes the intervals (`agent.py`, moved from P4, D-037). Scheduled to take integration and become driver **from 15 Jan** |
 | P3 | **Sravani** | Member | Stage 2 simulator and virtual patients |
 | P4 | **Siri** | Member | Stage 4 evaluation harness, profile curation, docs |
 
 The P-numbers stay because every decision entry and commit message uses
 them. The names are the same four people.
 
-**The 15 Jan handover is a plan, not a fact.** It moves integration to P2,
-who has not committed to this repository. Nothing in the code prevents the
-handover; what it needs is P2 working here before the date. Until then P1
-holds integration by default, and anything scheduled after 15 Jan that
-assumes a second driver — in particular §6's "do not change without both
-leads agreeing", which is why D-026 and D-032 sit unratified — should be
-read as contingent on that.
+**The 15 Jan handover is still a plan, not a fact, but it is no longer at
+risk for want of a second lead.** P2 has worked here since 22 Dec, and §6's
+"do not change without both leads agreeing" is working as intended: D-026,
+D-032, D-048 and D-056 all carry P2 sign-off (`aa234c2`, 22 Dec;
+`60cd63a`, 26 Dec). What the handover still needs is P2 taking integration
+itself, which has not happened; until it does, P1 holds integration by
+default.
 
 **P1 is completing Track C's uncertainty work (21 Dec, D-037).** The
 predictor moved from P2 to P1 earlier; the second-lead responsibilities that
@@ -300,8 +312,8 @@ them. This is the TASKS.md rule for a blocking task whose owner has not
 started, used as intended: **P2 keeps the track and the role** — taking the
 work is not taking the ownership, and if P2 starts, these items go back.
 What P1 cannot do alone is ratify a §6 contract change, because that needs a
-second lead by definition. Those stay recorded as unratified rather than
-quietly resolved.
+second lead by definition. Those are now ratified rather than outstanding:
+P2 signed D-026 and D-032 on 22 Dec and D-048 and D-056 on 26 Dec.
 
 Stay inside a track's module and the contracts in §6, and do not refactor
 another track's file to make yours tidier. That discipline holds whoever is
