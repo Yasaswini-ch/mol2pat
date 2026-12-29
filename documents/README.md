@@ -18,6 +18,7 @@ what we measured, and why each choice was made.
 | [GLOSSARY.md](GLOSSARY.md) | Every term, in plain English, with why it matters here | 222 |
 | [DECISIONS.md](DECISIONS.md) | Why each choice was made — 56 numbered records | 3076 |
 | [PROFILES.md](PROFILES.md) | How a human curve is curated, and the traps in doing it | 308 |
+| [DEPLOY.md](DEPLOY.md) | Putting the frontend on a public URL, and what ships with it | 41 |
 | [notes/](notes/) | Long-form notes written for a specific person to act on | |
 
 ---
@@ -42,6 +43,9 @@ decision is numbered `D-NNN`, and the rest of the repository cites those
 numbers. If something looks like an odd choice, it has a record.
 
 **"How do I add a drug curve?"** → [PROFILES.md](PROFILES.md).
+
+**"How do I put the site online?"** → [DEPLOY.md](DEPLOY.md). The
+frontend is static and ships with no external requests at all.
 
 ---
 

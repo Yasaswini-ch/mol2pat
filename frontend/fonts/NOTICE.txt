@@ -1,0 +1,22 @@
+Fonts bundled with this site
+============================
+
+Both faces are used under the SIL Open Font License, Version 1.1, which
+permits bundling, redistribution and self-hosting. Neither is modified.
+
+inter-latin.woff2
+    Inter, latin subset, variable weight axis.
+    Copyright (c) 2016 The Inter Project Authors
+    https://github.com/rsms/inter
+    SIL Open Font License 1.1
+
+jetbrains-mono-latin.woff2
+    JetBrains Mono, latin subset, variable weight axis.
+    Copyright (c) 2020 The JetBrains Mono Project Authors
+    https://github.com/JetBrains/JetBrainsMono
+    SIL Open Font License 1.1
+
+The full licence text is at https://openfontlicense.org/ and in each
+project's repository above. If this site is ever distributed as a package
+rather than served, drop the two OFL.txt files in beside these notes - the
+licence asks that its text travel with the fonts.
