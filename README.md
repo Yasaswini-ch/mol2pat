@@ -51,13 +51,18 @@ the reported exposure, and measures whether the guarantee actually holds.
 A conformal band built to cover 90% of compounds covers **91.8%** of them —
 168 of 183 held-out test compounds, on a scaffold split, for AUC(0→∞).
 
-| | |
-|---|---|
-| Nominal coverage | 90% |
-| **Measured coverage** | **91.8%** (168/183) |
-| Interval width at 90% | 0.941 log10 = **8.7-fold** |
-| Clearance R² | 0.336 |
-| VDss R² | 0.503 |
+It holds at every level we promised, not just one. AUC(0→∞), 183 held-out
+compounds:
+
+| Promised | Measured | 95% CI | Width (± fold) |
+|---|---|---|---:|
+| 95% | **96.7%** | 93.0 – 98.5% | 22.1× |
+| 90% | **91.8%** | 86.9 – 95.0% | 8.7× |
+| 80% | **82.0%** | 75.8 – 86.9% | 4.3× |
+| 70% | **67.8%** | 60.7 – 74.1% | 3.0× |
+
+Every row lands within about two points of its promise and every confidence
+interval contains the nominal level. Clearance R² 0.336, VDss R² 0.503.
 
 **The width is the result, not an embarrassment.** An 8.7-fold band is what
 honesty costs at this accuracy, and the project's claim is that the band is
@@ -65,6 +70,17 @@ honesty costs at this accuracy, and the project's claim is that the band is
 [DECISIONS.md](documents/DECISIONS.md) D-039: propagating intervals through
 the CL×V box over-covers at 92.9–98.4% and is 25,619-fold wide at 1 hour. An
 interval that cannot be wrong cannot inform a decision either.
+
+**And 8.7× is an average, not every compound's lot.** Per-compound widths
+scale with the model's own ensemble spread, known before any truth is:
+
+| Quartile by model confidence | Fixed | Adaptive |
+|---|---:|---:|
+| most confident 25% | ±8.7× | **±4.3×** |
+| least confident 25% | ±8.7× | ±13.9× |
+
+Same 90% guarantee either way. Narrower where the model earns it, wider
+where it does not — see [RESULTS.md](documents/RESULTS.md) §3.2.
 
 R² of 0.336 sits below the ~0.48 published by Jia et al., and the comparison
 is not like-for-like: Jia used an 88/12 random split whose test compounds

@@ -301,6 +301,41 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   align-items: start;
 }
 
+/* Five blocks of copy, one per stage, all present at once.
+ *
+ * The height is what makes the sequence readable: each block needs enough
+ * room that it holds the middle of the viewport on its own, or two stages
+ * would be centred at once and the figure would flicker between them.
+ * Inactive stages are dimmed rather than hidden - a reader can still read
+ * ahead, and nothing is behind an interaction. */
+.stage-track {
+  display: flex;
+  flex-direction: column;
+}
+.stage-step {
+  min-height: 68vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 0;
+  opacity: 0.38;
+  transition: opacity 320ms ease;
+}
+.stage-step.is-on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .stage-step { transition: none; }
+}
+.stage-step .stage-no {
+  display: block;
+  font: 500 0.66rem/1 var(--mono);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 12px;
+}
+.stage-step h3 { font-size: 1.32rem; line-height: 1.2; margin-bottom: 14px; }
+.stage-step p { color: var(--muted); font-size: 0.95rem; }
+
 /* The pipeline strip. This is the part that has to teach the flow with no
  * prose at all, so each node carries a glyph and the chip of what it hands
  * on, and the arrows between them do the rest. */
@@ -400,8 +435,14 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   margin-bottom: 7px;
 }
 
+/* The figure pins while the five stage blocks scroll past it.
+ *
+ * 90px clears the sticky header. An ancestor with a transform would turn
+ * this back into a normal block, which is why the entrance animation
+ * deliberately does not touch .scene or anything that contains it. */
 .scene {
-  position: relative;
+  position: sticky;
+  top: 90px;
   margin: 0;
   background: var(--surface);
   border: 1px solid var(--hair);
@@ -849,7 +890,14 @@ table.data td {
 
 @media (max-width: 1080px) {
   .bench-grid { grid-template-columns: 1fr; }
-  .method-grid { grid-template-columns: 1fr; }
+  /* One column, so the figure moves ABOVE the copy and pins there. Left
+   * in source order it would sit after all five stages, pinning only once
+   * the reader had scrolled past everything it illustrates. The steps are
+   * shorter here because the pinned figure already takes the upper half
+   * of a phone screen. */
+  .method-grid { grid-template-columns: 1fr; gap: 20px; }
+  .method-grid .scene { order: -1; top: 64px; }
+  .stage-step { min-height: 46vh; }
   /* Two columns, so the gutter the chevrons lived in becomes the grid gap.
    * Clearing the margin keeps the last card the same width as the rest. */
   .pipeline { grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -917,7 +965,13 @@ table.data td {
 .curves { background: var(--wash); }
 .curve-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, 1fr), not 1fr: a bare 1fr is minmax(AUTO, 1fr), so a column
+   * refuses to shrink below its content's minimum. One card's contents
+   * held its column wider than a third, the three stopped being equal,
+   * and their total pushed the document about 11px past the viewport -
+   * a horizontal scrollbar on the whole page at laptop widths near
+   * 960px. Pre-dates the entrance animation; measured with it disabled. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 34px;
 }

@@ -42,6 +42,23 @@ exists to produce.
 honest answer, not a defect to hide. Narrowing an interval by weakening its
 guarantee would destroy the only thing the project has.
 
+Two things stop that being the end of the story, and a reader should not
+leave this section without them. **The 8.7× is an average handed to every
+compound equally**; section 3.2 shows the most confident quarter gets
+±4.3× at the same 90% guarantee. And **the width is a property of the
+problem, not of this model**: Jia et al. land AUC within 2-fold for only
+43% of compounds (section 4), so errors of this size are what the field
+actually produces. A band that honestly covers 90% of them has to be wide.
+The choice is not between a wide honest band and a narrow honest one — it
+is between a wide honest band and a narrow wrong one.
+
+**A note on which direction is safe**, since the intuition runs the other
+way. The band is symmetric in log space, so lowering the confidence level
+pulls the *upper* bound on exposure down as well. Upper exposure is the
+toxicity-relevant end. Narrowing the band therefore makes a compound look
+safer than the evidence supports, which is the one direction an uncertainty
+estimate must never fail in. Report the level you promised.
+
 ---
 
 ## 2. Point accuracy
@@ -117,8 +134,40 @@ which looks exactly like a confidence band and carries no guarantee at all.
 **Question.** A constant-width interval cannot widen for unfamiliar chemistry
 (trap T-6). Does the normalised version fix that?
 
-**Finding.** It produces varying widths, but they do not track error on this
-data, because nothing we have measured predicts this model's error (3.3).
+**Finding — yes, and this is where a wide band becomes usable.** The
+ensemble spread ranks difficulty correctly *before any truth is known*, and
+normalising moves width onto that ranking at no cost to the marginal
+guarantee.
+
+| Quartile (by the model's own spread) | Mean abs error | Fixed | Normalised |
+|---|---:|---:|---:|
+| Q1 easiest | 0.284 | ±8.7× | **±4.3×** |
+| Q2 | 0.342 | ±8.7× | ±6.3× |
+| Q3 | 0.446 | ±8.7× | ±8.3× |
+| Q4 hardest | 0.503 | ±8.7× | ±13.9× |
+
+Mean error rises monotonically across the quartiles, which is exactly the
+property trap T-6 needs. **For the most confident quarter of compounds the
+interval is half the headline width at the same 90% guarantee** — 4.3-fold
+either side against 8.7. The interval is not uniformly narrower; it is
+narrower where the model earns it and wider where it does not.
+
+Marginal coverage is unchanged at 91.8% either way, so marginal coverage
+alone cannot tell the two methods apart — which is why the quartile view
+exists.
+
+> **This section used to say the opposite** — that the widths "do not track
+> error on this data, because nothing we have measured predicts this model's
+> error". That generalised 3.3's *structural similarity* null (Tanimoto,
+> Spearman −0.002) to the ensemble spread, which is a different predictor
+> with real signal (+0.307). 3.3 had it right and this section contradicted
+> it. The error mattered: it wrote off the one result that answers "an
+> 8.7-fold band is too wide to use".
+
+**Do NOT claim normalising fixes conditional coverage.** The quartile
+coverages move the right way, but their confidence intervals overlap and
+n ≈ 46 per quartile cannot settle it. Conditional coverage is guaranteed by
+neither method (T-7).
 
 ### 3.3 Can we tell when the model is out of its depth?
 `studies/ood_degradation/`, commit `348b7fc`
