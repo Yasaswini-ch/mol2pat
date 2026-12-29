@@ -324,7 +324,13 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       the legend. (The paper's own finding is that olaratumab barely changes
       doxorubicin PK, so the overlap is expected - say so if you agree.)
 
-      **3. STILL OPEN - Doxorubicin's Table 1 column.** Confirm 81.6 kg and BSA 1.9 m2
+      ~~**3. Doxorubicin's Table 1 column.**~~ **CONFIRMED 29 Dec by P2:
+      81.6 kg (SD 17.3) and BSA 1.9 m2 (SD 0.2) are Part A's (n = 25);
+      Overall (n = 49) is 83.5 kg and 2.0 m2. Dose arithmetic confirmed at
+      1.746 mg/kg.** This is an INDEPENDENT second read agreeing with the
+      one in D-063, which matters because D-063's was the only number in the
+      curated set that a model read rather than a script. Two readings, same
+      answer. Original item below: Confirm 81.6 kg and BSA 1.9 m2
       are Part A's, not Overall's. This is the one number a model read
       rather than a script, and it sets the dose.
 
