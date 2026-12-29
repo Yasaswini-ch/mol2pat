@@ -87,7 +87,7 @@ was wrong (D-042).
 
 ---
 
-## 3. The five studies
+## 3. The seven studies
 
 Each answers one question with a committed script and its own `STUDY.md`.
 
@@ -173,12 +173,75 @@ fingerprint improves prediction. Does it here?
 **Finding.** Yes for **VDss**, adopted. Not for clearance. The asymmetry is
 measured rather than assumed, and `predict.py` reflects it (D-032).
 
+### 3.6 Does the agent discriminate once widths vary?
+`studies/agent_discrimination/`, commit `48dac6c`
+
+**Question.** D-048 found `rank_compounds` declining 183 of 183, because one
+shared interval width makes every threshold all-or-none. Does a per-compound
+width let it choose?
+
+**Finding.** Yes, and the choice is informative. With a constant width
+nothing is accepted at any budget. With per-compound widths and a 50% accept
+budget set on calibration, clearance accepts 117 of 183 and the accepted
+group's mean log10 error is **0.350 against 0.473 for the declined** - the
+agent keeps the compounds it is actually better on. VDss accepts 86 of 183,
+0.236 against 0.443.
+
+**What it does not settle.** The budget is set on calib and the realised test
+fraction differs - a 25% budget accepts 34% of clearance - which is stated
+rather than corrected. The accepted group's coverage is measured, not
+promised: the conformal guarantee is marginal (T-7), and selecting a subgroup
+is exactly what it does not cover. **The section 6 change is additive but
+still unratified; it needs P2** (D-057).
+
+### 3.7 Do the predictions match measured patients?
+`studies/three_curves/`, commit `25f5f48`
+
+**Question.** Every other number here takes its truth from Lombardo, the same
+database the model trains on - different compounds, disjoint by InChIKey, so
+not leakage, but the same measurement tradition. Do the predictions match
+data measured in people?
+
+**Finding.** On the two compounds whose papers report AUC(0→∞) themselves,
+so no digitisation enters: **doxorubicin 0.98× and diclofenac 1.08×.**
+Midazolam, whose truth is a trapezoid off the curve, reads 1.59× once the
+prediction is truncated to the same window (3.23× if that is not done - trap
+T-2). Diclofenac's Cmax reads 0.47×, under-predicted two-fold, which is the
+direction trap T-3 requires.
+
+**The useful part is not the agreement.** Midazolam's residual 1.59× is not
+model error against Lombardo: Lombardo's own parameters give 1.61× on the
+same basis. Model and database agree with each other and both overshoot
+these particular subjects, which only a real curve can show. Going the other
+way, Lombardo reproduces the trials' own AUC to 0.98× and 0.75×, which is
+weak evidence that the 183-compound result is not an artefact of scoring a
+database against itself.
+
+**n = 3 measures nothing.** All three land inside the band at every level,
+and the exact binomial interval on 3 of 3 runs from roughly 29% to 100% -
+consistent with a well-calibrated band and equally with a broken one. **This
+must never be quoted against the 91.8%.** What three curves can do is catch a
+gross failure - a unit slip, a systematic 10×, a shape the simulator cannot
+produce - and they found none.
+
 ---
 
 ## 4. The curated human curves
 
-Three so far. Each is a PILOT file with a stated limitation, and
-`data/profiles/profiles.csv` does not exist yet.
+Three so far, and since 28 Dec they live at the contract path:
+`data/profiles/profiles.csv` holds all three curves and
+`data/profiles/endpoints.csv` the two reported endpoint rows (D-062). The
+`PILOT_*.csv` copies are kept rather than deleted. Each curve carries its own
+limitation in its own `source` column, because a limit travels with the data
+or it does not travel at all.
+
+**The pool these came from is measured, not unexplored.** Across D-058,
+D-059 and D-060, **0 usable curves came out of 21 compounds and 81 papers**,
+and the reported-endpoint route adds none - not one paper that survived the
+screens lacked an AUC table, so the figure requirement was never the
+constraint. All three curves here were found before either screen existed.
+Treat n = 3 as close to what open-access PMC will give, not as a number that
+grows with more effort.
 
 | Drug | Points | Dose | Source | Limitation |
 |---|---:|---|---|---|

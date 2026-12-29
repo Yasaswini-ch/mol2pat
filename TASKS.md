@@ -598,6 +598,29 @@ and plenty for one person.
       Its numbers are COPIED from `results/` and `studies/`, so re-check it
       after `make results` — the file header lists exactly which values
 
+- [~] **The standalone frontend** — `frontend/`, built by
+      `scripts/25_build_frontend.py` into `frontend/data/bundle.{json,js}`.
+      In progress by P1: `index.html`, `js/app.js`, `js/charts.js`,
+      `js/mol3d.js`, `js/body3d.js`, `js/sim.js`, `css/app.css`, `vendor/`.
+      Unlike `review/index.html` its numbers are **generated, not copied** —
+      the bundle carries the split, the commit and the coverage table, and
+      the build re-checks each against `results/` and `studies/` before
+      writing. Rebuild it after any change to `data/profiles/` or a study:
+      it embeds `dose_mg_kg` and the simulated curves, which is how it came
+      to serve the old doxorubicin dose until D-063.
+      **`bundle.js` is not a duplicate.** It wraps the same JSON so the page
+      works from `file://`, where `fetch()` is blocked. Both are committed
+      and a rebuild writes both.
+
+- [~] **`Dockerfile` and `.dockerignore`** — a pinned Linux dev environment
+      for machines where the native install is the problem, macOS in
+      particular. Holds the DEPENDENCIES only and mounts the repository at
+      run time, so edits stay on the contributor's own disk. In progress by
+      P1, uncommitted. **This is the answer to the second-machine case**
+      `requirements.txt` warns about and the one P3 and P4 are most likely
+      to hit; it is worth finishing and committing before asking either of
+      them to run anything heavier than `make test`.
+
 ---
 
 ## Needs a decision from both leads — Yasaswini and Divya
@@ -631,8 +654,10 @@ and plenty for one person.
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
       the balanced split is adopted, v1 kept frozen (D-026). Decided by P1;
       P2 signed off on 22 Dec (`aa234c2`)
-- [ ] ~~D-020~~ superseded by the line above. Decide before
-      any result is reported against them. Still cheap today
+- [x] ~~D-020~~ **duplicate of the line above, closed 29 Dec.** It was a
+      leftover stub of the same question and carried no work of its own, so
+      it sat open against nothing. Kept rather than deleted so the board's
+      history still shows it was asked twice
 - [x] **D-048 — must `conformal.py` expose per-compound interval widths?**
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E

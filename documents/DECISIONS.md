@@ -1451,7 +1451,7 @@ repository is not where that belongs.
 The 15 Jan handover moves integration to P2, who has not committed here.
 §5 now marks it a plan rather than a fact, and names what depends on it: in
 particular §6's "no contract change without both leads", which is exactly
-why D-026 and D-032 sit unratified. The interface discipline itself is kept
+why D-026 and D-032 sat unratified ON 21 DEC, when this entry was written; **P2 signed both on 22 Dec**. The interface discipline itself is kept
 unchanged - frozen interfaces are what makes parallel work possible later,
 and loosening them because one person is here now would throw away the
 option for no gain today.
@@ -1561,8 +1561,10 @@ role in every case** - taking work is not taking ownership, and if P2 starts,
 the items go back.
 
 **What P1 still cannot do.** Ratify a §6 contract change. That needs a second
-lead by definition, so D-026 and D-032 stay recorded as unratified rather
+lead by definition, so D-026 and D-032 stayed recorded as unratified rather
 than quietly resolved, and signing them off is now an item on Track E.
+**P2 signed both on 22 Dec, the day after this entry**; the sentence above
+describes 21 Dec and is kept as written rather than rewritten.
 
 ---
 
