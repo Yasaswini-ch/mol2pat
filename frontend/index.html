@@ -149,71 +149,78 @@
   </section>
 
   <section id="run" class="run">
-    <div class="section-head">
-      <span class="pill">the run, played</span>
-      <h2>One dose, one body, <em>twenty-four hours</em></h2>
-      <p>The curve above is a finished object. This is the same arithmetic played forward: a dose enters, the body shades as concentration rises, and clearance takes it away again. Press play, drag the clock, or let it work through the rack one compound at a time. Every run covers the same day and the same thousand-fold depth, so the compounds can be compared against each other: how far a curve falls is that compound's own clearance. A fast one is off the bottom of the panel within a few hours; a slow one has barely tilted by the next morning. A line stops where it leaves the panel rather than flattening along the floor, because by then the drug is gone, not holding steady.</p>
-    </div>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; the run, played</span>
+        <h2>One dose, one body, <em>twenty-four hours</em></h2>
+        <p>The curve above is a finished object. This is the same arithmetic played forward: a dose enters, the body shades as concentration rises, and clearance takes it away again. Press play, drag the clock, or let it work through the rack one compound at a time. Every run covers the same day and the same thousand-fold depth, so the compounds can be compared against each other: how far a curve falls is that compound's own clearance. A fast one is off the bottom of the panel within a few hours; a slow one has barely tilted by the next morning. A line stops where it leaves the panel rather than flattening along the floor, because by then the drug is gone, not holding steady.</p>
+      <p>The dose is given as a <b>one-hour infusion</b>, so the curve rises while the drug goes in and falls once the bag is empty. That duration is a stated scenario, like the 1 mg/kg dose &mdash; not something the model predicts.</p>
+      </div>
 
-    <div class="run-grid">
-      <figure class="run-body">
-        <div id="run-stage" class="run-stage" role="img" aria-label="An anatomical figure shading with blood concentration as time runs">
-          <img src="img/body-run.webp" alt="" class="run-art">
-          <div id="run-tint" class="run-tint"></div>
-        </div>
-        <figcaption>
-          <b>One compartment.</b> The whole body shades as a single colour because that is what the model assumes &mdash; the drug mixes instantly and evenly. Nothing here predicts which organ it reaches; the model has only two numbers, and neither is about a place.
-        </figcaption>
-      </figure>
-
-      <div class="run-panel">
-        <div class="run-readouts">
-          <div class="run-mol">
-            <dt>compound</dt>
-            <dd id="run-name">&mdash;</dd>
-            <svg id="run-molecule" viewBox="0 0 230 140" role="img" aria-label="The molecule being run, in three dimensions"></svg>
+      <div class="run-grid">
+        <figure class="run-body">
+          <div id="run-stage" class="run-stage" role="img" aria-label="An anatomical figure shading with blood concentration as time runs">
+            <img src="img/body-run.webp" alt="" class="run-art">
+            <div id="run-tint" class="run-tint"></div>
           </div>
-          <div><dt>time</dt><dd><span id="run-clock">0.0</span> h</dd></div>
-          <div><dt>in the blood</dt><dd><span id="run-conc">&mdash;</span> ng/mL</dd></div>
-          <div><dt>cleared so far</dt><dd><span id="run-cleared">0</span>%</dd></div>
+          <figcaption>
+            <b>One compartment.</b> The whole body shades as a single colour because that is what the model assumes &mdash; the drug mixes instantly and evenly. Nothing here predicts which organ it reaches; the model has only two numbers, and neither is about a place.
+          </figcaption>
+        </figure>
+
+        <div class="run-panel">
+          <div class="run-readouts">
+            <div class="run-mol">
+              <dt>compound</dt>
+              <dd id="run-name">&mdash;</dd>
+              <svg id="run-molecule" viewBox="0 0 230 140" role="img" aria-label="The molecule being run, in three dimensions"></svg>
+            </div>
+            <div><dt>time</dt><dd><span id="run-clock">0.0</span> h</dd></div>
+            <div><dt>in the blood</dt><dd><span id="run-conc">&mdash;</span> ng/mL</dd></div>
+            <div><dt>cleared so far</dt><dd><span id="run-cleared">0</span>%</dd></div>
+          </div>
+
+          <svg id="run-curve" viewBox="0 0 880 400" role="img" aria-label="The concentration curve, traced as time runs"></svg>
+
+          <div class="run-transport">
+            <button type="button" id="run-play" class="run-btn is-primary">Play</button>
+            <input type="range" id="run-scrub" min="0" max="1000" value="0" aria-label="Scrub through time">
+            <button type="button" id="run-next" class="run-btn">Next compound</button>
+          </div>
+
+          <p class="run-tally">
+            Run <b id="run-index">1</b> of <b id="run-total">14</b> &middot;
+            half-life <b id="run-half">&mdash;</b> h &middot;
+            total exposure <b id="run-auc">&mdash;</b> ng&middot;h/mL,
+            90% interval <b id="run-interval">&mdash;</b>
+          </p>
+
+          <p class="run-note" id="run-note"></p>
         </div>
-
-        <svg id="run-curve" viewBox="0 0 880 400" role="img" aria-label="The concentration curve, traced as time runs"></svg>
-
-        <div class="run-transport">
-          <button type="button" id="run-play" class="run-btn is-primary">Play</button>
-          <input type="range" id="run-scrub" min="0" max="1000" value="0" aria-label="Scrub through time">
-          <button type="button" id="run-next" class="run-btn">Next compound</button>
-        </div>
-
-        <p class="run-tally">
-          Run <b id="run-index">1</b> of <b id="run-total">14</b> &middot;
-          half-life <b id="run-half">&mdash;</b> h &middot;
-          total exposure <b id="run-auc">&mdash;</b> ng&middot;h/mL,
-          90% interval <b id="run-interval">&mdash;</b>
-        </p>
       </div>
     </div>
   </section>
 
   <section id="curves" class="curves">
-    <div class="section-head">
-      <span class="pill">measured in people</span>
-      <h2>Three curves the model <em>has never seen</em></h2>
-      <p>Every other number on this page takes its truth from Lombardo &mdash; the same database the model trains on. Different compounds, disjoint by InChIKey, so it is not leakage, but it is the same measurement tradition, and a model can agree with a database for reasons that have nothing to do with patients. These three are measured in people, in published trials. They are the only independent truth the project holds.</p>
-    </div>
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; measured in people</span>
+        <h2>Three curves the model <em>has never seen</em></h2>
+        <p>Every other number on this page takes its truth from Lombardo &mdash; the same database the model trains on. Different compounds, disjoint by InChIKey, so it is not leakage, but it is the same measurement tradition, and a model can agree with a database for reasons that have nothing to do with patients. These three are measured in people, in published trials. They are the only independent truth the project holds.</p>
+      </div>
 
-    <div class="legend" role="list">
-      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><circle cx="13" cy="6" r="4.5" fill="#0C224A" stroke="#fff" stroke-width="2"/></svg>measured in patients</span>
-      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#3B7DD8" stroke-width="2"/></svg>predicted from structure</span>
-      <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#9FB0C0" stroke-width="1.5" stroke-dasharray="5 4"/></svg>with measured CL and V</span>
-    </div>
+      <div class="legend" role="list">
+        <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><circle cx="13" cy="6" r="4.5" fill="#0C224A" stroke="#fff" stroke-width="2"/></svg>measured in patients</span>
+        <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#3B7DD8" stroke-width="2"/></svg>predicted from structure</span>
+        <span role="listitem"><svg viewBox="0 0 26 12" aria-hidden="true"><line x1="1" y1="6" x2="25" y2="6" stroke="#9FB0C0" stroke-width="1.5" stroke-dasharray="5 4"/></svg>with measured CL and V</span>
+      </div>
 
-    <div class="curve-grid" id="curve-grid"></div>
+      <div class="curve-grid" id="curve-grid"></div>
 
-    <div class="caveat">
-      <h3>What these three cannot tell you</h3>
-      <ul id="curve-caveats"></ul>
+      <div class="caveat">
+        <h3>What these three cannot tell you</h3>
+        <ul id="curve-caveats"></ul>
+      </div>
     </div>
   </section>
 
