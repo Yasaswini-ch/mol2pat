@@ -3656,6 +3656,91 @@ item about section 6's track letters.
 
 ---
 
+## D-066 · The profile count is n = 3, and D-017's open status is closed here
+**Date** 2026-12-30 · **Status** the COUNT is agreed, the WORDING is not
+· **Agreed by** both leads, 29 Dec 2026 · **Recorded** 30 Dec 2026 by P4
+
+**n = 3.** Diclofenac, doxorubicin and midazolam, the three curves in
+`data/profiles/profiles.csv`. No further curve is promised before March.
+
+**Why this entry exists instead of another edit to D-017.**
+[The note](notes/D-017-NOTE.md) section 5 says it in terms: "Whichever number
+is chosen, it belongs in a new DECISIONS.md entry superseding D-017's open
+status, with the reasoning - that file is append-only and D-017 stays as it
+is." On 29 Dec P4 did the opposite and edited D-017's header in place, from
+`Status OPEN · Decided by needs P1 and P4` to `accepted (both leads)`. The
+content appended there is accurate and says n = 3; the shape was wrong, and
+section 8's "append an entry" says the same thing the note does. **D-017's
+header is left as it now stands rather than reverted**, because undoing an
+in-place edit with a second in-place edit is the same fault twice. Its
+remaining discrepancy - the entry said "needs P1 and P4", the board item says
+"Both leads" - stays the leads' call, as that paragraph already records.
+
+**What the measurement settled, before anyone voted.** The count was not
+chosen from the options the note modelled; it was left as the only one
+standing:
+
+| | compounds | papers | usable curves |
+|---|---:|---:|---:|
+| D-058 | 9 | 9 | **0** |
+| D-059 | 12 | 72 | **0** |
+| D-060 (endpoint route, same 12) | 12 | — | **0** |
+| **total** | **21** | **81** | **0** |
+
+**What P1's addendum changed** (`cb2c5da`, 29 Dec). Section 3 of the note
+modelled a 30-70% yield on 27 untried candidates and section 4 recommended
+20-25 on that basis. **15 untried candidates remain, not 27**, and the
+measured yield on the easiest twelve is zero, so the honest ceiling is
+`3 + (yield × 15)` and 20-25 is unreachable for exactly the reason the note
+gave for rejecting 40: adopting it schedules a miss. `CURATION_RANKED_IV.csv`
+agrees independently - 3 curated plus 15 untried with an IV paper, a ceiling
+of 18. What survives is section 4's framing, state the claim as
+collapse-detection rather than calibration, which is where
+`studies/three_curves/STUDY.md` landed on its own. Section 2's power
+arithmetic is arithmetic and is unaffected. Section 4's point 4, which
+recommends the endpoint route as a better use of P4's time, is the one line
+to read differently: D-060 measured that route as spent.
+
+**The chronology, because the scope of the agreement depends on it.** The
+addendum was committed at 16:00 on 29 Dec and P2's `83232d6`, "P2 sign-off on
+D-057 and agree D-017, D-028, D-030", at 18:48 the same day. The tick came
+after the addendum existed, not before it, so the agreement is not one made
+against a recommendation the measurements had already overtaken. P1's own
+position is in [the other note](notes/D-057-D-017-D-028-D-030-NOTE.md)
+item 2, and is labelled there as a recommendation rather than a ruling: "My
+recommendation: the 183-compound coverage against Lombardo is the headline,
+with the three curves as a sanity check". Which is a further reason the
+wording below is not settled by this entry.
+
+**What this does NOT settle, and nobody should read it as settling.**
+
+1. **The wording of the paper's claim.** "Coverage validated against human
+   profiles" would lead a reader to the three curves rather than the 183
+   compounds. That sentence is the leads' to write.
+2. **The note's own two sign-off boxes are still blank** - P1's target count
+   line and P2's wording line, `documents/notes/D-017-NOTE.md` section 5. The
+   board item above them was ticked by P2 in `83232d6`. P4 has not ticked
+   either box and is not a party to them; this entry records the decision, it
+   does not sign it.
+
+**Rejected.** (1) 20-25 curves (D-017-NOTE section 4): unreachable on the
+measured yield. (2) 40 (the original board floor): same, worse. (3) Curves
+from outside open-access PMC: honest and still open, but a larger piece of
+work than March allows - it is the live alternative, not a closed one.
+(4) Leaving D-017 OPEN with the decision recorded only on the board: that is
+the state this entry exists to end.
+
+**Consequence.** The 15 untried compounds stay in the ranked queue and
+TASKS.md keeps listing them; the curation box was ticked on 29 Dec as **done
+at n = 3, not exhausted**. Re-open the count if the paper's claim changes or a
+source outside open-access PMC opens up - with a measured yield of 0 from 21
+compounds and 81 papers, either would be new information rather than more of
+the same search. Coverage against three curves cannot estimate a 90% rate
+(T-7 as well: the guarantee is marginal), so whatever the leads write must
+not present n = 3 as validation of the interval's rate.
+
+---
+
 ## Template for new entries
 
 ```
