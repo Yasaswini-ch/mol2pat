@@ -6,28 +6,28 @@ old_rank,name,old_score_papers,iv_pmc_papers,status
 11,Tedizolid,20,9,rejected: no curve figure (D-058)
 10,Sildenafil,23,8,rejected: oral tablets (D-058)
 5,Diazepam,104,7,rejected: no IV arm (D-058)
-8,Zidovudine,43,7,untried
+8,Zidovudine,43,7,worked: no usable curve (D-059 and D-060)
 49,Azacitidine,17,6,rejected: IV/SC not separable (D-058)
-7,Nifedipine,54,5,untried
+7,Nifedipine,54,5,worked: no usable curve (D-059 and D-060)
 9,Clonidine,41,5,rejected: continuous infusion schedule (D-054)
 27,Decitabine,16,5,rejected: preclinical (D-058)
 6,Epirubicin,51,4,"rejected: rats, rectal (D-053)"
 13,Delafloxacin,13,4,"rejected: review, no curve (D-058)"
 14,Melatonin,20,4,rejected: paediatric (D-058)
 12,Diclofenac,29,3,curated (PMC6746683)
-15,Daunorubicin,33,3,untried
-16,Nicardipine,29,3,untried
-21,Cannabidiol,7,3,untried
+15,Daunorubicin,33,3,worked: no usable curve (D-059 and D-060)
+16,Nicardipine,29,3,worked: no usable curve (D-059 and D-060)
+21,Cannabidiol,7,3,worked: no usable curve (D-059 and D-060)
 22,Lamivudine,12,3,rejected: oral (D-058)
-25,Nitrendipine,7,3,untried
-46,Fosphenytoin,27,3,untried
-18,Felodipine,19,2,untried
-23,Tegafur,23,2,untried
-24,Nimodipine,18,2,untried
+25,Nitrendipine,7,3,worked: no usable curve (D-059 and D-060)
+46,Fosphenytoin,27,3,worked: no usable curve (D-059 and D-060)
+18,Felodipine,19,2,worked: no usable curve (D-059 and D-060)
+23,Tegafur,23,2,unclear: one of Clevidipine/Tegafur was D-059's twelfth - confirm with P1
+24,Nimodipine,18,2,worked: no usable curve (D-059 and D-060)
 26,Amlodipine,13,2,rejected: oral (D-058)
-28,Idarubicin,26,2,untried
-42,Sumatriptan,6,2,untried
-57,Clevidipine,19,2,untried
+28,Idarubicin,26,2,worked: no usable curve (D-059 and D-060)
+42,Sumatriptan,6,2,worked: no usable curve (D-059 and D-060)
+57,Clevidipine,19,2,unclear: one of Clevidipine/Tegafur was D-059's twelfth - confirm with P1
 17,Estradiol,33,1,rejected: oral (D-058)
 19,Thiopental,37,1,untried
 29,Clonazepam,17,1,untried
