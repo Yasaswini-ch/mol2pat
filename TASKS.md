@@ -242,6 +242,44 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       beside it. Still open: the rate itself needs an operational
       definition of out-of-domain, and D-030 found structural distance
       carries none. Do not quote the old 0.00
+- [ ] **Re-read every curve point against its paper. HUMAN VERIFICATION IS
+      MANDATORY.** All **35 rows** of `data/profiles/profiles.csv` were
+      digitised BY EYE from figures by one person, and **no script can check
+      them** - a figure is not machine-readable text, which is why
+      `scripts/27_verify_endpoints.py` covers `endpoints.csv` only. Those
+      four endpoint numbers were re-read from the papers' tables and match
+      exactly; **not one of the 35 curve points has been checked by a second
+      pair of eyes.**
+
+      **Why P2 and not P4:** this is independent verification, so the person
+      who did the digitising must not be the person who checks it. It is not
+      a curation task and it is not being moved off P4's track - it is the
+      second reading that makes the first one a measurement rather than one
+      person's judgement. Every curve number in the project, the n=3 study
+      included, rests on it.
+
+      Papers: midazolam PMC1853074 Fig 2a (15 points, semi-log, stated
+      ±10-15%, and it is a re-plot of Mandema - a digitisation of a
+      digitisation, D-047), doxorubicin PMC6997100 Fig 1A Part A
+      doxorubicin-alone series (9 points, semi-log, about +5% on Cmax and
+      -6% on AUC, D-050), diclofenac PMC6746683 (11 points, **LINEAR axis**,
+      so shape and Cmax only - its AUC off a trapezoid runs 31% low, D-054).
+
+      Open the figure, read each point back, and record your value beside
+      the committed one. **Report the disagreements, do not silently fix
+      them** - a second reader's number replacing the first without a record
+      destroys exactly the information this task exists to produce. Flag in
+      particular: midazolam's first point (0.08 h, 22.2 ng/mL) sits BELOW
+      its second (0.17 h, 136.8) - plausible during a 15-minute infusion,
+      but confirm it is read correctly and not a mis-click; any point where
+      your reading differs by more than the stated accuracy; and whether
+      diclofenac's linear axis lets you read its early points at all.
+
+      Then say what you conclude: whether the committed curves are sound
+      within their stated error, and whether the stated error is honest.
+      That answer belongs in a DECISIONS.md entry, because the n=3 study and
+      every curve figure depend on it.
+
 - [ ] **Find a BETTER difficulty estimate.** This line used to say D-030
       ruled out ensemble spread. It did not: D-030 ruled out
       nearest-neighbour Tanimoto (Spearman -0.00) and measured the spread
