@@ -193,9 +193,17 @@ compound may sit in train or calib.
 
 `endpoints.py` is newer. It lets an evaluation use the summary numbers a
 paper *states* (AUC, Cmax in its own table) instead of values derived from a
-digitised figure. It is **adopted but read by nothing**: implemented, 19
-tests, and signed off by P2 on 26 Dec 2026 (D-056). The sign-off permits an
-evaluation to use it; no evaluation does yet.
+digitised figure. It is implemented with 19 tests and signed off by P2 on
+26 Dec 2026 (D-056).
+
+**The route is in use; the module is not.** `scripts/26_three_curves.py`
+reads `endpoints.csv` directly and uses the stated AUC as the truth for
+doxorubicin and diclofenac, so two of the three fold errors in
+`studies/three_curves/STUDY.md` rest on stated endpoints. What nothing
+imports is `endpoints.py` itself — only `07_check_endpoints.py` and its
+tests do — so its validators and the `dispersion` column are the unused
+part. This section said "adopted but read by nothing" and "no evaluation
+does yet" until 29 Dec 2026, which conflated the file with the module.
 
 ---
 
@@ -215,7 +223,7 @@ evaluation to use it; no evaluation does yet.
 | `endpoints.py` | 174 | P4 | reported endpoints (proposed) |
 | `pipeline.py` | 98 | shared | the end-to-end entry point |
 
-Supporting: 30 scripts in `scripts/`, 33 test files holding 275 tests.
+Supporting: 32 scripts in `scripts/`, 35 test files holding 292 tests.
 
 ---
 
@@ -302,8 +310,8 @@ roughly twenty. This is currently the narrowest point in the project.
 ## 8. Running it
 
 ```bash
-make test      # 275 tests, no data required. Green on main at all times.
-               # 10 skip until a model is fitted.
+make test      # 292 tests, no data required. Green on main at all times.
+               # 7 skip until a model is fitted.
 make data      # pull, standardise, split
 make pipeline  # end-to-end demo
 ```

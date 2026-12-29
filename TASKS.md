@@ -567,7 +567,13 @@ and plenty for one person.
       in its own table needs no readable figure at all. **That route is
       open** - D-056 carries Divya's sign-off as of 26 Dec (`60cd63a`), so
       what it needs now is the work, not a decision. `endpoints.csv` holds
-      two rows and nothing reads it yet.
+      two rows, and it is **read**: `26_three_curves.py` takes the AUC of
+      doxorubicin and diclofenac from it, so two of the three fold errors
+      in `studies/three_curves/STUDY.md` already rest on stated endpoints
+      rather than digitised ones. This line said "nothing reads it yet"
+      until 29 Dec. What no evaluation does is *import* `endpoints.py` -
+      the study reads the CSV directly - so the module's validators and
+      its dispersion column are the part still unused.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
 - [x] Curate and sign off ONE pilot curve before doing the rest, to shake
@@ -641,11 +647,15 @@ and plenty for one person.
       plotted InChIKeys against `profiles.csv`, and was confirmed to fail
       when a fourth curve is added there — checked, then reverted.
 
-      Still on disk and now read by nothing: `PILOT_midazolam.csv`,
-      `PILOT_doxorubicin.csv`, `PILOT_diclofenac.csv`,
-      `PILOT_endpoints.csv`. Deleting them is a separate call, since the
-      three curve files are the digitisation of record behind D-047, D-049
-      and D-054 — left for whoever owns that decision
+      Still on disk. **"Read by nothing" was true of the figure and the
+      study and wrong about the repository**, corrected 29 Dec:
+      `25_build_frontend.py` reads all three curve copies for the page's
+      measured curves, and read `PILOT_endpoints.csv` too until the
+      builder was moved to the contract path. Deleting them is a separate
+      call, since the three curve files are the digitisation of record
+      behind D-047, D-049 and D-054 — left for whoever owns that
+      decision, and the frontend would have to move to `profiles.csv`
+      first
 - [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
       ARCHITECTURE — merged in #3 (`cd5704c`). The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a

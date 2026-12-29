@@ -336,9 +336,14 @@ can never falsely accept.
 **Nothing is known to predict difficulty** (3.3), which is what a per-compound
 width would need.
 
-**`endpoints.py` is read by nothing.** D-056 was signed off by P2 on
-26 Dec 2026, so this is no longer waiting on a decision — it is waiting on
-the work.
+**`endpoints.py` is imported by nothing but its own checker and tests —
+but `endpoints.csv` is read.** `scripts/26_three_curves.py` takes the AUC
+of doxorubicin and diclofenac from it, so two of the three fold errors in
+`studies/three_curves/STUDY.md` already rest on stated endpoints rather
+than digitised curves. D-056 was signed off by P2 on 26 Dec 2026, so the
+route is neither waiting on a decision nor unused; what is still unused is
+the module's validators and its `dispersion` column. This paragraph read
+"`endpoints.py` is read by nothing" until 29 Dec 2026.
 
 ---
 
