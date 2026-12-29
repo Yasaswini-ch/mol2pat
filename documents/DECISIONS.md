@@ -3093,8 +3093,8 @@ is doing real work.
 **What this does NOT settle.** The spread is a weak estimate (+0.307 on
 test, +0.12 on calib for clearance), the accepted group's coverage is
 measured and not promised (T-7), and the false-accept rate still has no
-operational definition of out-of-domain. The §6 change stays unratified
-until P2 signs it.
+operational definition of out-of-domain. The §6 change was ratified when
+P2 signed it on 29 Dec.
 
 ---
 
