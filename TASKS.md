@@ -492,11 +492,28 @@ and plenty for one person.
 
       P4 recommends **20–25**, with the write-up claiming collapse-detection
       rather than calibration. The leads decide.
-- [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
+- [x] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       **The file now exists at the contract path with the three curated
       curves, and `endpoints.csv` beside it with two reported endpoint rows
-      (D-062, P4).** What is left open is not the file, it is how many
-      curves go in it — see the target-count item above.
+      (D-062, P4).** What was left open was not the file but how many
+      curves go in it, and that is now answered: **D-017 is agreed at
+      n = 3.** P2 ticked it in `83232d6` and the entry records the
+      agreement as of 29 Dec, so the three curated curves are the
+      evaluation set. Re-run 29 Dec on what is committed:
+      `06_check_profiles.py` is OK with its two standing warnings
+      (doxorubicin's Cmax against trap T-3, and midazolam's missing
+      subject count) and `07_check_endpoints.py` is clean on both rows.
+      `27_verify_endpoints.py` needs PMC, so what runs offline is its
+      cell-finding in `tests/test_verify_endpoints.py` (D-062).
+
+      **Ticked 29 Dec by P4 as done at n = 3, not as exhausted.** The 15
+      untried compounds are still listed below and the ranked queue still
+      carries them. What this box no longer claims is that anything in
+      the project is waiting on them. Re-open it if the paper's claim
+      changes or a source outside open-access PMC opens up — the measured
+      yield is 0 usable curves from 21 compounds and 81 papers, so either
+      of those would be new information rather than more of the same
+      search.
 
       **Before hunting more compounds, read this: the open-access pool is
       measured, not guessed, and it is close to empty.** Across D-058,
@@ -567,7 +584,13 @@ and plenty for one person.
       in its own table needs no readable figure at all. **That route is
       open** - D-056 carries Divya's sign-off as of 26 Dec (`60cd63a`), so
       what it needs now is the work, not a decision. `endpoints.csv` holds
-      two rows and nothing reads it yet.
+      two rows, and it is **read**: `26_three_curves.py` takes the AUC of
+      doxorubicin and diclofenac from it, so two of the three fold errors
+      in `studies/three_curves/STUDY.md` already rest on stated endpoints
+      rather than digitised ones. This line said "nothing reads it yet"
+      until 29 Dec. What no evaluation does is *import* `endpoints.py` -
+      the study reads the CSV directly - so the module's validators and
+      its dispersion column are the part still unused.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
 - [x] Curate and sign off ONE pilot curve before doing the rest, to shake
@@ -641,11 +664,15 @@ and plenty for one person.
       plotted InChIKeys against `profiles.csv`, and was confirmed to fail
       when a fourth curve is added there — checked, then reverted.
 
-      Still on disk and now read by nothing: `PILOT_midazolam.csv`,
-      `PILOT_doxorubicin.csv`, `PILOT_diclofenac.csv`,
-      `PILOT_endpoints.csv`. Deleting them is a separate call, since the
-      three curve files are the digitisation of record behind D-047, D-049
-      and D-054 — left for whoever owns that decision
+      Still on disk. **"Read by nothing" was true of the figure and the
+      study and wrong about the repository**, corrected 29 Dec:
+      `25_build_frontend.py` reads all three curve copies for the page's
+      measured curves, and read `PILOT_endpoints.csv` too until the
+      builder was moved to the contract path. Deleting them is a separate
+      call, since the three curve files are the digitisation of record
+      behind D-047, D-049 and D-054 — left for whoever owns that
+      decision, and the frontend would have to move to `profiles.csv`
+      first
 - [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
       ARCHITECTURE — merged in #3 (`cd5704c`). The
       suite is 275 tests across 33 files, 265 passing and 10 skipping on a
