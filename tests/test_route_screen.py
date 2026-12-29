@@ -58,7 +58,7 @@ def test_one_mention_of_intravenous_does_not_rescue_an_oral_study(screen):
 def test_a_paper_covering_both_routes_is_kept(screen):
     """The midazolam false reject.
 
-    Kuepfer 2007 models IV and oral side by side and mentions oral more
+    Vossen 2007 models IV and oral side by side and mentions oral more
     often, 11 against 7. A bare majority threw it out - and we curated a
     usable curve from it. The margin exists for this case.
     """

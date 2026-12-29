@@ -2196,7 +2196,7 @@ what a compound costs before committing to forty.
 ### It works, and the harness caught the right things
 
 `data/profiles/PILOT_midazolam.csv`, 15 points over 5 h, 0.1 mg/kg as a
-15-minute IV infusion, from Kuepfer 2007 Fig 2a
+15-minute IV infusion, from Vossen 2007 Fig 2a
 (doi:10.1186/1742-4682-4-13, PMC1853074), whose plotted experimental data is
 from Mandema et al.
 
@@ -2241,7 +2241,7 @@ midazolam's molecular weight. This is a *third* unit trap, alongside the
 the most dangerous of the three because **the factor differs per compound**,
 so no fixed ratio catches it. `PROFILES.md` now warns about molar axes.
 
-**2. This data is a digitisation of a digitisation.** Kuepfer's authors
+**2. This data is a digitisation of a digitisation.** Vossen's authors
 digitised Mandema's figure; reading theirs adds a second layer. Combined with
 reading a semi-log axis by eye, accuracy is about **+/-10-15%**.
 
@@ -2360,7 +2360,7 @@ of that constant can work while the widths are all equal.**
 **Date** 2026-12-22 · **Status** pilot · **By** P1
 
 Rank 2 of D-046, curated the same way as midazolam.
-`data/profiles/PILOT_doxorubicin.csv`, 9 points over 72 h from Chiorean 2020,
+`data/profiles/PILOT_doxorubicin.csv`, 9 points over 72 h from Villalobos 2020,
 *Cancer Med* 9:882, doi:10.1002/cam4.2728, PMC6997100, Fig 1A Part A, the
 **doxorubicin-alone** arm of a drug-interaction study.
 
@@ -2452,7 +2452,7 @@ against ground truth.
 
 ### The measurement
 
-Chiorean 2020, Table 3, doxorubicin alone, N=23, against the 9 points of
+Villalobos 2020, Table 3, doxorubicin alone, N=23, against the 9 points of
 `PILOT_doxorubicin.csv`:
 
 | parameter | paper | from my digitised curve | error |
@@ -2896,7 +2896,7 @@ and half-life were unusable (D-054); its table has both, exactly.
 
 - **Doxorubicin**, PMC6997100 - full table, four treatment arms.
 - **Diclofenac**, PMC6746683 - full table, to four significant figures.
-- **Midazolam**, PMC1853074 - **nothing usable**. Kuepfer 2007 is a PBPK
+- **Midazolam**, PMC1853074 - **nothing usable**. Vossen 2007 is a PBPK
   modelling paper; its tables hold fitted model parameters, not observed
   endpoints. Its semi-log figure remains the only source, and digitising it
   was sound.
@@ -3143,7 +3143,7 @@ against "administered orally", "tablets", "subcutaneously" - and flags a
 paper when the non-IV count exceeds **twice** the IV count.
 
 **Why a margin and not a majority.** A bare majority rejected the midazolam
-paper we actually curated from: Kuepfer 2007 models IV and oral side by
+paper we actually curated from: Vossen 2007 models IV and oral side by
 side, 11 non-IV against 7 IV. A false reject costs more than a false flag
 here, because the usable pool is tiny and a person reads the flag and can
 overrule it. On the ten papers of record - the three curated and seven
@@ -3498,3 +3498,62 @@ is P1's frontend work, flagged rather than rebuilt here.
 - [ ] Environment pinned and verified on a second machine
 - [ ] Interface contracts in the handbook match the code
 - [ ] P2 has run the full pipeline alone, twice, from a clean clone
+
+## D-064 · Two of the three curve citations named the wrong first author
+**Date** 2026-12-29 · **Status** adopted · **By** P1, on P2's finding
+
+**Changed.** Across 60 places in 9 files, `Kuepfer 2007` becomes
+**`Vossen 2007`** and `Chiorean 2020` becomes **`Villalobos 2020`**. The DOIs,
+PMC IDs, journals, volumes and page numbers were all correct and are
+unchanged; only the author names were wrong.
+
+P2 found this while reading the three source figures (29 Dec,
+`documents/notes/P2-PROFILES-VERIFICATION-NOTE.md`). Verified against the
+papers' own `<contrib>` metadata before changing anything, not taken from
+the note:
+
+| cited | actual first author | co-authors |
+|---|---|---|
+| Kuepfer 2007 | **Vossen** | Sevestre, Niederalt, Jang, Willmann, Edginton |
+| Chiorean 2020 | **Villalobos** | Mo, Agulnik, Pollack, Rushing, Singh, Van Tine, ... |
+| Leuratti 2019 | **Leuratti** | correct already |
+
+Neither "Kuepfer" nor "Chiorean" appears anywhere in its paper - not as a
+co-author and not in the reference list. So these were not misattributed
+later authors, which would be a venial slip in a reference list; they were
+names belonging to neither paper. The PMC IDs are right, and they are the
+papers whose figures were verified pixel by pixel in `28_verify_curves.py`,
+so the identifiers were never in doubt. Only the names.
+
+### Where it had already reached
+
+`scripts/12_make_profiles_figure.py` prints the citation as a caption, so
+`results/fig2_profiles.pdf` and `.png` carried a wrong attribution on their
+face. That figure is built for the paper. It is regenerated here.
+
+### Why no machine was ever going to catch this
+
+`scripts/27_verify_endpoints.py` re-reads the endpoint numbers from the
+papers' tables and `scripts/28_verify_curves.py` checks every curve point
+against the ink in its figure. Both passed, and both would have passed just
+as happily with any author name at all, because neither reads the front page.
+A citation is not a measurement, and the checks that guard measurements do
+not guard it.
+
+This is the clearest argument yet for the human reading being mandatory
+rather than a formality (the P2 task in `TASKS.md`). The pixel check narrowed
+that reading from 35 numbers to a handful of judgements - and the single
+largest error in the curated data was sitting in the part only a person was
+ever going to look at.
+
+### What P2 also settled, and what is still open
+
+The same reading closed the two series choices `28_verify_curves.py` had
+flagged as undecidable: diclofenac is the **5-second bolus arm** and
+doxorubicin is **Part A, 75 mg/m2, doxorubicin-only**. P2 also observed that
+at 4-5 h midazolam's experimental dots sit below the simulation line, which
+independently explains why the marker re-read came back at 0.92-0.93x of the
+committed values there: those two points were read toward the line.
+
+Still open: confirming that 81.6 kg and BSA 1.9 m2 are Part A's column in
+doxorubicin's Table 1 (the one number a model read rather than a script).

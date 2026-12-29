@@ -144,7 +144,7 @@ def route_flag(text: str):
     n_iv = len(ROUTE_IV.findall(text))
     n_other = len(ROUTE_OTHER.findall(text))
     # A MARGIN, not a majority. A bare majority rejected the midazolam paper
-    # we actually curated from, because Kuepfer 2007 models IV and oral side
+    # we actually curated from, because Vossen 2007 models IV and oral side
     # by side and so discusses both: 11 non-IV against 7 IV. A paper that
     # merely covers another route is kept; one that keeps reaching for it
     # more than twice as often is not dosing intravenously. A false reject

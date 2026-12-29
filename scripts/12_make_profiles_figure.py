@@ -49,9 +49,9 @@ SERIES = "#257de0"
 CURVES_CSV = PROFILES / "profiles.csv"
 CURVES = [
     ("DDLIGBOFAVUZHB-UHFFFAOYSA-N", "Midazolam",
-     "Kuepfer 2007, PMC1853074", "semi-log source"),
+     "Vossen 2007, PMC1853074", "semi-log source"),
     ("AOJJSUZBOXZQNB-TZSSRYMLSA-N", "Doxorubicin",
-     "Chiorean 2020, PMC6997100", "semi-log source"),
+     "Villalobos 2020, PMC6997100", "semi-log source"),
     ("DCOPUUMXTXDBNB-UHFFFAOYSA-N", "Diclofenac",
      "Leuratti 2019, PMC6746683", "linear source - Cmax only (D-054)"),
 ]

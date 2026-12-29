@@ -302,20 +302,29 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       **What it could not do is tell WHICH curve, and that is your job,
       because it is a reading task, not a measuring one.** Four items:
 
-      **1. Diclofenac - which bolus arm?** PMC6746683 Fig 1 draws THREE
+      **DONE 29 Dec: P2 read all three figures and filed
+      `documents/notes/P2-PROFILES-VERIFICATION-NOTE.md`.** Items 1 and 2
+      below are CLOSED - she confirmed the 5-second bolus arm and Part A
+      doxorubicin-only. She also caught what no script could: **two of the
+      three citations named the wrong first author** (Kuepfer for Vossen,
+      Chiorean for Villalobos), which had reached the caption of
+      `results/fig2_profiles`. Corrected in D-064. Item 3 is still open.
+
+      ~~**1. Diclofenac - which bolus arm?**~~ **CONFIRMED: 5-second arm.** PMC6746683 Fig 1 draws THREE
       arms (5-, 15- and 30-second i.v. bolus) and they overlap within a
       pixel on a linear axis. We claim the 5-second arm. Read the caption
       and the methods and confirm that is what we took, because the figure
       cannot.
 
-      **2. Doxorubicin - which treatment arm?** PMC6997100 Fig 1A draws
+      ~~**2. Doxorubicin - which treatment arm?**~~ **CONFIRMED: Part A,
+      75 mg/m2, doxorubicin-only.** PMC6997100 Fig 1A draws
       doxorubicin alone AND doxorubicin with olaratumab. We claim alone.
       They are within a pixel of each other; splitting them by colour gave a
       false "off by 4354%" because antialiasing blends them. Confirm from
       the legend. (The paper's own finding is that olaratumab barely changes
       doxorubicin PK, so the overlap is expected - say so if you agree.)
 
-      **3. Doxorubicin's Table 1 column.** Confirm 81.6 kg and BSA 1.9 m2
+      **3. STILL OPEN - Doxorubicin's Table 1 column.** Confirm 81.6 kg and BSA 1.9 m2
       are Part A's, not Overall's. This is the one number a model read
       rather than a script, and it sets the dose.
 
