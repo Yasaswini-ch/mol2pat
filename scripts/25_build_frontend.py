@@ -596,6 +596,7 @@ def main() -> int:
         "literature": LITERATURE,
         "compounds": [],
         "rack": [],
+        "named": [],
         "conformers": {},
         "agent": study_rows(
             STUDIES / "agent_discrimination" / "selective.csv", target="cl"
@@ -618,13 +619,28 @@ def main() -> int:
     bundle["endpoint_accuracy"] = endpoint_accuracy(rows)
     check_endpoint_identity(bundle)
 
-    # Every compound the page NAMES gets a structure: the rack it steps
-    # through, and the three measured curves. A card carrying a name and no
-    # molecule is the one thing a reader cannot check against the claim.
+    # Every compound the page NAMES gets a structure. The bench can now
+    # reach all of them, not the rack's fourteen, so all of them are
+    # embedded: a card carrying a name and no molecule is the one thing a
+    # reader cannot check against the claim.
+    #
+    # This is the bundle's largest cost by far - roughly 1.8 kB of geometry
+    # per compound - and it is the reason the file is about 500 kB rather
+    # than 200. It buys the only element on the bench that a chemist can
+    # verify independently of anything we computed.
     by_key = {r["inchikey"]: r for r in rows}
-    wanted = list(bundle["rack"])
-    smiles_of = {k: by_key[k]["smiles"] for k in bundle["rack"]}
-    names_of = {k: by_key[k]["name"] for k in bundle["rack"]}
+    named = [r for r in rows if r["name"]]
+    named.sort(key=lambda r: r["name"])
+    bundle["named"] = [r["inchikey"] for r in named]
+
+    wanted = [r["inchikey"] for r in named]
+    smiles_of = {r["inchikey"]: r["smiles"] for r in named}
+    names_of = {r["inchikey"]: r["name"] for r in named}
+    for key in bundle["rack"]:
+        if key not in smiles_of:
+            wanted.append(key)
+            smiles_of[key] = by_key[key]["smiles"]
+            names_of[key] = by_key[key]["name"]
     for curve in bundle["curves"]:
         key = curve["inchikey"]
         if key not in smiles_of:

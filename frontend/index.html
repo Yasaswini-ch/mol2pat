@@ -128,8 +128,22 @@
         </aside>
       </div>
 
-      <div class="carousel" role="group" aria-label="Choose a compound">
-        <div class="track" id="rack"></div>
+      <div class="picker">
+        <div class="picker-bar">
+          <label class="picker-search">
+            <span class="sr-only">Search compounds by name</span>
+            <input type="search" id="bench-search" autocomplete="off"
+                   placeholder="Search by name&hellip;">
+          </label>
+          <div class="picker-filters" role="group" aria-label="Filter compounds">
+            <button type="button" data-filter="all" class="is-on">all</button>
+            <button type="button" data-filter="in">inside interval</button>
+            <button type="button" data-filter="out">outside</button>
+          </div>
+          <span class="mono small muted" id="bench-count"></span>
+        </div>
+        <div class="track" id="rack" role="group" aria-label="Choose a compound"></div>
+        <p class="picker-empty" id="bench-empty" hidden>No named compound matches that.</p>
       </div>
     </div>
   </section>

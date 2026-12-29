@@ -1081,30 +1081,101 @@ why(t) + '</div>';
     benchTip = window.Charts.tooltip(document.querySelector('.bench-grid'));
 
     var rack = $('rack');
-    B.rack.forEach(function (key) {
+    /* Every named compound, not the rack's fourteen. The rack stays what it
+     * was - a curated spread that the run section steps through - but the
+     * bench is where someone looks for a drug they know, and being told
+     * "not on the list" for 102 of the 116 we actually hold was the wrong
+     * answer. */
+    var keys = (B.named && B.named.length) ? B.named : B.rack;
+    var total = keys.length;
+    var misses = keys.filter(function (k) { return !byKey[k].covered_auc; }).length;
+    var filter = 'all';
+    var query = '';
+
+    /* Sketches are drawn when a chip first scrolls into view. Drawing all
+     * 116 up front is about 3,500 SVG nodes built before the section is
+     * even reached, and the strip is scrolled, so most are never seen. */
+    var lazy = window.IntersectionObserver ? new IntersectionObserver(
+      function (entries, self) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          sketch(entry.target);
+          self.unobserve(entry.target);
+        });
+      }, { root: rack, rootMargin: '120px' }
+    ) : null;
+
+    function sketch(button) {
+      if (button.dataset.drawn) return;
+      button.dataset.drawn = '1';
+      window.Mol3D.sketch(button.querySelector('.chip-mol'),
+        B.conformers[button.dataset.key], { weight: 0.9, dot: 1.7 });
+    }
+
+    var chips = keys.map(function (key) {
       var c = byKey[key];
       var button = document.createElement('button');
       button.type = 'button';
       button.className = 'chip';
+      button.dataset.key = key;
+      button.dataset.name = (c.name || '').toLowerCase();
+      button.dataset.covered = c.covered_auc ? 'in' : 'out';
       button.innerHTML =
         '<svg class="chip-mol" viewBox="0 0 64 44" aria-hidden="true"></svg>' +
         '<span class="chip-name">' + (c.name || key.slice(0, 8)) + '</span>' +
         '<span class="chip-note">' + (c.covered_auc ? 'inside' : 'outside') + '</span>';
       button.addEventListener('click', function () { choose(key); });
       rack.appendChild(button);
-      /* Still, not spinning: fourteen live viewers would be fourteen
-       * animation loops for a strip the eye only scans. */
-      window.Mol3D.sketch(button.querySelector('.chip-mol'),
-        B.conformers[key], { weight: 0.9, dot: 1.7 });
+      return button;
     });
 
+    function apply() {
+      var shown = 0;
+      chips.forEach(function (button) {
+        var ok = (filter === 'all' || button.dataset.covered === filter) &&
+          (!query || button.dataset.name.indexOf(query) !== -1);
+        button.hidden = !ok;
+        if (ok) {
+          shown++;
+          if (lazy) lazy.observe(button); else sketch(button);
+        }
+      });
+      $('bench-empty').hidden = shown > 0;
+      $('bench-count').textContent = shown === total
+        ? total + ' named compounds · ' + misses + ' outside'
+        : shown + ' of ' + total + ' shown';
+    }
+
+    $('bench-search').addEventListener('input', function (event) {
+      query = event.target.value.trim().toLowerCase();
+      apply();
+    });
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll('.picker-filters button'),
+      function (button) {
+        button.addEventListener('click', function () {
+          filter = button.dataset.filter;
+          Array.prototype.forEach.call(button.parentNode.children, function (other) {
+            other.classList.toggle('is-on', other === button);
+          });
+          apply();
+        });
+      }
+    );
+
+    apply();
     choose(selected);
   })();
 
+
   function choose(key) {
     selected = key;
-    Array.prototype.forEach.call($('rack').children, function (chip, i) {
-      chip.classList.toggle('is-on', B.rack[i] === key);
+    /* Match on the chip's own key, not on its position. The rack used to be
+     * a fixed fourteen where index and key agreed; the picker filters and
+     * hides, so the nth chip is no longer the nth compound. */
+    Array.prototype.forEach.call($('rack').children, function (chip) {
+      chip.classList.toggle('is-on', chip.dataset.key === key);
     });
     renderBench();
     if (window.__stage && (window.__stage() === 0 || window.__stage() === 1 ||
