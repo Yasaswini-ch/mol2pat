@@ -67,7 +67,10 @@ input { font: inherit; color: var(--ink); width: 100%; max-width: 330px; margin-
 
 footer { border-top: 1px solid var(--hair); padding: 32px max(32px, calc((100vw - 1400px) / 2)) 64px; }
 footer p { margin-top: 0; max-width: 78ch; font-size: .9rem; }
-summary { cursor: pointer; margin-top: 18px; color: var(--deep); width: max-content; }
+/* Padding rather than bare line height: this was a 27px tap target, which
+ * clears the 24px floor in WCAG 2.5.8 but is small for a thumb. The
+ * margin drops by the padding added, so the spacing above is unchanged. */
+summary { cursor: pointer; margin-top: 12px; padding: 6px 0; color: var(--deep); width: max-content; }
 .scroll { overflow-x: auto; max-height: 420px; margin-top: 12px; }
 table { border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 6px 22px 6px 0; border-bottom: 1px solid var(--hair); white-space: nowrap; }

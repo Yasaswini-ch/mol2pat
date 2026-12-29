@@ -78,7 +78,12 @@
   $('worst-name').textContent = worst.name + ' was our worst named miss';
   $('worst-text').innerHTML = 'We predicted <b>' + num(worst.pred) + '</b>. The measured value is <b>' + num(worst.obs) + '</b>, which is <b>' + times(worst.off) + ' times</b> ' + (worst.obs > worst.pred ? 'higher' : 'lower') + '.';
   var above = out.filter(function (c) { return c.obs > c.hi; }).length;
-  $('lean-text').innerHTML = 'Of the ' + out.length + ' misses, <b>' + above + '</b> were cleared more slowly than our range allowed and <b>' + (out.length - above) + '</b> faster.';
+  /* The list below this holds only the misses we have names for, which is
+   * fewer than out.length. Saying so here stops a reader counting the
+   * buttons, getting a smaller number than the sentence above promised,
+   * and having nowhere to resolve it. */
+  $('lean-text').innerHTML = 'Of the ' + out.length + ' misses, <b>' + above + '</b> were cleared more slowly than our range allowed and <b>' + (out.length - above) + '</b> faster. ' +
+    namedOut.length + ' of them are named in our data and appear below; the other ' + (out.length - namedOut.length) + ' are unnamed.';
   $('source').textContent = 'Exposure is AUC for a ' + D.dose + ' mg/kg intravenous dose. Measured values are worked out from clearance measured in people (Lombardo 2018), not read from individual blood curves. All ' +
     cases.length + ' compounds were held out of training. ' + (cases.length - named.length) + ' have no name in our data. Built from bundle ' + D.commit + '.';
 
@@ -205,7 +210,9 @@
   });
   choose(worst);
 
-  $('table').innerHTML = '<thead><tr><th>Compound</th><th>Predicted</th><th>Range from</th><th>Range to</th><th>Measured</th><th>Result</th></tr></thead>';
+  /* scope="col" so a screen reader reading a cell announces which column it
+   * is in. A 183-row six-column table is unusable without it. */
+  $('table').innerHTML = '<thead><tr><th scope="col">Compound</th><th scope="col">Predicted</th><th scope="col">Range from</th><th scope="col">Range to</th><th scope="col">Measured</th><th scope="col">Result</th></tr></thead>';
   var body = $('table').createTBody();
   cases.forEach(function (c) {
     var row = body.insertRow();
