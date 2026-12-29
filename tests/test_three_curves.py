@@ -70,3 +70,47 @@ def test_the_three_curves_are_all_test_split_compounds(study):
     test = set(pd.read_csv(SPLITS_OF_RECORD / "test.csv")["inchikey"])
     for key, name in study.CURVES.items():
         assert key in test, f"{name} is no longer a test compound"
+
+
+def test_the_membership_count_goes_through_the_contract_function(study):
+    """The study must not hold a third copy of the comparison.
+
+    `conformal.empirical_coverage` has the arithmetic and `evaluate.coverage`
+    is the name section 6 promises (D-065). If this import disappears, the
+    count has been reimplemented inline again.
+    """
+    from mol2pat.evaluate import coverage
+    assert study.coverage is coverage
+
+
+def test_log_space_membership_equals_the_round_trip(study):
+    """Routing the count through log10 changed no number, and this is why.
+
+    The study used to test `10**(log10(pred) - q) <= obs <= 10**(log10(pred)
+    + q)`. Taking logs of all three is the same test, so the counts must
+    agree - including on a case that sits exactly on the bound.
+    """
+    pred = np.array([2532.3, 5841.8, 238.6])
+    obs = np.array([2580.0, 5409.8, 149.7])
+    for q in (0.479, 0.634, 0.941, 1.344, 0.001):
+        round_trip = sum(
+            (10.0 ** (np.log10(p) - q)) <= o <= (10.0 ** (np.log10(p) + q))
+            for p, o in zip(pred, obs)
+        )
+        log_space = study.coverage(
+            np.log10(pred) - q, np.log10(pred) + q, np.log10(obs))
+        assert int(round(log_space * len(pred))) == round_trip, q
+
+
+def test_the_study_separates_the_conformal_band_from_the_population_band():
+    """I-7, stated rather than left to omission.
+
+    The page carries no population band, and before 30 Dec it also said
+    nothing to that effect - a reader had no way to tell these intervals
+    were not one. The board's headline item asks for the two to be reported
+    separately, so the separation has to be written down.
+    """
+    study_md = (ROOT / "studies" / "three_curves" / "STUDY.md").read_text(
+        encoding="utf-8")
+    assert "not population bands (I-7)" in study_md
+    assert "30% CV" in study_md
