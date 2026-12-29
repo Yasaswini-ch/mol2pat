@@ -3179,6 +3179,12 @@ Curation continued against the twelve highest compounds in
 `CURATION_RANKED_IV.csv` that had at least one IV paper and had not been
 tried. **72 papers screened, 0 usable curves.**
 
+The twelve, by IV-paper count: Zidovudine 7, Nifedipine 5, Daunorubicin 3,
+Nicardipine 3, Cannabidiol 3, Nitrendipine 3, Fosphenytoin 3, Felodipine 2,
+Tegafur 2, Nimodipine 2, Idarubicin 2, Sumatriptan 2. Clevidipine was not
+among them. (Names added 29 Dec; the original entry gave only the count,
+which left the twelfth ambiguous for anyone reconciling the worklist.)
+
 | Where a paper died | n |
 |---|---:|
 | title is not about this drug | 36 |
