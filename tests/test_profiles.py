@@ -148,7 +148,7 @@ def test_a_time_ratio_is_never_explained_by_a_concentration_slip():
 
 
 def test_a_high_first_point_with_no_unit_cause_is_named_as_trap_t3(tmp_path):
-    """Doxorubicin's real shape: 33x high, correct units, keep the curve."""
+    """Doxorubicin's real shape: ~34x high, correct units, keep the curve."""
     import pandas as pd
     from mol2pat.profiles import physical_warnings
     key = "AOJJSUZBOXZQNB-TZSSRYMLSA-N"          # doxorubicin, v2 test
@@ -156,8 +156,8 @@ def test_a_high_first_point_with_no_unit_cause_is_named_as_trap_t3(tmp_path):
         "inchikey": [key] * 5, "name": ["Doxorubicin"] * 5,
         "time_h": [0.25, 1.0, 4.0, 24.0, 48.0],
         "conc_ng_ml": [2700.0, 100.0, 47.0, 19.0, 11.5],
-        "dose_mg_kg": [1.796] * 5, "infusion_min": [15.0] * 5,
-        "source": ["PMC6997100, n=49"] * 5,
+        "dose_mg_kg": [1.746] * 5, "infusion_min": [15.0] * 5,
+        "source": ["PMC6997100, Part A N=23"] * 5,
     })
     joined = " ".join(physical_warnings(frame))
     assert "trap T-3" in joined

@@ -183,7 +183,7 @@ Three so far. Each is a PILOT file with a stated limitation, and
 | Drug | Points | Dose | Source | Limitation |
 |---|---:|---|---|---|
 | Midazolam | 15 | 0.1 mg/kg | PMC1853074 | semi-log source, good |
-| Doxorubicin | 9 | 1.796 mg/kg | PMC6997100 | mg/m² dosing; liposomal formulation trap |
+| Doxorubicin | 9 | 1.746 mg/kg | PMC6997100 | mg/m² dosing, Part A means, ±2.6% from BSA rounding (D-063); sarcoma patients, not healthy adults |
 | Diclofenac | 11 | 1.1108 mg/kg | PMC6746683 | **linear axis — Cmax only** |
 
 Plotted in `results/fig2_profiles.png`.

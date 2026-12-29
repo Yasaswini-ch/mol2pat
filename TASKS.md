@@ -451,9 +451,12 @@ and plenty for one person.
       point, which the checker says to keep, and midazolam's missing
       subject count, which is real. Doxorubicin's 15-minute infusion turned
       out to be STATED in the paper, not assumed — D-049's note on that is
-      wrong and D-062 corrects it. One thing is open in D-062: the
-      doxorubicin dose uses the pooled Table 1 means (1.796 mg/kg) where
-      Part A's own give 1.746, 2.9% lower, which moves a reported number.
+      wrong and D-062 corrects it. D-062's one open item, the doxorubicin
+      dose basis, is **closed** by D-063: it now uses Part A's own Table 1
+      means, 1.746 mg/kg, and every file says to read that as 1.75 because
+      the paper's BSA rounding alone puts ±2.6% on it — as large as the
+      correction. The study is regenerated and doxorubicin's `fold_model`
+      moved from 1.01 to 0.98.
       **Not phenacetin.** `example_phenacetin.csv` is a FORMAT example only:
       it was curated against v1, where phenacetin is a test compound, and
       under the adopted split it is a TRAINING compound, so putting it in
@@ -604,7 +607,7 @@ and plenty for one person.
 - [x] `predict.py` had two owners: §5's person table gave the Stage 1
       predictor to P1 while its file table gave `predict.py` to P2. Settled
       as P1, which is also where the Chemprop work now sits (D-023)
-- [ ] **Doxorubicin's dose is derived from the wrong cohort's means**
+- [x] **Doxorubicin's dose is derived from the wrong cohort's means**
       (D-062, found by P4 and deliberately left for the leads, because it
       moves a reported number). The curve and the endpoint row are both
       Part A, N = 23, but `dose_mg_kg = 1.796` comes from Table 1's
@@ -615,7 +618,13 @@ and plenty for one person.
       `studies/three_curves/` off its current 1.01, which is why P4 did not
       change it. **Small, one-directional, and cheap to fix now** - decide
       before the study is quoted anywhere.
-      **Both leads**
+      **Closed 29 Dec by P1 (D-063).** Verified against Table 1 directly
+      rather than from the note: Part A 81.6 kg and 1.9 m2, Overall 83.5 kg
+      and 2.0 m2. Changed in all three data files; study regenerated and
+      `fold_model` moved 1.01 → 0.98. **The correction is real but the
+      precision is not** — BSA is printed to two significant figures, so the
+      dose admits 1.700–1.792, ±2.6%, the same size as the fix. Quote it as
+      1.75 mg/kg and the agreement as "a few percent", never two decimals.
 
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
