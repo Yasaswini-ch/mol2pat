@@ -538,6 +538,24 @@ why(t) + '</div>';
 
     var DOSE = B.provenance.dose_mg_per_kg;
 
+    /* One fixed window for every compound, and one fixed height.
+     *
+     * This panel used to run for three half-lives of whichever compound
+     * was loaded. That is defensible per compound and useless across
+     * them: three half-lives is always a fall of exactly 8x, and the
+     * frame was fitted to that fall, so 115 of the 116 named compounds
+     * drew the SAME straight line. Only the axis numbers changed. A
+     * reader watching the rack cycle saw one picture over and over and
+     * could reasonably conclude the model says the same thing about
+     * every drug.
+     *
+     * On a fixed day-long axis the compounds separate: a short half-life
+     * dives off the bottom within a few hours, a long one barely tilts.
+     * That difference is the whole content of a clearance prediction, and
+     * it was the one thing the old framing threw away. */
+    var RUN_WINDOW_H = 24;
+    var RUN_SPAN_DECADES = 3;
+
     /* The body is the supplied illustration, tinted through a mask cut to
      * its shell alone. The organs keep their own colour: they are
      * landmarks, and this project predicts nothing about any one tissue.
@@ -564,14 +582,18 @@ why(t) + '</div>';
       var cl = Math.pow(10, current.cl_pred_log10);
       var v = Math.pow(10, current.vd_pred_log10);
       var half = PK.halfLife(cl, v);
-      /* Three half-lives: by then 87.5% is gone and the shape is told. */
-      var tMax = Math.max(2, Math.min(72, half * 3));
+      var tMax = RUN_WINDOW_H;
 
       current.cl = cl;
       current.v = v;
       current.peak = DOSE / v * 1000;
       current.tMax = tMax;
-      current.floor = PK.concentration(cl, v, DOSE, tMax);
+      /* A fixed depth below this compound's own peak, not the
+       * concentration the window happens to end on. With a fixed window
+       * that end value is astronomically small for a fast compound, and
+       * using it would stretch the body's tint scale over twenty decades
+       * and leave the figure dark for the whole run. */
+      current.floor = current.peak / Math.pow(10, RUN_SPAN_DECADES);
       current.half = half;
 
       $('run-name').textContent = current.name || 'unnamed';
@@ -641,12 +663,11 @@ why(t) + '</div>';
       while (curve.firstChild) curve.removeChild(curve.firstChild);
       var pad = { l: 62, r: 22, t: 20, b: 52 };
       var x0 = pad.l, x1 = 880 - pad.r, y0 = pad.t, y1 = 400 - pad.b;
-      /* Frame to the run, not to a fixed three decades: over three
-       * half-lives the curve falls by about 0.9 of a decade, and a fixed
-       * window left most of the panel empty. */
-      var ends = PK.concentration(current.cl, current.v, DOSE, current.tMax);
+      /* The same height for every compound, so slopes can be compared
+       * between them by eye. Framing to each run instead is what made
+       * them all look identical. */
       var top = Math.log10(current.peak) + 0.08;
-      var floor = Math.min(Math.log10(ends) - 0.14, top - 0.6);
+      var floor = Math.log10(current.floor);
       var X = function (v) { return x0 + v / current.tMax * (x1 - x0); };
       var Y = function (v) {
         return y1 - (Math.max(floor, Math.log10(v)) - floor) / (top - floor) * (y1 - y0);
@@ -686,10 +707,21 @@ why(t) + '</div>';
         x: (x0 + x1) / 2, y: 388, 'text-anchor': 'middle', class: 'axis-title'
       }, 'hours after dose'));
 
-      /* The whole curve, faint: where the run is going. */
+      /* The whole curve, faint: where the run is going.
+       *
+       * A compound that reaches the bottom of the panel before the day is
+       * out stops being drawn there, rather than being clamped and drawn
+       * flat along the floor. The clamped version read as "concentration
+       * holds steady at the detection floor", which is the opposite of
+       * what has happened - the drug is gone. The exit time is the exact
+       * crossing, so the line meets the bottom edge instead of stopping
+       * at whichever sample fell past it. */
+      var exitAt = Math.log(current.peak / current.floor) /
+        (current.cl / current.v);
+      var tEnd = Math.min(current.tMax, exitAt);
       var whole = [], sofar = [];
       for (var i = 0; i <= 150; i++) {
-        var time = current.tMax * i / 150;
+        var time = tEnd * i / 150;
         var value = PK.concentration(current.cl, current.v, DOSE, time);
         whole.push([X(time), Y(value)]);
         if (time <= t) sofar.push([X(time), Y(value)]);
@@ -714,10 +746,14 @@ why(t) + '</div>';
         stroke: '#3B7DD8', 'stroke-width': 1, 'stroke-dasharray': '3 3',
         opacity: 0.5
       }));
-      curve.appendChild(svgEl('circle', {
-        cx: X(t), cy: Y(now), r: 5, fill: '#3B7DD8',
-        stroke: '#FFFFFF', 'stroke-width': 2
-      }));
+      /* No marker once the curve has left the panel: a dot parked on the
+       * bottom edge would be reporting a concentration that is not there. */
+      if (t <= tEnd) {
+        curve.appendChild(svgEl('circle', {
+          cx: X(t), cy: Y(now), r: 5, fill: '#3B7DD8',
+          stroke: '#FFFFFF', 'stroke-width': 2
+        }));
+      }
     }
 
     $('run-play').addEventListener('click', function () {
