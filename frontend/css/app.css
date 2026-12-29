@@ -1156,6 +1156,10 @@ table.data td {
   transition: border-color 0.15s, background 0.15s;
 }
 .run-btn:hover { border-color: var(--accent); }
+/* The same button as a link: the ways into the case study page. */
+a.run-btn { display: inline-block; text-decoration: none; white-space: normal; line-height: 1.3; }
+.hero-cta { margin: 24px 0 0; }
+.card .case-link { margin-top: 18px; }
 .run-btn.is-primary {
   background: var(--accent);
   border-color: var(--accent);
