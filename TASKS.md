@@ -492,11 +492,28 @@ and plenty for one person.
 
       P4 recommends **20–25**, with the write-up claiming collapse-detection
       rather than calibration. The leads decide.
-- [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
+- [x] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       **The file now exists at the contract path with the three curated
       curves, and `endpoints.csv` beside it with two reported endpoint rows
-      (D-062, P4).** What is left open is not the file, it is how many
-      curves go in it — see the target-count item above.
+      (D-062, P4).** What was left open was not the file but how many
+      curves go in it, and that is now answered: **D-017 is agreed at
+      n = 3.** P2 ticked it in `83232d6` and the entry records the
+      agreement as of 29 Dec, so the three curated curves are the
+      evaluation set. Re-run 29 Dec on what is committed:
+      `06_check_profiles.py` is OK with its two standing warnings
+      (doxorubicin's Cmax against trap T-3, and midazolam's missing
+      subject count) and `07_check_endpoints.py` is clean on both rows.
+      `27_verify_endpoints.py` needs PMC, so what runs offline is its
+      cell-finding in `tests/test_verify_endpoints.py` (D-062).
+
+      **Ticked 29 Dec by P4 as done at n = 3, not as exhausted.** The 15
+      untried compounds are still listed below and the ranked queue still
+      carries them. What this box no longer claims is that anything in
+      the project is waiting on them. Re-open it if the paper's claim
+      changes or a source outside open-access PMC opens up — the measured
+      yield is 0 usable curves from 21 compounds and 81 papers, so either
+      of those would be new information rather than more of the same
+      search.
 
       **Before hunting more compounds, read this: the open-access pool is
       measured, not guessed, and it is close to empty.** Across D-058,
