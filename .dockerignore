@@ -1,0 +1,4 @@
+# The repository is mounted at run time, not copied, so the build context
+# only needs requirements.txt. Keeping the rest out makes the build fast.
+*
+!requirements.txt
