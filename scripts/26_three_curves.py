@@ -41,7 +41,7 @@ from _report import provenance  # noqa: E402
 
 from mol2pat import conformal  # noqa: E402
 from mol2pat.data import SPLITS_OF_RECORD  # noqa: E402
-from mol2pat.evaluate import trapezoid_auc  # noqa: E402
+from mol2pat.evaluate import coverage, trapezoid_auc  # noqa: E402
 from mol2pat.pipeline import auc_calibration_residuals  # noqa: E402
 from mol2pat.predict import predict_batch  # noqa: E402
 
@@ -151,14 +151,17 @@ def main() -> int:
     residuals = auc_calibration_residuals(MODEL)
     quantiles = {a: conformal.conformal_quantile(residuals, a) for a in LEVELS}
 
+    # The membership count goes through the section 6 contract function
+    # rather than a third inline comparison (D-065): conformal.py holds the
+    # arithmetic, `evaluate.coverage` is the name Track B promises, and this
+    # study is Track B's. Testing in log10 is the same test as comparing the
+    # observation to 10**(log10(pred) +/- q), without the round trip.
+    log_pred = np.log10(frame["auc_pred"].to_numpy(float))
+    log_obs = np.log10(frame["auc_observed"].to_numpy(float))
     inside = {}
     for a, q in quantiles.items():
-        hits = 0
-        for _, r in frame.iterrows():
-            lo = 10.0 ** (np.log10(r["auc_pred"]) - q)
-            hi = 10.0 ** (np.log10(r["auc_pred"]) + q)
-            hits += int(lo <= r["auc_observed"] <= hi)
-        inside[a] = hits
+        fraction = coverage(log_pred - q, log_pred + q, log_obs)
+        inside[a] = int(round(fraction * len(frame)))
 
     frame.to_csv(OUT / "comparison.csv", index=False)
     commit, dirty = provenance(OUT, depends_on=DEPENDS_ON)
@@ -247,6 +250,14 @@ def main() -> int:
         lines.append(f"| {int((1 - a) * 100)}% | {q:.3f} | {inside[a]}/3 | "
                      f"{'all three' if inside[a] == 3 else 'see above'} |")
     lines += [
+        "",
+        "**These are conformal intervals, not population bands (I-7).** The",
+        "band here answers \"where is the typical patient's exposure, given what",
+        "the model knows\"; a population band answers \"how much do patients",
+        "differ from each other\", and is a separate assumed quantity (30% CV,",
+        "stated not measured - T-5). Nothing on this page is that band, no",
+        "number here mixes the two, and the counts below must never be",
+        "described as population coverage.",
         "",
         "**Three compounds cannot measure coverage.** A 90% interval over n = 3",
         "has an exact binomial 95% confidence interval of roughly 29% to 100%",
