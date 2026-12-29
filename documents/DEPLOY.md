@@ -29,6 +29,18 @@ says so in its output. A page stamped `dirty` means its numbers trace to no
 snapshot, which is exactly the claim the project exists not to make. Commit
 first, then rebuild, then commit the bundle.
 
+## Why cleanUrls is off
+
+Vercel's `cleanUrls` strips `.html` and the trailing slash, so `/case-study/`
+became `/case-study`. A page served without its trailing slash resolves its
+own relative links against the site root instead of its folder, so the case
+study's `style.css` and `app.js` became `/style.css` and `/app.js` - both
+404. The page went out unstyled, with no JavaScript and therefore no data,
+and the HTML itself still answered 200, so a status-code check did not see
+it. Checking the subresources is what found it.
+
+Leave `cleanUrls` off unless every page's links are made absolute first.
+
 ## Why the data file is not cached
 
 `frontend/fonts/` is cached for a year and marked immutable, because those

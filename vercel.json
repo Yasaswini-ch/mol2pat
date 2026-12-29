@@ -4,8 +4,6 @@
   "installCommand": null,
   "buildCommand": null,
   "outputDirectory": "frontend",
-  "cleanUrls": true,
-  "trailingSlash": false,
   "headers": [
     {
       "source": "/fonts/(.*)",
