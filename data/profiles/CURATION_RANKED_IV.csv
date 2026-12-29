@@ -22,12 +22,12 @@ old_rank,name,old_score_papers,iv_pmc_papers,status
 25,Nitrendipine,7,3,worked: no usable curve (D-059 and D-060)
 46,Fosphenytoin,27,3,worked: no usable curve (D-059 and D-060)
 18,Felodipine,19,2,worked: no usable curve (D-059 and D-060)
-23,Tegafur,23,2,unclear: one of Clevidipine/Tegafur was D-059's twelfth - confirm with P1
+23,Tegafur,23,2,worked: no usable curve (D-059 and D-060)
 24,Nimodipine,18,2,worked: no usable curve (D-059 and D-060)
 26,Amlodipine,13,2,rejected: oral (D-058)
 28,Idarubicin,26,2,worked: no usable curve (D-059 and D-060)
 42,Sumatriptan,6,2,worked: no usable curve (D-059 and D-060)
-57,Clevidipine,19,2,unclear: one of Clevidipine/Tegafur was D-059's twelfth - confirm with P1
+57,Clevidipine,19,2,untried
 17,Estradiol,33,1,rejected: oral (D-058)
 19,Thiopental,37,1,untried
 29,Clonazepam,17,1,untried
