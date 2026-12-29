@@ -223,7 +223,7 @@ does yet" until 29 Dec 2026, which conflated the file with the module.
 | `endpoints.py` | 174 | P4 | reported endpoints (proposed) |
 | `pipeline.py` | 98 | shared | the end-to-end entry point |
 
-Supporting: 32 scripts in `scripts/`, 35 test files holding 292 tests.
+Supporting: 32 scripts in `scripts/`, 36 test files holding 314 tests.
 
 ---
 
@@ -310,7 +310,7 @@ roughly twenty. This is currently the narrowest point in the project.
 ## 8. Running it
 
 ```bash
-make test      # 292 tests, no data required. Green on main at all times.
+make test      # 314 tests, no data required. Green on main at all times.
                # 7 skip until a model is fitted.
 make data      # pull, standardise, split
 make pipeline  # end-to-end demo

@@ -411,7 +411,8 @@ The agent moved to Track E on 21 Dec (D-037). What is left here is Stage 4,
 the evaluation harness and the curated curves — which is the headline result
 and plenty for one person.
 
-- [ ] **`coverage()` does not exist, and a ticked box says it does.**
+- [x] **`coverage()` exists as of 30 Dec.** It did not, and a ticked box
+      said it did.
       CLAUDE.md section 6 names Track B's contract as `fold_error / gmfe /
       within_fold / coverage`, the module table describes `evaluate.py` as
       "fold error, GMFE, coverage", and the metrics box below is ticked
@@ -438,6 +439,33 @@ and plenty for one person.
       checking whether the metrics tick was honest; the tick is left as it
       is rather than quietly flipped, because it is the leads' call which
       of the two statements was wrong
+
+      **Done 30 Dec by P4, by the first route, which needed no lead.**
+      `coverage(lo, hi, observed)` is in `evaluate.py` and
+      `tests/test_evaluate.py` tests it. Implementing the name section 6
+      already promises is not a contract change - the path, the columns and
+      the four names are untouched - so only the SECOND route ever needed
+      both leads, and this item was wrong to present the pair as equally
+      blocked. It said "the choice is the leads'"; the choice between
+      implementing and amending is, but the implementing half was always
+      P4's to do inside P4's own module.
+
+      **One correction to the paragraph above: the near-miss list was
+      incomplete.** `conformal.py` also has
+      `empirical_coverage(lo, hi, observed)`, which is not a near-miss at
+      all - it is exactly the arithmetic, under another name, in another
+      track's module, and `scripts/09_check_coverage.py` has been reporting
+      from it all along. So the gap was never missing maths. It was a
+      missing name in the module section 6 points at, which is why
+      `coverage()` **delegates** to it rather than restating it: one
+      implementation of the headline number, not two that drift.
+
+      **What this does not close.** The handover-checklist box "interface
+      contracts in the handbook match the code" stays unticked: this
+      settles Track B's four names and nobody has checked the rest of
+      section 6 against the code. The headline Integration item below is
+      now unblocked but not done - it needs the measurement reported, not
+      just a function to call.
 
 - [x] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
@@ -680,7 +708,12 @@ and plenty for one person.
       new member to expect "129 passed", so a correct fresh clone looked
       broken. Historical counts in DECISIONS.md and the dated notes left
       untouched
-- [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
+- [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`. **All four
+      exist as of 30 Dec, and all four are tested as of 30 Dec.** This box
+      was ticked while `coverage` was missing and while the other three had
+      no test anywhere in `tests/` - `tests/test_evaluate.py` did not exist,
+      so the contract module for Track B was the one module with no tests of
+      its own. 22 tests now
 
 ## Integration · everyone, driven by the integration owner
 

@@ -3536,34 +3536,6 @@ is P1's frontend work, flagged rather than rebuilt here.
 
 ---
 
-## Template for new entries
-
-```
-## D-0NN · <one-line decision>
-**Date** YYYY-MM-DD · **Status** FROZEN | ACCEPTED | ASSUMPTION | SUPERSEDED
-**Decided by** <who>
-
-<what was decided, in one or two sentences>
-
-**Why.** <the reasoning, including any numbers that drove it>
-
-**Rejected.** <the alternative and why not>
-
-**Consequence.** <what this forbids or forces later>
-```
-
----
-
-## Handover checklist · must all be true by 14 January 2027
-
-- [ ] Splits frozen, committed, seed and commit hash recorded here
-- [ ] Leakage protocol implemented and `tests/test_leakage.py` passing on real data
-- [ ] D-001 understood by every team member, not just P4
-- [ ] Target metrics agreed and written down
-- [ ] Environment pinned and verified on a second machine
-- [ ] Interface contracts in the handbook match the code
-- [ ] P2 has run the full pipeline alone, twice, from a clean clone
-
 ## D-064 · Two of the three curve citations named the wrong first author
 **Date** 2026-12-29 · **Status** adopted · **By** P1, on P2's finding
 
@@ -3622,3 +3594,92 @@ committed values there: those two points were read toward the line.
 
 Still open: confirming that 81.6 kg and BSA 1.9 m2 are Part A's column in
 doxorubicin's Table 1 (the one number a model read rather than a script).
+
+---
+
+## D-065 · `coverage()` is implemented, and it delegates rather than restating
+**Date** 2026-12-30 · **Status** adopted · **By** P4, inside P4's own module
+
+**Decided.** `evaluate.coverage(lo, hi, observed)` exists. It calls
+`conformal.empirical_coverage` instead of computing the fraction again.
+
+**Why this needed no lead sign-off.** CLAUDE.md section 6 promises
+`fold_error / gmfe / within_fold / coverage` from Track B and `evaluate.py`
+defined the first three. Writing the fourth makes the code match the
+handbook; it does not change the contract, and the four names, the file
+paths and the columns above are untouched. The TASKS.md item presented two
+ways out as equally the leads' call - implement, or amend section 6 to hand
+coverage to `conformal.py` - but only the amendment is a section 6 change.
+That one still needs both leads and is now moot unless they prefer it.
+
+**Why delegate.** `conformal.py` already had
+`empirical_coverage(lo, hi, observed)`, the exact arithmetic under another
+name, and `scripts/09_check_coverage.py` has been reporting from it since
+Track C's coverage work. A second implementation of the project's headline
+number is the kind of thing that agrees for a month and then does not.
+TASKS.md listed `coverage_curve` and the agent's inline counters as the
+near-misses and missed this one; so did the first reading on 30 Dec. The
+gap was never missing maths - it was a missing name in the module section 6
+points at.
+
+**Rejected.** (1) Reimplementing the fraction in `evaluate.py`: two sources
+of truth. (2) Re-exporting the name with `coverage = empirical_coverage`:
+hides where the function lives from anyone reading `evaluate.py`, and gives
+nowhere to put the guard below. (3) Leaving it for the leads: the
+implementing half was never theirs to unblock.
+
+**The one behaviour that is not a pass-through.** A non-finite observation
+is neither `>= lo` nor `<= hi`, so under the bare comparison it counts as
+NOT covered and quietly lowers coverage. A missing observation is missing
+data, not a miss. `coverage()` raises on it, and on an empty input or an
+inverted interval. `test_the_guard_is_not_theoretical` pins the underlying
+behaviour so the reason for the guard is checked, not just asserted.
+
+**Consequence.** The headline Integration item - empirical coverage against
+the measured profiles, reported separately from the population band (I-7) -
+has a function to call. It is not done: the measurement still has to be run
+and reported with its commit hash (section 8). The handover-checklist box
+"interface contracts in the handbook match the code" stays unticked, since
+this settles Track B's four names and nothing else in section 6 was checked.
+
+**Also in the same commit.** `tests/test_evaluate.py` did not exist: the
+Track B contract module had no tests at all, so `gmfe`, `within_fold`,
+`fold_error`, `afe`, `trapezoid_auc` and `summarise` were unchecked while
+the board's metrics box was ticked for them. 22 tests now, including one
+that parses section 6's Track B line out of CLAUDE.md and fails if a name
+there has no callable behind it - which is the fault this entry is about,
+turned into a test. And `evaluate.py`'s header said `OWNER: P3`; D-016 and
+section 5 both say P4. Corrected here. `simulate.py` says `OWNER: P4
+(Track D)` and `conformal.py` says `OWNER: P4 (Track D)` where section 5
+says P3 and P2 - left alone, not P4's modules, and part of the open leads'
+item about section 6's track letters.
+
+---
+
+## Template for new entries
+
+```
+## D-0NN · <one-line decision>
+**Date** YYYY-MM-DD · **Status** FROZEN | ACCEPTED | ASSUMPTION | SUPERSEDED
+**Decided by** <who>
+
+<what was decided, in one or two sentences>
+
+**Why.** <the reasoning, including any numbers that drove it>
+
+**Rejected.** <the alternative and why not>
+
+**Consequence.** <what this forbids or forces later>
+```
+
+---
+
+## Handover checklist · must all be true by 14 January 2027
+
+- [ ] Splits frozen, committed, seed and commit hash recorded here
+- [ ] Leakage protocol implemented and `tests/test_leakage.py` passing on real data
+- [ ] D-001 understood by every team member, not just P4
+- [ ] Target metrics agreed and written down
+- [ ] Environment pinned and verified on a second machine
+- [ ] Interface contracts in the handbook match the code
+- [ ] P2 has run the full pipeline alone, twice, from a clean clone

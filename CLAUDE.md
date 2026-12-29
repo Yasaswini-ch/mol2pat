@@ -259,7 +259,7 @@ falls apart when someone asks about it.
 | `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 732 lines, baseline + Chemprop |
 | `conformal.py` | split conformal at the endpoint | P2 | **P1** | 141 → 157 lines, per-compound widths (D-048, `01ca532`) |
 | `simulate.py` | one-compartment IV simulator | P3 | scaffold | 148 lines, scaffold content; one docs path updated 25 Dec |
-| `evaluate.py` | fold error, GMFE, coverage | P4 | scaffold | 78 lines, untouched since the first commit |
+| `evaluate.py` | fold error, GMFE, coverage | P4 | **P4** | 78 → 138 lines; `coverage()` added 30 Dec, and `tests/test_evaluate.py` written the same day — the file had no tests at all |
 | `profiles.py` | curated curves, trap checks | P4 | **P1** | written 19 Dec, D-034 |
 | `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
 | `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
@@ -271,11 +271,13 @@ commits: P1 45, P4 11, P2 6", which was counted from a history starting at
 way; the 41 commits that paragraph could not see are all P1's. P2 is no
 longer absent from the history —
 `c61603a` (22 Dec) is P2's own Track E work in `agent.py`, and both
-sign-off commits are P2's. What is still true is that **Tracks B and D have
-no commits from their owners**: `simulate.py` (P3) and `evaluate.py` (P4)
-hold scaffold content, so the scaffold is doing that work, not a team
+sign-off commits are P2's. **Track D still has no commits from its
+owner**: `simulate.py` (P3) holds scaffold content, so the scaffold is doing that work, not a team
 member. That distinction is the reason this table exists — four names
-against DONE would read as four people's work and is not.
+against DONE would read as four people's work and is not. **Track B left
+that position on 30 Dec**: P4 implemented the `coverage()` this section's
+own module row names, and wrote the module's first tests. This paragraph
+read "Tracks B and D" until then.
 
 Git author names do not match the names below, which makes a sign-off hard
 to audit. The mapping:
@@ -302,13 +304,15 @@ figures are that commit's line counts, exactly.
 | `predict.py` | 66 | 732 |
 | `conformal.py` | 141 | 157 |
 | `simulate.py` | 148 | 148 |
-| `evaluate.py` | 78 | 78 |
+| `evaluate.py` | 78 | 138 |
 | `pipeline.py` | 61 | 98 |
 | `agent.py` | 42 | 194 |
 
-`git diff 72e48e6 HEAD -- src/mol2pat/evaluate.py` is empty, so "untouched
-since the first commit" is now a checkable fact rather than a recollection,
-and `types.py` and `simulate.py` differ from the scaffold by exactly the
+`git diff 72e48e6 HEAD -- src/mol2pat/evaluate.py` was empty until 30 Dec,
+which is how "untouched since the first commit" was a checkable fact rather
+than a recollection. It is no longer empty, and the same diff is the check
+for what replaced it: `coverage()`, the owner line, nothing else.
+`types.py` and `simulate.py` still differ from the scaffold by exactly the
 one docs-path line each that the table records.
 
 Corrected 28 Dec 2026 by P4. Verified with `git merge-base --is-ancestor
@@ -418,7 +422,7 @@ is no third time.
 ## 7. Commands
 
 ```bash
-make test      # 292 tests, no data required. Must be green on main at all
+make test      # 314 tests, no data required. Must be green on main at all
                # times. 7 skip until a model is fitted.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
