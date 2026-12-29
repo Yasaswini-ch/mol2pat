@@ -1,6 +1,6 @@
 window.MTP_BUNDLE = {
  "provenance": {
-  "commit": "423df60",
+  "commit": "57b4ba0",
   "dirty": false,
   "generated": "2026-12-29",
   "split": "v2 balanced",
