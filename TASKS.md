@@ -290,7 +290,7 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       beside it. Still open: the rate itself needs an operational
       definition of out-of-domain, and D-030 found structural distance
       carries none. Do not quote the old 0.00
-- [ ] **Settle which curve each series came from. HUMAN VERIFICATION IS
+- [x] **Settle which curve each series came from. HUMAN VERIFICATION IS
       STILL MANDATORY, and this is now a SHORT job.** It was "re-read 35
       numbers by eye". On 29 Dec `scripts/28_verify_curves.py` did the
       numeric half by machine: all 35 points land on ink in their own source
@@ -308,7 +308,10 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       doxorubicin-only. She also caught what no script could: **two of the
       three citations named the wrong first author** (Kuepfer for Vossen,
       Chiorean for Villalobos), which had reached the caption of
-      `results/fig2_profiles`. Corrected in D-064. Item 3 is still open.
+      `results/fig2_profiles`. Corrected in D-064. Items 1-3 are closed. Item 4: her note read
+      midazolam's 15 dots against the CSV and found them consistent within
+      ~10-15% (D-047), but did not single out the one unreadable point, so
+      the 10-15% stays a stated tolerance, not a measured one.
 
       ~~**1. Diclofenac - which bolus arm?**~~ **CONFIRMED: 5-second arm.** PMC6746683 Fig 1 draws THREE
       arms (5-, 15- and 30-second i.v. bolus) and they overlap within a
@@ -795,7 +798,7 @@ and plenty for one person.
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E
       interface, so both leads
-- [ ] **D-057 — sign off the §6 surface the selective agent needs.**
+- [x] **D-057 — sign off the §6 surface the selective agent needs.**
       **Additive only, no existing signature changed**:
       `conformal.normalised_halfwidth()`, `agent.calibrate_max_width()`,
       `agent.selective_summary()`, `scripts/24_agent_discrimination.py`.
@@ -807,9 +810,8 @@ and plenty for one person.
       accepted group's coverage is measured, not promised, because the
       guarantee is marginal (T-7) and subgroup selection is what it does not
       cover. The code is already on main and already used by
-      `studies/agent_discrimination/`, so nothing breaks while this is open;
-      what is wrong is reporting a result through a §6 surface one lead never
-      agreed to. **P2's signature — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 1**
+      `studies/agent_discrimination/`, so nothing broke while this was open.
+      **SIGNED 29 Dec by P2 (`83232d6`).** **P2's signature — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 1**
 
 - [x] **D-056 — may `endpoints.csv` join §6, and should the evaluation
       prefer a reported endpoint over a digitised one?** Drafted as working
