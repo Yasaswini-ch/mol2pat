@@ -188,7 +188,7 @@ clearance is success.**
       |---|---|---|
       | the 4 endpoint numbers | `scripts/27_verify_endpoints.py`, a **deterministic parser** - `html`, `re`, `pandas` and nothing else, no model involved, 10 tests | **yes** |
       | doxorubicin's dose basis | **read off Table 1 of PMC6997100 by Claude** and the arithmetic done by hand: Part A 81.6 kg and BSA 1.9 m2, giving 1.746 (D-063) | only by re-reading the table |
-      | the 35 curve points | **nothing** | - |
+      | the 35 curve points | `scripts/28_verify_curves.py`, a **deterministic pixel check** against the published figures - every axis calibrated from its own tick marks | **yes** |
 
       **Row 1 is the strong one and it is not AI verification** - it is a
       committed, tested script that re-reads each named cell from the named
@@ -201,15 +201,31 @@ clearance is success.**
       That looked right and the arithmetic checks, but one person should
       glance at Table 1 and agree 81.6 kg and 1.9 m2 are Part A's.
 
-      **Row 3 is untouched.** The curve points were digitised BY EYE from
-      figures, and reading a figure is not something either row above can
-      do. Nothing here makes them more trustworthy than the day they were
-      digitised.
+      **Row 3 changed on 29 Dec and is no longer nothing.** All 35 points
+      land on ink in their own source figure, worst miss 1.3 pixels. For
+      midazolam the markers were also re-read independently - the data are
+      solid discs and the simulation is a 2 px line, so one erosion deletes
+      the line and leaves the discs - and 14 of 15 came back at 0.88-1.06x
+      of the committed values, inside the stated 10-15%. That run also
+      settled two things by itself: the umol/L to ng/mL conversion uses the
+      repo's own molecular weight, and midazolam's first point really does
+      sit below its second (it is a lone low point in the figure, not a
+      mis-click).
 
-      **So: do not read this ticked box as "the curves are verified."** The
-      endpoints are, the provenance is, the dose is pending one human
-      glance, and the curves are not verified at all - which is why P2's
-      reading below is mandatory and not a formality.
+      **But landing on ink is not the same as being right, and the script
+      says so itself.** It prints the WIDTH of the ink each point landed in,
+      because where a band is 45 px wide almost any value lands on ink. And
+      it cannot say WHICH curve: diclofenac's figure draws three bolus arms
+      and doxorubicin's draws two, overlapping within a pixel in both cases.
+      Trying to split doxorubicin's by colour produced a false "off by
+      4354%", which is itself the proof they cannot be separated.
+
+      **So: still do not read this ticked box as "the curves are
+      verified."** The numbers are now consistent with the figures, which is
+      a real result and was not true before. What no machine settled is
+      which series each curve came from - and that is a judgement about
+      reading a caption, which is exactly what P2's reading below is for.
+      The reading is narrower than it was. It is not optional.
 
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
       (ensemble), both below 0.4. The fallback below is the prepared plan;
@@ -274,21 +290,38 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       beside it. Still open: the rate itself needs an operational
       definition of out-of-domain, and D-030 found structural distance
       carries none. Do not quote the old 0.00
-- [ ] **Re-read every curve point against its paper. HUMAN VERIFICATION IS
-      MANDATORY.** All **35 rows** of `data/profiles/profiles.csv` were
-      digitised BY EYE from figures by one person, and **no script can check
-      them** - a figure is not machine-readable text, which is why
-      `scripts/27_verify_endpoints.py` covers `endpoints.csv` only. Those
-      four endpoint numbers were re-read from the papers' tables and match
-      exactly; **not one of the 35 curve points has been checked by a second
-      pair of eyes.**
+- [ ] **Settle which curve each series came from. HUMAN VERIFICATION IS
+      STILL MANDATORY, and this is now a SHORT job.** It was "re-read 35
+      numbers by eye". On 29 Dec `scripts/28_verify_curves.py` did the
+      numeric half by machine: all 35 points land on ink in their own source
+      figure (worst miss 1.3 px), and 14 of midazolam's 15 markers were
+      re-read independently at 0.88-1.06x. **Do not spend your time
+      re-reading numbers that check out** - run that script and read its
+      output first.
 
-      **P1's pass (ticked on P1's board above) settled the TABLES, not the
-      FIGURES**, so do not spend your time re-checking endpoint numbers -
-      those were re-read by a deterministic script, not by a model, and they
-      match. The one table item still wanting a human glance is doxorubicin's
-      Table 1: confirm 81.6 kg and BSA 1.9 m2 are Part A's column. Everything
-      else left is the 35 figure points below, which no script can read.
+      **What it could not do is tell WHICH curve, and that is your job,
+      because it is a reading task, not a measuring one.** Four items:
+
+      **1. Diclofenac - which bolus arm?** PMC6746683 Fig 1 draws THREE
+      arms (5-, 15- and 30-second i.v. bolus) and they overlap within a
+      pixel on a linear axis. We claim the 5-second arm. Read the caption
+      and the methods and confirm that is what we took, because the figure
+      cannot.
+
+      **2. Doxorubicin - which treatment arm?** PMC6997100 Fig 1A draws
+      doxorubicin alone AND doxorubicin with olaratumab. We claim alone.
+      They are within a pixel of each other; splitting them by colour gave a
+      false "off by 4354%" because antialiasing blends them. Confirm from
+      the legend. (The paper's own finding is that olaratumab barely changes
+      doxorubicin PK, so the overlap is expected - say so if you agree.)
+
+      **3. Doxorubicin's Table 1 column.** Confirm 81.6 kg and BSA 1.9 m2
+      are Part A's, not Overall's. This is the one number a model read
+      rather than a script, and it sets the dose.
+
+      **4. The one midazolam point that could not be read back** (its marker
+      merges with its neighbour), plus whether the stated 10-15% is honest
+      now that 14 of 15 came back inside it.
 
       **Why P2 and not P4:** this is independent verification, so the person
       who did the digitising must not be the person who checks it. It is not
@@ -297,27 +330,20 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       person's judgement. Every curve number in the project, the n=3 study
       included, rests on it.
 
-      Papers: midazolam PMC1853074 Fig 2a (15 points, semi-log, stated
-      ±10-15%, and it is a re-plot of Mandema - a digitisation of a
-      digitisation, D-047), doxorubicin PMC6997100 Fig 1A Part A
-      doxorubicin-alone series (9 points, semi-log, about +5% on Cmax and
-      -6% on AUC, D-050), diclofenac PMC6746683 (11 points, **LINEAR axis**,
-      so shape and Cmax only - its AUC off a trapezoid runs 31% low, D-054).
+      **Already settled, so skip:** midazolam's first point (0.08 h, 22.2
+      ng/mL) sitting BELOW its second is REAL - the figure shows a lone low
+      point there, it is not a mis-click. The umol/L to ng/mL conversion
+      uses the right molecular weight. And D-054's warning holds: diclofenac
+      is on a LINEAR axis, so its AUC off a trapezoid runs 31% low; take AUC
+      and Cmax for it from `endpoints.csv`, never from the curve.
 
-      Open the figure, read each point back, and record your value beside
-      the committed one. **Report the disagreements, do not silently fix
-      them** - a second reader's number replacing the first without a record
-      destroys exactly the information this task exists to produce. Flag in
-      particular: midazolam's first point (0.08 h, 22.2 ng/mL) sits BELOW
-      its second (0.17 h, 136.8) - plausible during a 15-minute infusion,
-      but confirm it is read correctly and not a mis-click; any point where
-      your reading differs by more than the stated accuracy; and whether
-      diclofenac's linear axis lets you read its early points at all.
+      **Report what you find, do not silently fix it** - a second reader's
+      number replacing the first without a record destroys the information
+      this task exists to produce.
 
-      Then say what you conclude: whether the committed curves are sound
-      within their stated error, and whether the stated error is honest.
-      That answer belongs in a DECISIONS.md entry, because the n=3 study and
-      every curve figure depend on it.
+      Then say what you conclude, in a DECISIONS.md entry: whether the
+      series choices are right, and whether the stated errors are honest.
+      The n=3 study and every curve figure depend on that answer.
 
 - [ ] **Find a BETTER difficulty estimate.** This line used to say D-030
       ruled out ensemble spread. It did not: D-030 ruled out
