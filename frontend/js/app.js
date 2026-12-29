@@ -951,36 +951,128 @@ why(t) + '</div>';
       return node;
     });
 
-    var current = 0;
-    function select(index) {
-      current = index;
-      nodes.forEach(function (node, i) {
-        node.classList.toggle('is-on', i === index);
-        node.setAttribute('aria-selected', i === index);
-      });
-      var stage = STAGES[index];
-      $('stage-copy').innerHTML =
+    /* The five stages are laid out as five blocks of copy that scroll past
+     * one pinned figure, rather than one block that swaps when a tab is
+     * clicked.
+     *
+     * The copy is now STATIC MARKUP - all five exist in the document at
+     * once. That is the point: the pipeline is a sequence, scrolling is
+     * how a reader moves through a sequence, and a tab strip made them
+     * hunt for the control that advanced it. It also means every stage is
+     * in the page for find-in-page, for a reader who never scrolls, and
+     * for anyone printing it.
+     *
+     * Scrolling only ever changes which stage is HIGHLIGHTED and what the
+     * figure draws. It never rewrites the copy, so text cannot move or
+     * vanish under someone mid-sentence. */
+    var track = $('stage-track');
+    var steps = STAGES.map(function (stage, index) {
+      var step = document.createElement('div');
+      step.className = 'stage-step';
+      step.dataset.index = index;
+      step.innerHTML =
         '<span class="stage-no">stage ' + (index + 1) + ' of ' + STAGES.length + '</span>' +
         '<h3>' + stage.title + '</h3>' +
         '<p>' + stage.body + '</p>' +
         '<p class="claim"><span class="claim-key">what it claims</span>' +
         stage.claim + '</p>';
+      track.appendChild(step);
+      if (window.__wireGlossary) window.__wireGlossary(step);
+      return step;
+    });
+
+    var current = -1;
+    /* Highlight a stage and draw it. Does not scroll and does not touch
+     * the copy - the thing a scroll position, a tab click and the arrows
+     * all funnel into. */
+    function activate(index) {
+      if (index === current) return;
+      current = index;
+      nodes.forEach(function (node, i) {
+        node.classList.toggle('is-on', i === index);
+        node.setAttribute('aria-selected', i === index);
+      });
+      steps.forEach(function (step, i) {
+        step.classList.toggle('is-on', i === index);
+      });
+      var stage = STAGES[index];
       $('scene-tag').textContent = stage.tag;
       $('scene-caption').textContent = stage.caption;
       $('stage-label').textContent =
         String(index + 1) + ' / ' + STAGES.length + '  ' + stage.tag;
       drawScene(index);
-      if (window.__wireGlossary) window.__wireGlossary($('stage-copy'));
     }
+
+    /* The tabs and arrows now MOVE the reader rather than swapping content
+     * under them. If they only highlighted, the figure would change while
+     * the matching copy sat somewhere off screen. */
+    function select(index) {
+      index = (index + STAGES.length) % STAGES.length;
+      if (!steps[index] || !steps[index].scrollIntoView) { activate(index); return; }
+      steps[index].scrollIntoView({
+        block: 'center',
+        behavior: STILL ? 'auto' : 'smooth'
+      });
+      /* Activate immediately as well: a reader who clicks stage 4 should
+       * see stage 4 drawn now, not once the scroll animation has caught
+       * up, and the observer would otherwise fire for each step passed on
+       * the way. */
+      activate(index);
+    }
+
     window.__selectStage = select;
     window.__stage = function () { return current; };
-    select(0);
+
+    /* Which step is the reader actually looking at? Whichever one is
+     * nearest the middle of the viewport - measured directly rather than
+     * trusting observer entry order, which depends on scroll direction and
+     * would make the strip disagree with the figure when scrolling up. */
+    function nearest() {
+      var middle = window.innerHeight / 2;
+      var best = 0;
+      var bestGap = Infinity;
+      steps.forEach(function (step, i) {
+        var box = step.getBoundingClientRect();
+        var gap = Math.abs(box.top + box.height / 2 - middle);
+        if (gap < bestGap) { bestGap = gap; best = i; }
+      });
+      return best;
+    }
+
+    /* Driven by the scroll position itself rather than by an
+     * IntersectionObserver. An observer only reports when a threshold is
+     * CROSSED, so the stage could stay wrong after any scroll that did not
+     * happen to cross one - a short drag inside a tall step, a jump from a
+     * link, or a restored scroll position on reload. Asking where the
+     * steps are is the direct question, and it is the same arithmetic
+     * either way.
+     *
+     * The listener is passive and does no work per event: it sets a flag
+     * and lets the next animation frame do the measuring, so a fast scroll
+     * measures once per frame instead of once per event. */
+    var pending = false;
+    function onScroll() {
+      if (pending) return;
+      pending = true;
+      window.requestAnimationFrame(function () {
+        pending = false;
+        /* Skip the measuring entirely while the section is nowhere near
+         * the viewport. */
+        var box = track.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > window.innerHeight) return;
+        activate(nearest());
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    activate(0);
 
     $('prev').addEventListener('click', function () {
-      select((current + STAGES.length - 1) % STAGES.length);
+      select(current - 1);
     });
     $('next').addEventListener('click', function () {
-      select((current + 1) % STAGES.length);
+      select(current + 1);
     });
 
     /* A 44x44 mark per stage. Each one is a miniature of the figure that
