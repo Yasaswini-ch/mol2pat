@@ -1,6 +1,6 @@
 window.MTP_BUNDLE = {
  "provenance": {
-  "commit": "bbae275",
+  "commit": "423df60",
   "dirty": false,
   "generated": "2026-12-29",
   "split": "v2 balanced",
@@ -37193,7 +37193,7 @@ window.MTP_BUNDLE = {
    "fold_lombardo": 1.61,
    "cmax_pred": null,
    "cmax_obs": null,
-   "source": "Mandema et al., as re-plotted in Kuepfer 2007 Fig 2a, Theor Biol Med Model 4:13, doi:10.1186/1742-4682-4-13, PMC1853074; digitised BY EYE from the semi-log panel, accuracy +/-10-15%; original umol/L converted at MW 325.77 g/mol. PILOT - not curated data."
+   "source": "Mandema et al., as re-plotted in Vossen 2007 Fig 2a, Theor Biol Med Model 4:13, doi:10.1186/1742-4682-4-13, PMC1853074; digitised BY EYE from the semi-log panel, accuracy +/-10-15%; original umol/L converted at MW 325.77 g/mol. PILOT - not curated data."
   },
   {
    "inchikey": "AOJJSUZBOXZQNB-TZSSRYMLSA-N",
@@ -37571,7 +37571,7 @@ window.MTP_BUNDLE = {
    "fold_lombardo": 0.75,
    "cmax_pred": null,
    "cmax_obs": null,
-   "source": "Chiorean 2020 Cancer Med 9:882 Fig 1A Part A black series, doi:10.1002/cam4.2728, PMC6997100; 75 mg/m2 converted with PART A's own Table 1 means, BSA 1.9 m2 and weight 81.6 kg: 142.5 mg / 81.6 kg = 1.746 mg/kg. Was 1.796 until 29 Dec, from Table 1's OVERALL column which pools Parts A and B while this row is Part A alone (D-063). The third digit is noise: BSA is printed to two significant figures, so '1.9' admits 1.700-1.792 mg/kg, +/-2.6%, as large as the correction. Read it as 1.75 mg/kg; IV; 15-minute IV infusion, stated in the paper section 3.2 for Figure 1A and in Table 3 footnote d (corrects D-049); first sample 0.25 h; digitised by eye. PILOT."
+   "source": "Villalobos 2020 Cancer Med 9:882 Fig 1A Part A black series, doi:10.1002/cam4.2728, PMC6997100; 75 mg/m2 converted with PART A's own Table 1 means, BSA 1.9 m2 and weight 81.6 kg: 142.5 mg / 81.6 kg = 1.746 mg/kg. Was 1.796 until 29 Dec, from Table 1's OVERALL column which pools Parts A and B while this row is Part A alone (D-063). The third digit is noise: BSA is printed to two significant figures, so '1.9' admits 1.700-1.792 mg/kg, +/-2.6%, as large as the correction. Read it as 1.75 mg/kg; IV; 15-minute IV infusion, stated in the paper section 3.2 for Figure 1A and in Table 3 footnote d (corrects D-049); first sample 0.25 h; digitised by eye. PILOT."
   },
   {
    "inchikey": "DCOPUUMXTXDBNB-UHFFFAOYSA-N",
