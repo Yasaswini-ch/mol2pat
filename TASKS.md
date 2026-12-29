@@ -179,6 +179,27 @@ clearance is success.**
       **P2 signed off on this and on D-026 on 22 Dec** (`aa234c2`)
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
+- [x] **AI-assisted verification pass over the curated data (P1, 29 Dec).**
+      What it checked, and what it could NOT:
+
+      **Verified mechanically, all matching:** the four endpoint numbers in
+      `endpoints.csv` re-read from the papers' own tables by
+      `scripts/27_verify_endpoints.py` (diclofenac 5409.8 and 17712.5,
+      doxorubicin 2580 and 2570); doxorubicin's dose basis against Table 1
+      of PMC6997100 (Part A 81.6 kg and 1.9 m2, which is what moved it from
+      1.796 to 1.746, D-063); and provenance, that every committed endpoint
+      traces to a named table and column rather than to a note.
+
+      **NOT verified, and not verifiable this way: the 35 curve points in
+      `profiles.csv`.** They were digitised BY EYE from figures, and reading
+      a figure is not something this pass can do - it checks numbers that
+      exist as text in a table. Nothing about the AI pass makes the curve
+      points more trustworthy than the day they were digitised.
+
+      **So the human reading is still mandatory and is P2's item.** Do not
+      let this ticked box be read as "the curves are verified": the
+      endpoints are, the dose is, the provenance is, and the curves are not.
+
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
       (ensemble), both below 0.4. The fallback below is the prepared plan;
       starting it is a decision for the leads (D-025)
@@ -250,6 +271,12 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       four endpoint numbers were re-read from the papers' tables and match
       exactly; **not one of the 35 curve points has been checked by a second
       pair of eyes.**
+
+      **P1 has already run an AI-assisted pass (ticked on P1's board above)
+      and it settled the TABLES, not the FIGURES.** The four endpoint
+      numbers, the dose basis and the provenance all check out, so do not
+      spend your time there. What that pass could not do is read a figure,
+      which is exactly the 35 points below.
 
       **Why P2 and not P4:** this is independent verification, so the person
       who did the digitising must not be the person who checks it. It is not
