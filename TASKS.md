@@ -421,7 +421,7 @@ and plenty for one person.
       is rather than quietly flipped, because it is the leads' call which
       of the two statements was wrong
 
-- [ ] **Agree the profile target count — December, not February** (D-017).
+- [x] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
       116 have a searchable name and **106 are approved drugs** — the pool
       GREW from v1's 98. At n=40 the confidence interval on a measured 90%
@@ -671,7 +671,7 @@ and plenty for one person.
       clear 90%, so the argument for I-1 is about WIDTH, not validity: at
       1 h, 44-fold against 30,122-fold. The prediction written beforehand
       (propagation under-covers) was wrong and the study says so. D-028
-- [ ] **Decide which endpoints we report at all.** Past ~8 h both routes go
+- [x] **Decide which endpoints we report at all.** Past ~8 h both routes go
       vacuous, so late `C(t)` is not reportable at this accuracy (D-028).
       AUC and early `C(t)` are. Affects the paper and what the Stage 3 agent
       may rank on. **Both leads** — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 3. Left
@@ -690,7 +690,7 @@ and plenty for one person.
       error (Spearman -0.00 and -0.08) while its own ensemble spread does
       (+0.31). A fingerprint applicability domain would flag the wrong
       compounds. Read as evidence D-026 worked. D-030
-- [ ] Consider an applicability domain built on ensemble spread rather than
+- [x] Consider an applicability domain built on ensemble spread rather than
       structural similarity, now that only the first has signal (D-030).
       **Both leads** — it changes what the Stage 3 agent declines on.
       [The note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 4. Unanswered this defaults to no domain at

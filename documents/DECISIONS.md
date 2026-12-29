@@ -3053,9 +3053,8 @@ evaluation prefer a reported endpoint over one derived from a figure?**
 Everything needed to judge it is in the repository and green.
 
 ## D-057 · The agent discriminates once widths vary, and the spread was never ruled out
-**Date** 2026-12-25 · **Status** measured · **By** P1 · code at `01ca532`
-· Takes D-048 under the TASKS.md takeover rule. **P2 sign-off on the §6
-change is outstanding.**
+**Date** 2026-12-25 · **Status** accepted (both leads) · **By** P1 · code at `01ca532`
+· Takes D-048 under the TASKS.md takeover rule. **P2 sign-off: Approved by Divya (P2), 29 Dec 2026**
 
 D-048 said `rank_compounds` declines 183 of 183 because one shared width
 makes every threshold all-or-none, and listed "no usable difficulty
