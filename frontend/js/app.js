@@ -146,31 +146,177 @@
     ' · commit ' + P.commit + (P.dirty ? ' (working tree dirty — not a committed result)' : '') +
     ' · generated ' + P.generated;
 
+  /* ---- motion helpers ------------------------------------------------ */
+
+  var STILL = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Run something the first time an element is seen, and never again.
+   *
+   * "Never again" is the whole point. The bench curve and the dial redraw
+   * on every interaction, and an entrance animation that replayed on each
+   * redraw would be noise attached to the reader's own clicks rather than
+   * to their arrival. */
+  function onFirstView(element, run) {
+    if (!element) return;
+    if (STILL || !window.IntersectionObserver) { run(); return; }
+    if (element.dataset.seen) return;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || element.dataset.seen) return;
+        element.dataset.seen = '1';
+        observer.disconnect();
+        run();
+      });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    observer.observe(element);
+  }
+
+  /* Ease out, so the number decelerates onto its value instead of stopping
+   * dead on it. */
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+  function countUp(nodes, duration) {
+    Array.prototype.forEach.call(nodes, function (node) {
+      var to = parseFloat(node.dataset.to);
+      var dp = parseInt(node.dataset.dp, 10) || 0;
+      var pre = node.dataset.pre || '';
+      var post = node.dataset.post || '';
+      var settled = pre + to.toFixed(dp) + post;
+      if (STILL || !isFinite(to)) { node.textContent = settled; return; }
+      onFirstView(node, function () {
+        if (document.hidden) { node.textContent = settled; return; }
+        var span = duration || 900;
+        var started = null;
+        function frame(now) {
+          if (started === null) started = now;
+          var t = Math.min(1, (now - started) / span);
+          node.textContent = pre + (to * easeOut(t)).toFixed(dp) + post;
+          if (t < 1) { window.requestAnimationFrame(frame); return; }
+          /* Land on the string the page would have rendered anyway, not on
+           * whatever the last frame's arithmetic produced. */
+          node.textContent = settled;
+        }
+        window.requestAnimationFrame(frame);
+      });
+    });
+  }
+
+  /* Stroke a path on as if it were being drawn. Returns quietly for a node
+   * with no geometry, so a caller never has to check. */
+  function drawPath(path, duration) {
+    if (!path || STILL || !path.getTotalLength || document.hidden) return;
+    var length = path.getTotalLength();
+    if (!(length > 0)) return;
+    /* Frame loop rather than a transition, for the same reason as
+     * growBars - and here the stakes are higher. If a declared transition
+     * never fires, the path is left fully dashed off, which is an INVISIBLE
+     * curve rather than merely an unanimated one. The loop always ends by
+     * clearing the dash properties outright, so the final state is the
+     * plain stroke the chart would have drawn with no motion code at all. */
+    path.style.strokeDasharray = length;
+    path.style.strokeDashoffset = length;
+    tween(duration || 900, function (eased, t) {
+      if (t < 1) {
+        path.style.strokeDashoffset = length * (1 - eased);
+        return;
+      }
+      path.style.strokeDasharray = '';
+      path.style.strokeDashoffset = '';
+    });
+  }
+
+  /* Drive a value from 0 to 1 over a duration, calling back each frame.
+   *
+   * Used instead of a CSS transition wherever the thing being animated is
+   * SVG geometry. Setting style.width on a rect DOES resize it here, but a
+   * transition declared on that property never fires, so a transition-based
+   * grow leaves the bars either frozen at zero or already full - both of
+   * which were seen while building this. A frame loop behaves the same way
+   * in every engine, and the arithmetic is the same arithmetic the counter
+   * already uses. */
+  function tween(duration, step) {
+    var started = null;
+    function frame(now) {
+      if (started === null) started = now;
+      var t = Math.min(1, (now - started) / duration);
+      step(easeOut(t), t);
+      if (t < 1) window.requestAnimationFrame(frame);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  /* Grow horizontal bars from their baseline on first view.
+   *
+   * Width is written through style in SVG user units - the same units the
+   * attribute uses, so the viewBox scales both identically - and the
+   * attribute is left alone as the value any browser that ignores the CSS
+   * property still renders. */
+  function growBars(svg, stagger) {
+    if (!svg || STILL) return;
+    onFirstView(svg, function () {
+      /* A hidden tab does not run animation frames, so starting here would
+       * set every bar to zero width and leave it there until the reader
+       * came back to find an empty chart. The drawn chart is already
+       * correct; skipping the entrance is the safe direction. */
+      if (document.hidden) return;
+      Array.prototype.forEach.call(svg.querySelectorAll('rect.bar-grow'),
+        function (rect, i) {
+          var target = parseFloat(rect.getAttribute('width'));
+          if (!isFinite(target)) return;
+          var wait = i * (stagger === undefined ? 55 : stagger);
+          rect.style.width = '0px';
+          window.setTimeout(function () {
+            tween(620, function (eased, t) {
+              /* Hand the exact target back at the end rather than the last
+               * frame's product, so the bar matches its attribute. */
+              rect.style.width = (t < 1 ? target * eased : target) + 'px';
+            });
+          }, wait);
+        });
+    });
+  }
+
   /* ---- hero -------------------------------------------------------- */
 
   (function hero() {
     var tiles = [
       {
         value: pct(COV.cl.empirical),
+        number: (COV.cl.empirical * 100).toFixed(1), decimals: 1, suffix: '%',
         label: 'of held-out truths fell inside their AUC interval',
         note: 'against a ' + pct(COV.cl.nominal, 0) + ' promise · Wilson 95% ' +
               pct(COV.cl.ci_lo) + '–' + pct(COV.cl.ci_hi)
       },
       {
-        value: '×' + fold(COV.cl.half_width_log10).toFixed(1),
+        value: '\u00d7' + fold(COV.cl.half_width_log10).toFixed(1),
+        number: fold(COV.cl.half_width_log10).toFixed(1), decimals: 1,
+        prefix: '\u00d7',
         label: 'either side of the point estimate',
         note: 'the price of the guarantee, and the honest result'
       },
       {
         value: String(Math.round(COV.cl.n)),
+        number: Math.round(COV.cl.n), decimals: 0,
         label: 'compounds in the held-out test split',
         note: 'scaffold-balanced, deduplicated by InChIKey'
       }
     ];
+    /* The headline number counts up the first time it is seen.
+     *
+     * It animates the DIGITS only - the final frame is the string the page
+     * would have rendered anyway, written from the same pct() and fold()
+     * calls, so the motion cannot drift from the measurement. A number
+     * that is measured should not be theatre: it runs once, never on a
+     * redraw, and a reader who prefers reduced motion gets the final value
+     * immediately with no intermediate states at all. */
     $('hero-stats').innerHTML = tiles.map(function (t) {
-      return '<div class="stat"><strong>' + t.value + '</strong>' +
+      return '<div class="stat"><strong data-to="' + t.number +
+        '" data-dp="' + t.decimals + '" data-pre="' + (t.prefix || '') +
+        '" data-post="' + (t.suffix || '') + '">' + t.value + '</strong>' +
 why(t) + '</div>';
     }).join('');
+    countUp($('hero-stats').querySelectorAll('strong[data-to]'));
     function why(t) {
       return '<span class="stat-label">' + t.label + '</span>' +
              '<span class="stat-note">' + t.note + '</span>';
@@ -649,11 +795,19 @@ why(t) + '</div>';
       window.Mol3D.sketch(card.querySelector('.curve-mol'),
         B.conformers[c.inchikey], { weight: 1.0, dot: 2.0 });
 
-      Charts.measuredCurve(card.querySelector('.curve-plot'), {
+      var plot = card.querySelector('.curve-plot');
+      Charts.measuredCurve(plot, {
         measured: zip(c.times, c.conc),
         predicted: zip(c.grid, c.predicted),
         lombardo: zip(c.grid, c.lombardo),
         tip: tip
+      });
+      /* The prediction draws itself in; the measured marks do not. The
+       * measurement is the one thing on this card we did not produce, and
+       * it should already be there when the prediction arrives to be
+       * judged against it. */
+      onFirstView(plot, function () {
+        drawPath(plot.querySelector('.series-line'), 1100);
       });
     });
 
@@ -1251,6 +1405,13 @@ why(t) + '</div>';
       at: function (t) { return window.PK.concentration(cl, vd, P.dose_mg_per_kg, t); }
     });
 
+    /* Strokes on once, on arrival. A concentration-time curve IS a
+     * trajectory, so drawing it as one says something true; replaying it
+     * on every compound change would just be noise on a click. */
+    onFirstView($('curve'), function () {
+      drawPath($('curve').querySelector('.series-line'));
+    });
+
     $('curve-legend').innerHTML =
       '<span class="key"><i class="swatch series"></i>predicted, typical patient</span>' +
       '<span class="key"><i class="swatch assumed"></i>virtual patients — assumed 30% CV, not measured</span>';
@@ -1457,6 +1618,7 @@ why(t) + '</div>';
       }, tip);
     }
     drawBars();
+    growBars($('lit-bars'));
     if (narrow.addEventListener) narrow.addEventListener('change', drawBars);
     else if (narrow.addListener) narrow.addListener(drawBars);
 

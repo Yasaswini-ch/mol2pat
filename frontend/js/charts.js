@@ -171,6 +171,7 @@
     });
 
     svg.appendChild(el('path', {
+      class: 'series-line',
       d: path(spec.curve), fill: 'none', stroke: INK.series,
       'stroke-width': 2, 'stroke-linejoin': 'round'
     }));
@@ -518,6 +519,7 @@
       'stroke-width': 1.5, 'stroke-dasharray': '5 4', opacity: 0.9
     }));
     svg.appendChild(el('path', {
+      class: 'series-line',
       d: path(spec.predicted), fill: 'none', stroke: INK.series,
       'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
     }));
@@ -637,6 +639,7 @@
        * compounds twice. */
       if (row.loose != null) {
         group.appendChild(el('rect', {
+          class: 'bar-grow',
           x: f.x0, y: cy - thickness / 2,
           width: Math.max(0, x(row.loose) - f.x0), height: thickness,
           rx: 3, fill: ink, opacity: 0.18
@@ -647,6 +650,7 @@
       }
 
       group.appendChild(el('rect', {
+        class: 'bar-grow',
         x: f.x0, y: cy - thickness / 2,
         width: Math.max(0, x(row.tight) - f.x0), height: thickness,
         rx: 3, fill: ink, stroke: '#FFFFFF', 'stroke-width': 1
