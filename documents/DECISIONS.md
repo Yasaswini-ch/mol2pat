@@ -3409,6 +3409,67 @@ regenerate a committed study and is a separate change.
 
 ---
 
+## D-063 · Doxorubicin's dose comes from Part A, and its third digit is noise
+**Date** 2026-12-29 · **Status** adopted · **By** P1, on P4's finding in D-062
+
+**Changed.** `dose_mg_kg` for doxorubicin moves from **1.796 to 1.746** in
+`profiles.csv`, `endpoints.csv` and `PILOT_doxorubicin.csv`.
+
+D-062 found it and deliberately did not move it, because it moves a reported
+number. That was the right call. Verified against the paper before changing,
+rather than taken from the note - Table 1 of PMC6997100, read directly:
+
+| | Part A (n = 25) | Overall (n = 49) |
+|---|---:|---:|
+| Weight, mean | **81.6 kg** | 83.5 kg |
+| Body surface area, mean | **1.9 m2** | 2.0 m2 |
+
+75 mg/m2 × 1.9 = 142.5 mg ÷ 81.6 kg = **1.746**; the committed value was
+75 × 2.0 ÷ 83.5 = 1.796. The curve is Figure 1A's Part A doxorubicin-alone
+series and the endpoint row is Part A's own Table 3 column, so Part A is the
+cohort the data came from. `AUC = Dose/CL`, so the dose basis biases the
+comparison in one direction; the consistent choice is this one.
+
+### The correction is real but the precision is not, and that is the finding
+
+**The paper prints BSA to two significant figures.** "1.9 m2" admits
+1.85-1.95, which gives:
+
+| BSA | dose |
+|---|---:|
+| 1.85 | 1.700 mg/kg |
+| 1.90 | **1.746 mg/kg** |
+| 1.95 | 1.792 mg/kg |
+
+So the dose carries **±2.6% of irreducible uncertainty from rounding alone -
+the same size as the 2.9% correction just made.** 1.796 falls just outside
+that band, by 0.004, so the two bases are distinguishable, but only just.
+
+**The honest number is 1.75 mg/kg.** Every data file now says so in its
+`source`, in those words, because a dose recorded as 1.746 reads as though
+the paper supplied three digits and it did not.
+
+**PK consequence, stated for a team without pharmacology training.** Dose
+enters `AUC = Dose/CL` linearly, so a ±2.6% dose uncertainty is a ±2.6% AUC
+uncertainty, straight through. Against the 90% conformal half-width of 0.941
+log10 - a factor of 8.7 - that is nothing, and **no coverage number moves.**
+What it does limit is how precisely doxorubicin's agreement can be quoted:
+`fold_model` is good to roughly ±3%, so it is "within a few percent", never
+"1.01" as if the second decimal meant something.
+
+**Also recorded:** Table 1's Part A demographics are **n = 25** while the PK
+series is **N = 23**, so even these means are over a slightly different set of
+patients than the curve. Nothing fixes that; it is written into the `source`.
+
+**Consequence.** `studies/three_curves/` is regenerated, and doxorubicin's
+`fold_model` moves with the dose. `06_check_profiles.py`,
+`07_check_endpoints.py` and `27_verify_endpoints.py` all pass after the
+change, with the same two pre-existing warnings D-062 lists. The frontend
+bundle embeds the dose and needs `scripts/25_build_frontend.py` re-run; that
+is P1's frontend work, flagged rather than rebuilt here.
+
+---
+
 ## Template for new entries
 
 ```
