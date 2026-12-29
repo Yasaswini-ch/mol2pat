@@ -322,6 +322,15 @@ and plenty for one person.
       GREW from v1's 98. At n=40 the confidence interval on a measured 90%
       coverage is roughly 77–97%, which is weak evidence; n=100 gives about
       82–95%.
+      **The pool has since been MEASURED and neither number is reachable by
+      digitising figures** (D-058, D-059, D-060): 0 usable curves out of 21
+      compounds and 81 papers, and the endpoint route adds none. So this is
+      no longer a choice between 40 and 100 - it is a choice about what the
+      paper claims with **n = 3**, and the honest options are to report the
+      183-compound coverage against Lombardo as the headline with the three
+      curves as a sanity check (what `studies/three_curves/STUDY.md` already
+      does), or to find curves outside open-access PMC, which is a different
+      and larger piece of work. Decide which, and say so in the paper.
       **Both leads**
 
       **Prepared for you, 28 Dec — [documents/notes/D-017-NOTE.md](documents/notes/D-017-NOTE.md).**
@@ -352,6 +361,30 @@ and plenty for one person.
       P4 recommends **20–25**, with the write-up claiming collapse-detection
       rather than calibration. The leads decide.
 - [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
+      **The file now exists at the contract path with the three curated
+      curves, and `endpoints.csv` beside it with two reported endpoint rows
+      (D-062, P4).** What is left open is not the file, it is how many
+      curves go in it — see the target-count item above.
+
+      **Before hunting more compounds, read this: the open-access pool is
+      measured, not guessed, and it is close to empty.** Across D-058,
+      D-059 and D-060, **0 usable curves came out of 21 compounds and 81
+      papers.** The three we hold were all found before either screen
+      existed, which is evidence the pool was thin from the start rather
+      than badly searched. 15 compounds remain untried with at least one IV
+      paper and nothing measured suggests they are richer than the 12
+      already worked.
+      **The endpoint route does not rescue this.** Its whole argument was
+      that a paper can report AUC in a table when its figure is unusable;
+      measured on the same compounds, **not one paper that survived the
+      screens lacked an AUC table** (D-060). The figure requirement was
+      never the constraint. What blocks curation is upstream — wrong
+      compound, wrong route, preclinical, liposomal, paediatric or
+      multi-dose.
+      So: **do not spend days here expecting n to grow.** If you work the
+      remaining 15, time-box it and record the rejections; the realistic
+      outcome is that n stays 3 and the paper says so.
+
       Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
       split of record (D-026); anything else breaks I-3. This line said
       `data/splits/` until 21 Dec, which is the SUPERSEDED split — 157 of
@@ -367,9 +400,28 @@ and plenty for one person.
       old ranking** (D-058). It carries an IV paper count and a status per
       compound. A zero means the drug is never given intravenously and no
       search will help - 42 of 86 candidates are in that state, including
-      amlodipine, carvedilol, estradiol, lamivudine and isoniazide. **27
-      remain untried with at least one IV paper.** Standing at 25 Dec:
-      3 curated, 17 rejected with reasons recorded.
+      amlodipine, carvedilol, estradiol, lamivudine and isoniazide. It said
+      27 untried until 25 Dec; the 12 highest have since been swept for
+      nothing, so **15 remain untried with at least one IV paper.**
+      Standing at 29 Dec:
+      **3 curated, 21 compounds and 81 papers rejected with reasons
+      recorded** (D-058, D-059, D-060). Both files are at the contract path
+      and `06_check_profiles.py`, `07_check_endpoints.py` and
+      `27_verify_endpoints.py` all pass on them (D-062).
+
+      **A paper's route is not the drug's route** (D-059). `route_flag()`
+      counts IV language across a whole paper, which is right for a
+      single-drug study and wrong for a combination one. PMC6348461 passed
+      every automated check and reads "intravenous placebo and subcutaneous
+      sumatriptan ... intravenous erenumab 140 mg and subcutaneous
+      sumatriptan": the paper is saturated with IV language, all of it
+      belonging to erenumab and the placebo, and the drug we wanted went in
+      subcutaneously. Use `route_for_drug(text, drug)`, which counts route
+      words only within 25 characters of the drug's own name. **It is
+      advisory and not wired into `screen()`** — the margin on the paper it
+      was tuned against is one hit, 5 against 6, so read the Methods rather
+      than obeying it. This is D-053's bug one level up, and the project has
+      now been bitten by paper-level-is-not-item-level twice.
 
       **Check the route first; it is the cheapest rejection.** Nine
       papers the screen called CLEAN were rejected on route alone and
@@ -544,6 +596,19 @@ and plenty for one person.
 - [x] `predict.py` had two owners: §5's person table gave the Stage 1
       predictor to P1 while its file table gave `predict.py` to P2. Settled
       as P1, which is also where the Chemprop work now sits (D-023)
+- [ ] **Doxorubicin's dose is derived from the wrong cohort's means**
+      (D-062, found by P4 and deliberately left for the leads, because it
+      moves a reported number). The curve and the endpoint row are both
+      Part A, N = 23, but `dose_mg_kg = 1.796` comes from Table 1's
+      **Overall** column, which pools Parts A and B. Part A's own means give
+      **1.746 mg/kg, 2.9% lower**. `AUC = Dose/CL`, so this biases the
+      comparison by 2.9% in one direction, and the consistent choice is the
+      cohort the data came from. It moves doxorubicin's `fold_model` in
+      `studies/three_curves/` off its current 1.01, which is why P4 did not
+      change it. **Small, one-directional, and cheap to fix now** - decide
+      before the study is quoted anywhere.
+      **Both leads**
+
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
