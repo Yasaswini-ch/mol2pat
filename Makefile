@@ -1,3 +1,7 @@
+# The package is never installed, so the scripts need src/ on the path.
+# `make test` works without it only because pytest.ini sets pythonpath.
+export PYTHONPATH := src
+
 .PHONY: help test lint data splits profiles pipeline baseline results study frontend clean
 
 help:
@@ -29,7 +33,7 @@ splits:
 	python scripts/03_make_splits.py
 
 baseline:
-	python scripts/07_fit_baseline.py
+	python scripts/07_fit_baseline.py data/splits
 	python scripts/07_fit_baseline.py data/splits_scaffold_balanced
 
 # Both read the committed splits and models, so their numbers agree. Run

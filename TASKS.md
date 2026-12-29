@@ -126,8 +126,10 @@ clearance is success.**
       ensemble spread tracks error WORSE than the forest's tree variance
       (Spearman +0.15 / −0.06 against +0.31 / +0.29), which was the reason
       to build it. Kept, not adopted. See D-025
-- [ ] **The I-4 guard does not fire on the chemprop path when chemprop is
-      missing.** `fit_chemprop_ensemble()` imports lightning, torch and
+- [x] **The I-4 guard does not fire on the chemprop path when chemprop is
+      missing.** FIXED 29 Dec: the guard now runs above the imports, and the
+      board's own reproduction (chemprop, lightning, torch blocked) raises
+      the I-4 error instead of `ModuleNotFoundError`. Original report: `fit_chemprop_ensemble()` imports lightning, torch and
       chemprop at `predict.py:580-585` and only then calls
       `_assert_not_calibration()` at 588. In an environment without those
       installed, `fit_chemprop_ensemble(train_csv=".../calib.csv")` raises
@@ -522,7 +524,13 @@ and plenty for one person.
 
 ## Integration · everyone, driven by the integration owner
 
-- [ ] **Every `make` target except `make test` fails on a clean clone.** The
+- [x] **Every `make` target except `make test` fails on a clean clone.**
+      FIXED 29 Dec with `export PYTHONPATH := src` in the Makefile, and
+      `make baseline` now fits v1 (`data/splits`) then v2 instead of v2
+      twice. **Not run through `make`**: it is not installed on the machine
+      this was fixed on, so the recipes are checked by reading, and the
+      scripts were confirmed to run with `PYTHONPATH=src`. Whoever has
+      `make` should run `make baseline` once. Original report: The
       Makefile runs the scripts as `python scripts/NN_x.py` with no
       `PYTHONPATH`, and the package is never installed - there is no
       `pip install -e .` and no `pyproject.toml`. So `make data`,

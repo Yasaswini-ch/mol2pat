@@ -577,6 +577,12 @@ def fit_chemprop_ensemble(
     0.546 on clearance comes from larger, mostly random-split setups. See
     CLAUDE.md section 4; do not tune towards 0.8.
     """
+    # I-4 first, before the heavy imports: on a machine where torch or
+    # chemprop failed to install, the guard must still fire, or the invariant
+    # is never exercised on this path. `fit_baseline` does the same.
+    train_path = Path(train_csv) if train_csv else SPLITS_OF_RECORD / "train.csv"
+    _assert_not_calibration(train_path)
+
     import lightning.pytorch as pl
     import numpy as np
     import pandas as pd
@@ -584,8 +590,6 @@ def fit_chemprop_ensemble(
     from chemprop import data as cpdata
     from chemprop import featurizers, models, nn as cpnn
 
-    train_path = Path(train_csv) if train_csv else SPLITS_OF_RECORD / "train.csv"
-    _assert_not_calibration(train_path)
     destination = Path(out_dir) if out_dir else CHEMPROP_DIR
     destination.mkdir(parents=True, exist_ok=True)
 
