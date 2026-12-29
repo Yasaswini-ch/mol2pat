@@ -545,6 +545,129 @@
     });
   }
 
+  /* Published comparators against ours, as a fraction within a fold.
+   *
+   * ONE RULE THAT IS NOT A STYLE CHOICE. A taller bar here does not mean a
+   * better model, because the rows do not measure the same thing: the
+   * thresholds differ (2-fold against 3- or 5-fold), the species and route
+   * differ, and only some were measured on a scaffold-held-out test set.
+   * So every bar carries its own threshold label and its own badges, the
+   * rows are NOT sorted into a ranking, and ours is marked rather than
+   * placed first. Sorting them by height would make the panel assert a
+   * league table the evidence does not support.
+   *
+   * The looser threshold is drawn as a pale backing bar, never stacked on
+   * top: within-5-fold CONTAINS within-2-fold, so stacking the two would
+   * double-count the same compounds.
+   */
+  function comparison(svg, spec, tip) {
+    if (!svg) return;
+    clear(svg);
+    var rows = spec.rows;
+
+    /* Two layouts, because one does not survive both widths.
+     *
+     * Wide: name and qualifier in a left gutter, bars beside them. The
+     * gutter has to be generous - the qualifier is the part that stops the
+     * chart being read as a league table, and a clipped qualifier hides
+     * exactly that.
+     *
+     * Narrow: the same gutter would leave the bars a thumbnail, so the
+     * label moves above its own bar and the chart grows downwards. Nothing
+     * is dropped between the two; a phone reader loses no row and no
+     * caveat. */
+    var compact = !!spec.compact;
+    var W = compact ? 360 : 620;
+    var rowH = compact ? 62 : 0;
+    var H = compact ? rows.length * rowH + 52 : 300;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+    var pad = compact
+      ? { left: 14, right: 46, top: 6, bottom: 40 }
+      : { left: 200, right: 46, top: 16, bottom: 40 };
+    var f = frame(svg, pad);
+    var x = linear(0, 1, f.x0, f.x1);
+    var band = f.h / rows.length;
+    var thickness = compact ? 14 : Math.min(16, band * 0.42);
+
+    var grid = el('g', { class: 'grid' });
+    var ticks = compact ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
+    ticks.forEach(function (v) {
+      grid.appendChild(el('line', {
+        x1: x(v), x2: x(v), y1: f.y0, y2: f.y1,
+        stroke: INK.grid, 'stroke-width': 1
+      }));
+      grid.appendChild(el('text', {
+        x: x(v), y: f.y1 + 17, 'text-anchor': 'middle', class: 'tick'
+      }, Math.round(v * 100) + '%'));
+    });
+    svg.appendChild(grid);
+    svg.appendChild(el('text', {
+      x: (f.x0 + f.x1) / 2, y: f.y1 + 34, 'text-anchor': 'middle', class: 'axis-title'
+    }, compact ? 'within the stated fold error'
+               : 'of compounds within the stated fold error'));
+
+    rows.forEach(function (row, i) {
+      var top = f.y0 + band * i;
+      var cy = compact ? top + rowH - 22 : top + band / 2;
+      var group = el('g', {});
+      var ink = row.ours ? INK.series : INK.assumed;
+
+      if (compact) {
+        group.appendChild(el('text', {
+          x: f.x0, y: top + 12,
+          class: row.ours ? 'bar-name is-ours' : 'bar-name'
+        }, row.name));
+        group.appendChild(el('text', {
+          x: f.x0, y: top + 25, class: 'bar-sub'
+        }, row.measured));
+      } else {
+        group.appendChild(el('text', {
+          x: f.x0 - 10, y: cy - 3, 'text-anchor': 'end',
+          class: row.ours ? 'bar-name is-ours' : 'bar-name'
+        }, row.name));
+        group.appendChild(el('text', {
+          x: f.x0 - 10, y: cy + 9, 'text-anchor': 'end', class: 'bar-sub'
+        }, row.measured));
+      }
+
+      /* The looser threshold, behind. It CONTAINS the solid bar - within
+       * 5-fold includes everything within 2-fold - so the two are drawn
+       * from the same origin and never stacked, which would count the same
+       * compounds twice. */
+      if (row.loose != null) {
+        group.appendChild(el('rect', {
+          x: f.x0, y: cy - thickness / 2,
+          width: Math.max(0, x(row.loose) - f.x0), height: thickness,
+          rx: 3, fill: ink, opacity: 0.18
+        }));
+        group.appendChild(el('text', {
+          x: x(row.loose) + 6, y: cy + 3.5, class: 'bar-loose'
+        }, Math.round(row.loose * 100) + '% @' + row.looseFold + 'x'));
+      }
+
+      group.appendChild(el('rect', {
+        x: f.x0, y: cy - thickness / 2,
+        width: Math.max(0, x(row.tight) - f.x0), height: thickness,
+        rx: 3, fill: ink, stroke: '#FFFFFF', 'stroke-width': 1
+      }));
+      group.appendChild(el('text', {
+        x: Math.max(f.x0 + 26, x(row.tight) - 8), y: cy + 3.5,
+        'text-anchor': 'end', class: 'bar-value'
+      }, Math.round(row.tight * 100) + '%'));
+
+      if (tip) {
+        group.addEventListener('mouseenter', function (event) {
+          tip.show(event, row.name + ' - ' + Math.round(row.tight * 100) +
+            '% within 2-fold', row.note);
+        });
+        group.addEventListener('mouseleave', function () { tip.hide(); });
+      }
+      svg.appendChild(group);
+    });
+  }
+
+
   global.Charts = {
     tooltip: tooltip,
     curvePlot: curvePlot,
@@ -552,6 +675,7 @@
     exposureColumn: exposureColumn,
     scatter: scatter,
     calibration: calibration,
+    comparison: comparison,
     INK: INK
   };
 })(window);

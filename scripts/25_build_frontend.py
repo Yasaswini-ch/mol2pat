@@ -50,7 +50,7 @@ from mol2pat.conformal import conformal_quantile  # noqa: E402
 from mol2pat.predict import TARGETS, morgan_fingerprint, predict_batch  # noqa: E402
 from mol2pat.simulate import auc_iv, cmax_iv, simulate  # noqa: E402
 from mol2pat.evaluate import trapezoid_auc  # noqa: E402
-from mol2pat.evaluate import LITERATURE  # noqa: E402
+from mol2pat.evaluate import LITERATURE, summarise  # noqa: E402
 from mol2pat.types import REFERENCE_DOSE_MG_PER_KG  # noqa: E402
 
 SPLIT_NAME = "v2 balanced"
@@ -164,6 +164,37 @@ def compound_rows(splits: Path, model: Path, quantiles: dict) -> list[dict]:
             }
         )
     return rows
+
+
+def endpoint_accuracy(rows: list[dict]) -> dict:
+    """Our own fold accuracy on the ENDPOINTS, for the literature panel.
+
+    Measured with `evaluate.summarise`, which is Track B's definition and
+    the one the published comparators are quoted against. Writing a second
+    fold-counter here would be a quiet way to make our column and theirs
+    mean different things.
+
+    THESE ARE NOT A SECOND MEASUREMENT. `AUC = Dose/CL` exactly, so the AUC
+    fold ratio is the reciprocal of the clearance fold ratio, and "within
+    k-fold" is symmetric about 1 - therefore AUC within-k-fold EQUALS
+    clearance within-k-fold, to the digit, and Cmax equals VDss the same way
+    through `Cmax = Dose/V`. Our endpoint column is the parameter column
+    restated, while the published figures were measured against digitised
+    curves. CLAUDE.md section 4 records a correction where exactly this
+    distinction was lost - a parameter and an endpoint merged into one row -
+    so the identity is asserted here and the page states it in words.
+    """
+    out = {}
+    for endpoint, parameter in (("auc", "cl"), ("cmax", "vdss")):
+        predicted = np.array([r[endpoint + "_pred"] for r in rows], dtype=float)
+        observed = np.array([r[endpoint + "_obs"] for r in rows], dtype=float)
+        row = summarise(predicted, observed, label=endpoint)
+        out[endpoint] = {
+            key: _round(value) if isinstance(value, float) else value
+            for key, value in row.items()
+        }
+        out[endpoint]["restates"] = parameter
+    return out
 
 
 #: How many compounds get a 3D conformer. Embedding is the slow step, and
@@ -458,6 +489,28 @@ def check_predictors(rows: list[dict], committed: dict, tolerance: float = 0.01)
             print("       the scatter and its caption disagree; fix before shipping")
 
 
+def check_endpoint_identity(bundle: dict, tolerance: float = 5e-4) -> None:
+    """The endpoint column must equal the parameter column it restates.
+
+    If this ever stops holding, the closed forms in I-1 are no longer what
+    produced the endpoints, and the panel's wording - which tells the reader
+    the two columns are the same measurement - has become false.
+    """
+    for endpoint, row in bundle["endpoint_accuracy"].items():
+        parameter = row["restates"]
+        for k in (2, 3):
+            here = row[f"within_{k}fold"]
+            there = bundle["accuracy"][parameter][f"within_{k}fold"]
+            agree = abs(here - there) <= tolerance
+            print(
+                f"  {'ok  ' if agree else 'DIFF'} {endpoint} within {k}-fold "
+                f"{here:.4f} == {parameter} {there:.4f}"
+            )
+            if not agree:
+                print("       endpoint no longer restates the parameter; the")
+                print("       literature panel's wording is now wrong")
+
+
 def depends_on(splits: Path, model: Path) -> tuple[str, ...]:
     """What can change the numbers in the bundle, and nothing else (D-061).
 
@@ -562,6 +615,8 @@ def main() -> int:
     rows = compound_rows(splits, model, quantiles)
     bundle["compounds"] = rows
     bundle["rack"] = choose_rack(rows)
+    bundle["endpoint_accuracy"] = endpoint_accuracy(rows)
+    check_endpoint_identity(bundle)
 
     # Every compound the page NAMES gets a structure: the rack it steps
     # through, and the three measured curves. A card carrying a name and no

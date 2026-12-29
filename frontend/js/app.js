@@ -1291,4 +1291,133 @@ why(t) + '</div>';
       '<caption>AUC(0→∞), ' + Math.round(COV.cl.n) + ' held-out compounds</caption>' +
       head + '<tbody>' + body + '</tbody>';
   })();
+
+  /* ---- where this sits against published work ---------------------- */
+
+  (function literature() {
+    if (!$('lit-bars')) return;
+    var EA = B.endpoint_accuracy;
+    if (!EA) return;
+
+    var ours = B.coverage.cl.filter(function (r) { return r.nominal === 0.9; })[0];
+
+    /* Each row carries what it measured, because the rows do NOT measure
+     * the same thing and the chart alone cannot say so. "figure" is this
+     * repository's own audit trail: Jia's numbers were read off the paper
+     * (D-042, D-002), the rest came in with the project proposal and have
+     * not been checked against their sources here. A number we have not
+     * verified is labelled as one rather than quietly promoted. */
+    var ROWS = [
+      {
+        name: 'This project',
+        measured: 'IV AUC, scaffold split',
+        tight: EA.auc.within_2fold,
+        loose: EA.auc.within_5fold,
+        looseFold: 5,
+        ours: true,
+        endpoint: 'AUC(0&rarr;&infin;), human, IV bolus',
+        split: 'scaffold-balanced, 183 held out',
+        interval: '<b>yes &mdash; ' + pct(ours.empirical) + ' measured against a ' +
+          pct(ours.nominal, 0) + ' promise</b>',
+        verified: 'this bundle, ' + B.provenance.commit,
+        note: 'Restates our clearance accuracy exactly. Hardest test split in this set.'
+      },
+      {
+        name: 'Jia 2025',
+        measured: 'hybrid PBPK, IV AUC',
+        tight: 0.43, loose: 0.80, looseFold: 5,
+        endpoint: 'AUC, human, IV',
+        split: '88/12, no scaffold split',
+        interval: 'none &mdash; 0 mentions in the full text',
+        verified: 'quoted from the paper (D-042)',
+        note: 'ML predicts parameters, PBPK simulates the profile. The one figure here read straight off the paper.'
+      },
+      {
+        name: 'Jia 2025',
+        measured: 'hierarchical ML, IV AUC',
+        tight: 0.60, loose: 0.92, looseFold: 5,
+        endpoint: 'AUC, human, IV',
+        split: '88/12, no scaffold split',
+        interval: 'none &mdash; 0 mentions in the full text',
+        verified: 'D-002; abstract gives 40&ndash;60%',
+        note: 'Their pure-ML arm, and the strongest AUC number in this set. Same paper, same easier split.'
+      },
+      {
+        name: 'Li 2024',
+        measured: 'ML-PBPK, IV AUC',
+        tight: 0.65, loose: 0.825, looseFold: 3,
+        endpoint: 'AUC, human, IV',
+        split: 'not recorded here',
+        interval: 'not recorded here',
+        verified: 'from the proposal, unverified',
+        note: 'Reports a 3-fold threshold, not 5-fold, so its pale bar is not comparable with the others.'
+      },
+      {
+        name: 'Geci 2024',
+        measured: 'best free tool, ORAL AUC',
+        tight: 0.39, loose: 0.66, looseFold: 5,
+        endpoint: 'AUC, human, <b>oral</b>',
+        split: 'not recorded here',
+        interval: 'proposed, stated not done',
+        verified: 'from the proposal, unverified',
+        note: 'Oral, not IV. Absorption and first-pass metabolism are inside this number and not inside ours.'
+      },
+      {
+        name: 'Jost 2026',
+        measured: 'CMT-PINN, RAT conc.',
+        tight: 0.659, loose: 0.835, looseFold: 3,
+        endpoint: '<b>concentration, rat</b>',
+        split: 'not recorded here',
+        interval: 'called for, not implemented',
+        verified: 'from the proposal, unverified',
+        note: 'A different species and a different quantity: per-timepoint concentration, not an area. Not on our axis at all.'
+      }
+    ];
+
+    /* Redraw on the width change rather than once: the wide layout's label
+     * gutter leaves a phone a thumbnail, and the narrow one wastes half a
+     * desktop card. Listening to the query, not to every resize event,
+     * means this fires twice in a session at most. */
+    var tip = window.Charts.tooltip($('lit-bars').parentNode);
+    var narrow = window.matchMedia('(max-width: 720px)');
+    function drawBars() {
+      window.Charts.comparison($('lit-bars'), {
+        rows: ROWS, compact: narrow.matches
+      }, tip);
+    }
+    drawBars();
+    if (narrow.addEventListener) narrow.addEventListener('change', drawBars);
+    else if (narrow.addListener) narrow.addListener(drawBars);
+
+    var head = '<thead><tr><th>system</th><th>what it measured</th>' +
+      '<th>test split</th><th>calibrated interval</th><th>figure</th></tr></thead>';
+    var body = ROWS.map(function (r) {
+      return '<tr' + (r.ours ? ' class="is-ours"' : '') + '><td>' + r.name +
+        '</td><td class="small">' + r.endpoint +
+        '</td><td class="small">' + r.split +
+        '</td><td class="small">' + r.interval +
+        '</td><td class="small faint">' + r.verified + '</td></tr>';
+    }).join('');
+    $('lit-table').innerHTML = head + '<tbody>' + body + '</tbody>';
+
+    $('lit-identity').innerHTML =
+      'Our AUC figure is <b>' + pct(EA.auc.within_2fold) + ' within 2-fold</b> &mdash; and that is ' +
+      'the same number as our clearance accuracy, ' + pct(B.accuracy.cl.within_2fold) +
+      ', which is not a coincidence. Since <span class="mono">AUC = Dose/CL</span> exactly, the AUC ' +
+      'fold error is the clearance fold error inverted, and &ldquo;within 2-fold&rdquo; does not care which ' +
+      'way round it is. So this column restates the parameter rather than measuring a curve. ' +
+      'The published figures were scored against digitised human profiles, which is a harder ' +
+      'thing to get right. Read our bar as a <b>parameter accuracy standing in for an endpoint</b>.';
+
+    $('lit-gap').innerHTML =
+      'None of the five attaches a calibrated interval to what it reports. Jia mentions ' +
+      'uncertainty nowhere in the full text; Jost closes by calling for confidence intervals ' +
+      'and implements none; Geci proposes ensembling to obtain one and states it was not done. ' +
+      'Ours is measured: a ' + pct(ours.nominal, 0) + ' interval covered <b>' + pct(ours.empirical) +
+      '</b> of ' + Math.round(ours.n) + ' held-out compounds, &plusmn;' +
+      ours.half_width_log10.toFixed(2) + ' log10 wide &mdash; a factor of ' +
+      ours.fold_either_side.toFixed(1) + ' either side. That width is the honest cost of the ' +
+      'guarantee, and it is the part of this project the chart above cannot rank.';
+  })();
+
 })();

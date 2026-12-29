@@ -22,6 +22,7 @@
       <a href="#run">Run it</a>
       <a href="#curves">Curves</a>
       <a href="#evidence">Evidence</a>
+      <a href="#literature">Comparison</a>
       <a href="#limits">Limits</a>
       <a href="#rosetta">Plain terms</a>
     </nav>
@@ -232,6 +233,39 @@
           <h3>Coverage and width</h3>
           <table class="data" id="coverage-table"></table>
           <p class="note">Width is the price of the guarantee. Narrowing an interval without re-measuring coverage would not be an improvement; it would be a weaker claim told as a stronger one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="literature" class="literature">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="pill">&#9632; comparison</span>
+        <h2>Where this sits against <em>published work</em></h2>
+        <p>Five published systems predict human exposure from structure. On point accuracy we are mid-field. The column that matters is the last one.</p>
+      </div>
+
+      <figure class="card lit-card">
+        <h3>Fraction of compounds within a fold error</h3>
+        <svg id="lit-bars" viewBox="0 0 620 300" role="img" aria-label="Fraction of compounds within a fold error, for this project and five published systems"></svg>
+        <figcaption>Pale backing bar is the looser threshold each paper reports, labelled with its own fold. It <b>contains</b> the solid bar rather than adding to it.</figcaption>
+      </figure>
+
+      <div class="lit-warn">
+        <h3>Why a taller bar is not a better model</h3>
+        <p>These rows do not measure the same thing. Before reading the chart as a ranking, read what each one actually did &mdash; the differences are larger than the gaps between the bars.</p>
+        <table class="data" id="lit-table"></table>
+      </div>
+
+      <div class="cards two">
+        <div class="card lit-claim">
+          <h3>Our own number is not a second measurement</h3>
+          <p id="lit-identity"></p>
+        </div>
+        <div class="card lit-claim is-point">
+          <h3>The column where nothing else appears</h3>
+          <p id="lit-gap"></p>
         </div>
       </div>
     </div>

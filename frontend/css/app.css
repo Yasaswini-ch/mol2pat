@@ -645,6 +645,47 @@ table.data td {
 }
 .dot { cursor: crosshair; }
 
+/* ---- literature comparison ----------------------------------------- */
+
+.literature { padding: 70px 0 78px; border-top: 1px solid var(--hair); }
+
+/* figure carries the UA's 1em/40px margin, which squeezes a full-width
+ * card on a phone. Reset here rather than on .card, which other sections
+ * are laid out against. */
+.lit-card { margin: 0 0 22px; }
+.lit-card #lit-bars { width: 100%; height: auto; display: block; }
+
+/* The row labels. The name sits on the baseline above its qualifier, so a
+ * reader who scans only the names still sees that the rows differ. */
+.bar-name {
+  font: 500 0.76rem/1 var(--sans, inherit);
+  fill: var(--muted);
+}
+.bar-name.is-ours { fill: var(--deep); font-weight: 600; }
+.bar-sub { font: 400 0.62rem/1 var(--mono); fill: var(--faint); letter-spacing: 0.02em; }
+.bar-value { font: 500 0.70rem/1 var(--mono); fill: #FFFFFF; }
+.bar-loose { font: 400 0.62rem/1 var(--mono); fill: var(--faint); }
+
+/* The caveat block is deliberately not a .card: it is the reading
+ * instruction for the chart above it, not another finding beside it. */
+.lit-warn {
+  background: var(--soft);
+  border: 1px solid var(--hair);
+  border-left: 2px solid var(--amber);
+  border-radius: 3px;
+  padding: 18px 20px 6px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+}
+.lit-warn h3 { margin: 0 0 8px; }
+.lit-warn p { color: var(--muted); margin: 0 0 16px; max-width: 70ch; }
+.lit-warn table.data { min-width: 620px; }
+.lit-warn tr.is-ours td { background: rgba(59, 125, 216, 0.05); color: var(--ink); }
+.lit-warn td.faint { color: var(--faint); }
+
+.lit-claim p { color: var(--muted); margin: 8px 0 0; font-size: 0.86rem; line-height: 1.6; }
+.lit-claim.is-point { border-top: 2px solid var(--accent); }
+
 /* ---- limits -------------------------------------------------------- */
 
 .limits { padding: 70px 0 78px; background: var(--wash); border-top: 1px solid var(--hair); }
