@@ -1491,4 +1491,146 @@ why(t) + '</div>';
       'guarantee, and it is the part of this project the chart above cannot rank.';
   })();
 
+
+  /* ---- the coverage dial --------------------------------------------- */
+
+  /* Four promises, and what each one actually costs and delivers.
+   *
+   * The verdicts here are RECOMPUTED in the browser - each compound's
+   * |clearance error| against that level's half-width - rather than read
+   * from covered_auc, which is fixed at the headline 90%. The generator
+   * asserts that this reproduces the committed coverage at all four levels
+   * (check_coverage_recomputable); if it ever stops doing so the build says
+   * so, because then this panel would be inventing verdicts.
+   *
+   * It is deliberately a local control and not a page-wide one. The hero,
+   * the method claims, the scatter rules and the bench all state the 90%
+   * result; a dial that moved them would let the page disagree with its own
+   * headline while a reader scrolled.
+   */
+  (function dial() {
+    if (!$('dial')) return;
+
+    /* Weakest promise first, so dragging right asks for more. */
+    var LEVELS = B.coverage.cl.slice().sort(function (a, b) {
+      return a.nominal - b.nominal;
+    });
+    var errors = B.compounds.map(function (c) { return c.abs_error_cl; })
+      .filter(function (e) { return e != null; });
+    var N = errors.length;
+
+    $('dial').max = String(LEVELS.length - 1);
+    $('dial').value = String(LEVELS.map(function (l) { return l.nominal; })
+      .indexOf(COV.cl.nominal));
+    $('dial-stops').innerHTML = LEVELS.map(function (l) {
+      return '<i>' + pct(l.nominal, 0) + '</i>';
+    }).join('');
+
+    /* The widest level sets the scale, so the bars shrink against a fixed
+     * axis instead of being rescaled to fill the panel each time - which
+     * would show no narrowing at all. */
+    var widest = Math.max.apply(null, LEVELS.map(function (l) {
+      return l.half_width_log10;
+    }));
+
+    function drawWidth(row) {
+      var svg = $('dial-width');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var x0 = 14, x1 = 384, mid = (x0 + x1) / 2;
+      var span = (x1 - x0) / 2 / (widest * 1.08);
+
+      /* The other three levels, ghosted, so the chosen one is read against
+       * what the alternatives would have cost. */
+      /* Spaced by DRAW order, not by level index: three of the four are
+       * always ghosted, and indexing by level left two labels colliding
+       * whenever the two narrowest widths sat next to each other. */
+      var drawn = 0;
+      LEVELS.forEach(function (other) {
+        if (other.nominal === row.nominal) return;
+        var w = other.half_width_log10 * span;
+        var y = 20 + drawn * 14;
+        drawn++;
+        svg.appendChild(svgEl('line', {
+          x1: mid - w, x2: mid + w, y1: y, y2: y,
+          stroke: '#DDE6ED', 'stroke-width': 3, 'stroke-linecap': 'round'
+        }));
+        /* Labelled, or they are three grey lines a reader cannot price. */
+        svg.appendChild(svgEl('text', {
+          x: mid + w + 7, y: y + 3.5, class: 'tick'
+        }, pct(other.nominal, 0)));
+      });
+
+      var w = row.half_width_log10 * span;
+      svg.appendChild(svgEl('line', {
+        x1: mid - w, x2: mid + w, y1: 92, y2: 92,
+        stroke: '#3B7DD8', 'stroke-width': 9, 'stroke-linecap': 'round'
+      }));
+      [-1, 1].forEach(function (side) {
+        svg.appendChild(svgEl('line', {
+          x1: mid + side * w, x2: mid + side * w, y1: 80, y2: 104,
+          stroke: '#1F5BA8', 'stroke-width': 2
+        }));
+      });
+      svg.appendChild(svgEl('circle', {
+        cx: mid, cy: 92, r: 3.5, fill: '#FFFFFF',
+        stroke: '#1F5BA8', 'stroke-width': 2
+      }));
+      svg.appendChild(svgEl('text', {
+        x: mid, y: 74, 'text-anchor': 'middle', class: 'dial-point'
+      }, 'predicted AUC'));
+      svg.appendChild(svgEl('text', {
+        x: mid, y: 126, 'text-anchor': 'middle', class: 'dial-fold'
+      }, '\u00d7' + row.fold_either_side.toFixed(1) + ' either side'));
+      svg.appendChild(svgEl('text', {
+        x: mid, y: 143, 'text-anchor': 'middle', class: 'tick'
+      }, '\u00b1' + row.half_width_log10.toFixed(3) + ' log10'));
+    }
+
+    function drawDots(row) {
+      var svg = $('dial-dots');
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      /* One mark per compound, in order of how badly it was predicted, so
+       * the boundary is a single clean front that advances as the promise
+       * weakens rather than speckle. */
+      var order = errors.slice().sort(function (a, b) { return a - b; });
+      var cols = 21, size = 18, r = 3.6;
+      order.forEach(function (e, i) {
+        var inside = e <= row.half_width_log10;
+        var cx = 16 + (i % cols) * size;
+        var cy = 16 + Math.floor(i / cols) * size;
+        svg.appendChild(svgEl('circle', {
+          cx: cx, cy: cy, r: r,
+          fill: inside ? '#3B7DD8' : '#FFFFFF',
+          stroke: inside ? '#3B7DD8' : '#B4594A',
+          'stroke-width': 1.4
+        }));
+      });
+    }
+
+    function show() {
+      var row = LEVELS[Number($('dial').value)];
+      var inside = errors.filter(function (e) {
+        return e <= row.half_width_log10;
+      }).length;
+      drawWidth(row);
+      drawDots(row);
+      Array.prototype.forEach.call($('dial-stops').children, function (node, i) {
+        node.classList.toggle('is-on', LEVELS[i].nominal === row.nominal);
+      });
+      $('dial-readout').innerHTML =
+        'Promise <b>' + pct(row.nominal, 0) + '</b>, delivered <b>' +
+        pct(row.empirical) + '</b> &mdash; ' + inside + ' of ' + N +
+        ' inside, ' + (N - inside) + ' outside. Wilson 95% ' +
+        pct(row.ci_lo) + '&ndash;' + pct(row.ci_hi) +
+        ', and the interval spans a factor of ' +
+        row.fold_either_side.toFixed(1) + ' either side of the point. ' +
+        (row.empirical >= row.nominal
+          ? 'Delivered at or above what was promised.'
+          : 'Delivered <b>below</b> what was promised.');
+    }
+
+    $('dial').addEventListener('input', show);
+    show();
+  })();
+
 })();

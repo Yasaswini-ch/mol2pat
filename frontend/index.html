@@ -249,6 +249,34 @@
           <p class="note">Width is the price of the guarantee. Narrowing an interval without re-measuring coverage would not be an improvement; it would be a weaker claim told as a stronger one.</p>
         </div>
       </div>
+
+      <div class="card dial">
+        <div class="dial-head">
+          <div>
+            <h3>Ask for a weaker promise and watch what you get</h3>
+            <p class="note">Drag the promise down. The interval narrows &mdash; and compounds start falling out of it. Both halves are measured; neither is a setting we chose.</p>
+          </div>
+          <label class="dial-control">
+            <span class="sr-only">Nominal coverage level</span>
+            <input type="range" id="dial" min="0" max="3" step="1" value="2"
+                   aria-describedby="dial-readout">
+            <span class="dial-stops" id="dial-stops" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="dial-grid">
+          <figure class="dial-panel">
+            <figcaption class="mono small muted">interval width on AUC</figcaption>
+            <svg id="dial-width" viewBox="0 0 420 150" role="img" aria-label="Interval width at the chosen promise, against the other three levels"></svg>
+          </figure>
+          <figure class="dial-panel">
+            <figcaption class="mono small muted">the 183 held-out compounds</figcaption>
+            <svg id="dial-dots" viewBox="0 0 420 150" role="img" aria-label="One mark per held-out compound, filled where the measured AUC falls inside the interval"></svg>
+          </figure>
+        </div>
+
+        <p class="dial-readout" id="dial-readout"></p>
+      </div>
     </div>
   </section>
 

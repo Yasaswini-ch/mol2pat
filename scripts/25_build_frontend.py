@@ -489,6 +489,31 @@ def check_predictors(rows: list[dict], committed: dict, tolerance: float = 0.01)
             print("       the scatter and its caption disagree; fix before shipping")
 
 
+def check_coverage_recomputable(bundle: dict, tolerance: float = 5e-4) -> None:
+    """Each level's coverage must follow from the committed half-width.
+
+    The page's coverage slider recomputes, in the browser, which compounds
+    fall inside at 95, 90, 80 and 70 per cent - it compares each compound's
+    |clearance error| against that level's half_width_log10. That is only
+    legitimate while the comparison reproduces the coverage this script
+    committed. If the widths ever become per-compound (D-048) rather than
+    one width per level, this stops holding, and the slider would be
+    inventing verdicts rather than reading them.
+    """
+    errors = [c["abs_error_cl"] for c in bundle["compounds"] if c["abs_error_cl"] is not None]
+    for row in bundle["coverage"]["cl"]:
+        inside = sum(1 for e in errors if e <= row["half_width_log10"])
+        here = inside / len(errors)
+        agree = abs(here - row["empirical"]) <= tolerance
+        print(
+            f"  {'ok  ' if agree else 'DIFF'} coverage at {row['nominal']:.0%} "
+            f"recomputes to {here:.4f} vs committed {row['empirical']:.4f}"
+        )
+        if not agree:
+            print("       the slider cannot derive verdicts from one width per")
+            print("       level; it would be inventing them")
+
+
 def check_endpoint_identity(bundle: dict, tolerance: float = 5e-4) -> None:
     """The endpoint column must equal the parameter column it restates.
 
@@ -618,6 +643,7 @@ def main() -> int:
     bundle["rack"] = choose_rack(rows)
     bundle["endpoint_accuracy"] = endpoint_accuracy(rows)
     check_endpoint_identity(bundle)
+    check_coverage_recomputable(bundle)
 
     # Every compound the page NAMES gets a structure. The bench can now
     # reach all of them, not the rack's fourteen, so all of them are
