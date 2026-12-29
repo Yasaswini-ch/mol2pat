@@ -365,7 +365,8 @@ Left alone here: it changes no code and the owner table is now unambiguous.
 ---
 
 ## D-017 · Evaluation profiles: the risk, sized
-**Date** 2026-12-18 · **Status** OPEN · **Decided by** needs P1 and P4
+**Date** 2026-12-18 · **Status** accepted (both leads), 29 Dec 2026
+· **Decided by** both leads · **Recorded** 29 Dec 2026 by P4
 
 How many of the 185 test compounds can realistically get a measured human
 IV concentration-time curve? Measured, not guessed:
@@ -424,6 +425,32 @@ drug_groups), so Track B can search by name. Names come from TDC's
 contain no name column. The lookup lives beside them. Never join it into a
 training table: a drug name leaks identity to a model that is supposed to
 see structure only.
+
+**Agreed 29 Dec 2026 — recorded 29 Dec by P4.** Until this paragraph, the
+header above read `Status OPEN · Decided by needs P1 and P4` while the board
+box it belongs to had already been ticked. P2 ticked it in `83232d6`, "P2
+sign-off on D-057 and agree D-017, D-028, D-030"; P1's position is written
+out in [the note](notes/D-057-D-017-D-028-D-030-NOTE.md) item 2. The option
+agreed there, in P1's words, is that "the 183-compound coverage against
+Lombardo is the headline, with the three curves as a sanity check" — which
+is what `studies/three_curves/STUDY.md` already does. The alternative,
+curves from outside open-access PMC, are a larger piece of work the note
+declines to promise before March.
+
+**What this settles is the count, and the measurement had already settled
+it:** **n = 3**, after 0 usable curves from 21 compounds and 81 papers
+(D-058, D-059, D-060). **What it does not settle is the wording**, and the
+note says so itself — a reader given "coverage validated against human
+profiles" would reasonably expect the three curves rather than the 183
+compounds. That sentence is still the leads' to write; recording the
+decision here does not write it.
+
+**One discrepancy left standing rather than resolved.** This entry said
+"needs P1 and P4"; the board item says "**Both leads**", which is P1 and
+P2. The agreement recorded here is the leads', and P4 was not a party to it
+— so the header now says both leads, and this sentence says that the entry
+originally said otherwise. Which of the two was right is the leads' call,
+not a thing to settle by editing one of them to match the other.
 
 ---
 
@@ -980,6 +1007,7 @@ failing on a missing file.
 
 ## D-028 · the endpoint-vs-propagation ablation, and a weaker claim than expected
 **Date** 2026-12-19 · **Status** measured · **By** P1
+· **Reporting scope agreed (both leads) 29 Dec 2026**, recorded 29 Dec by P4
 
 The experiment behind D-001 and I-1, which TASKS.md calls the contribution.
 `scripts/13_ablation_endpoint_vs_propagation.py`, written up in
@@ -1042,6 +1070,21 @@ envelope of the box, the only version that retains any guarantee, so the
 comparison is against the strongest form of it. Sampling inside the box
 would be narrower and guarantee nothing, which is the simplification I-1
 names explicitly.
+
+**What we report, agreed 29 Dec 2026 — recorded 29 Dec by P4.** The board
+item this entry backs, "Decide which endpoints we report at all", was ticked
+by P2 in `83232d6`; P1's position is
+[the note](notes/D-057-D-017-D-028-D-030-NOTE.md) item 3 — report
+AUC(0→∞) and Cmax, plus early `C(t)` with the cut-off
+stated, and say plainly that late `C(t)` is out of reach. Past roughly 8 h
+both routes go vacuous, so it is the measurement above that fixes the scope
+rather than a preference, and the note's reason for saying it outright is
+that it makes a better paper than omitting it.
+
+**The cut-off hour is not fixed by this entry.** The note says "past roughly
+8 hours"; the figure actually printed belongs with the write-up, against the
+width table in this entry. This also bounds what the Stage 3 agent may rank
+on — it may not rank on an endpoint this entry puts out of reach.
 
 ---
 
@@ -1107,6 +1150,7 @@ uncertain. The normalised interval is what makes declining possible at all.
 
 ## D-030 · structural similarity does not predict this model's error (T-8)
 **Date** 2026-12-19 · **Status** measured, NULL result · **By** P1
+· **Domain choice agreed (both leads) 29 Dec 2026**, recorded 29 Dec by P4
 
 `scripts/15_ood_degradation.py`, written up in `studies/ood_degradation/`.
 
@@ -1171,6 +1215,21 @@ so a small degradation could hide. The Spearman correlations are the
 stronger claim and at n = 183 they exclude anything beyond a very weak
 relationship. One model, one split: this is not a general claim about
 applicability domains.
+
+**The applicability domain, agreed 29 Dec 2026 — recorded 29 Dec by P4.**
+"Consider an applicability domain built on ensemble spread rather than
+structural similarity" was ticked by P2 in `83232d6`;
+[the note](notes/D-057-D-017-D-028-D-030-NOTE.md) item 4 is P1's position
+— spread-based yes,
+with the limit stated rather than smoothed over: **+0.31 is a weak estimate
+and there is still no operational definition of out-of-domain**, so nothing
+agreed here says the domain is solved.
+
+The null above is the reason for the choice, not a side note: a fingerprint
+domain would flag the wrong compounds (Spearman −0.00 to train, −0.08 to
+calib) while the ensemble spread carries +0.31. T-8 and this entry's warning
+against a similarity-based domain stand unchanged — agreeing the spread
+route does not soften either.
 
 ---
 
