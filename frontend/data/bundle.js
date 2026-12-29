@@ -1,6 +1,6 @@
 window.MTP_BUNDLE = {
  "provenance": {
-  "commit": "05dade8",
+  "commit": "2f551fd",
   "dirty": false,
   "generated": "2026-12-29",
   "split": "v2 balanced",
@@ -11590,5 +11590,27 @@ window.MTP_BUNDLE = {
   "tanimoto_to_train": -0.0023860273,
   "tanimoto_to_calib": -0.0763062885,
   "ensemble_spread": 0.307267394
+ },
+ "endpoint_accuracy": {
+  "auc": {
+   "label": "auc",
+   "n": 183,
+   "gmfe": 2.4782,
+   "afe": 1.041115,
+   "within_2fold": 0.502732,
+   "within_3fold": 0.677596,
+   "within_5fold": 0.84153,
+   "restates": "cl"
+  },
+  "cmax": {
+   "label": "cmax",
+   "n": 183,
+   "gmfe": 2.216486,
+   "afe": 1.150971,
+   "within_2fold": 0.568306,
+   "within_3fold": 0.715847,
+   "within_5fold": 0.885246,
+   "restates": "vdss"
+  }
  }
 };
