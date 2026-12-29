@@ -24,3 +24,6 @@
 * **Curve observations:**
   * Checked Part A `75 mg/m²` doxorubicin-only curve (semi-log, `ng/mL`, arithmetic mean).
   * All 9 points (`0.25–72 h`) match the plotted curve closely; peak `2,700 ng/mL` at `0.25 h` aligns with Table 3 geometric mean `2,570 ng/mL`.
+* **Table 1 Part A confirmation (`CAM4-9-882.pdf`, journal p. 885):**
+  * Confirmed **81.6 kg** (mean weight, SD 17.3) and **1.9 m²** (mean BSA, SD 0.2) are from the **Part A (`n = 25`)** column, not Overall (`n = 49`: 83.5 kg, 2.0 m²).
+  * Dose calculation confirmed: `75 mg/m² × 1.9 m² ÷ 81.6 kg = 1.746 mg/kg`[cite: 29].
