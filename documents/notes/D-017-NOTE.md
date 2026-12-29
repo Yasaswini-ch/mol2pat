@@ -8,6 +8,12 @@ sitting rather than re-derive it. Two boxes at the end.
 Measured at `cea5dff` on a clean clone, Python 3.13.7, suite green at 265
 passed / 10 skipped.
 
+> **Addendum, 29 Dec (P1): read the addendum before section 4.** The yield this
+> note models has since been measured, and it is zero on the compounds the
+> model was built from. The analysis below is unchanged and still worth
+> reading — its framing is the part that matters — but **its central number
+> is no longer reachable either.**
+
 ---
 
 ## 1. What the board currently says, and what holds up
@@ -165,6 +171,64 @@ the calibration claim.
 
 ---
 
+## Addendum, 29 Dec 2026 — the yield is now measured (P1)
+
+*Unnumbered on purpose: it was written after sections 1-5 and sits here, ahead of the sign-off boxes, so the count is not agreed without it.*
+
+**Appended, not edited.** Everything above is as P4 wrote it on 28 Dec and
+stays that way; this section says which of its inputs have since moved.
+
+### What was measured after this note was written
+
+Section 3 models a 30-70% yield on the 27 untried candidates, giving 11-22
+curves, and section 4 sets the target at 20-25 on that basis. Between 25 and
+29 Dec the **12 highest-ranked of those 27 were worked end to end**:
+
+| | compounds | papers | usable curves |
+|---|---:|---:|---:|
+| D-058 (the CLEAN verdicts this note cites) | 9 | 9 | **0** |
+| D-059 (the next 12 by IV paper count) | 12 | 72 | **0** |
+| D-060 (endpoint-oriented search, same 12) | 12 | — | **0** |
+| **total** | **21** | **81** | **0** |
+
+So the yield table's rows are built on candidates that have since been
+attempted for nothing, and **15 untried candidates remain, not 27.** TASKS.md
+carries the corrected count.
+
+The honest ceiling is now **3 + (yield × 15)** with the measured yield at
+**zero on the easiest twelve**. On that arithmetic 20-25 is not reachable
+either, for the same reason this note gives for rejecting 40: adopting it
+schedules a miss.
+
+### What this does NOT overturn
+
+**Most of this note survives, and the part that matters survives intact.**
+
+- **Section 4's framing is the note's real contribution and it stands.**
+  "State the claim as collapse-detection rather than calibration" is right,
+  and it is where `studies/three_curves/STUDY.md` independently landed. The
+  correction below changes the number, not the framing.
+- **Section 2's power arithmetic is unaffected** — it is arithmetic.
+- **Section 3 reached D-060's conclusion three days early, from its own
+  rejection log**: *"of the 17 rejections, only 2 were figure-related. The
+  other 15 are route, population or kinetics."* D-060 measured the same thing
+  on new papers and found not one paper surviving the screens lacked an AUC
+  table. **Two independent routes to the same finding.** Section 4's point 4
+  is the one line that should now be read differently: it lists the endpoint
+  route as a better use of P4's time, and section 3 and D-060 together show
+  that route is spent.
+- **Section 1's pool counts are unchanged.** 106 approved drugs of 183 is a
+  property of the split, not of retrieval.
+
+### What the leads are actually choosing now
+
+Not 20 against 40. **n = 3 against going outside open-access PMC** — a
+different and much larger piece of work, and not one to promise before March.
+Both options are honest; only the second is expensive. The wording of the
+claim, which section 4 got right, matters more than the count.
+
+---
+
 ## 5. For the leads
 
 - [ ] **Yasaswini (P1)** — target count agreed: ______ curves
@@ -178,3 +242,8 @@ append-only and D-017 stays as it is.
 Until both boxes are ticked, TASKS.md keeps this item open and P4 keeps
 curating against the existing queue, which is useful under every candidate
 target.
+
+---
+
+**Last reviewed 29 Dec 2026** (addendum added by P1; sections 1-5 unchanged
+from P4's 28 Dec text).
