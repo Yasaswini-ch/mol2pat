@@ -965,7 +965,13 @@ table.data td {
 .curves { background: var(--wash); }
 .curve-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, 1fr), not 1fr: a bare 1fr is minmax(AUTO, 1fr), so a column
+   * refuses to shrink below its content's minimum. One card's contents
+   * held its column wider than a third, the three stopped being equal,
+   * and their total pushed the document about 11px past the viewport -
+   * a horizontal scrollbar on the whole page at laptop widths near
+   * 960px. Pre-dates the entrance animation; measured with it disabled. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 34px;
 }
