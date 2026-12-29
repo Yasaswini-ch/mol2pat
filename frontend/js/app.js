@@ -555,6 +555,26 @@ why(t) + '</div>';
      * it was the one thing the old framing threw away. */
     var RUN_WINDOW_H = 24;
     var RUN_SPAN_DECADES = 3;
+    /* Given as a one-hour infusion rather than an instantaneous bolus.
+     *
+     * A bolus curve starts at its maximum and only falls: there is no
+     * absorption step in the model, so there is nothing that can rise. An
+     * infusion gives the shape a real IV line has - concentration climbs
+     * while the drug goes in, peaks when the bag empties, and falls after.
+     *
+     * One hour is a STATED SCENARIO, not a measured fact, in the same way
+     * the 1 mg/kg dose is. It is clinically ordinary, and it is long
+     * enough to see: the measured profiles this project holds use 15
+     * minutes, which across a day-long axis is one per cent of the width
+     * and invisible.
+     *
+     * AUC is untouched by this - D/CL holds for any linear model whatever
+     * the infusion does - so every number the page reports and calibrates
+     * is the same as before. The peak is NOT: C(T) sits below the bolus
+     * Cmax of D/V, and by a long way for a fast compound. The panel says
+     * so rather than letting the picture quietly disagree with the
+     * endpoint the page states an interval on. */
+    var RUN_INFUSION_MIN = 60;
 
     /* The body is the supplied illustration, tinted through a mask cut to
      * its shell alone. The organs keep their own colour: they are
@@ -586,7 +606,9 @@ why(t) + '</div>';
 
       current.cl = cl;
       current.v = v;
-      current.peak = DOSE / v * 1000;
+      /* The peak of the curve actually drawn: end of infusion, not D/V. */
+      current.peak = PK.peakOf(cl, v, DOSE, RUN_INFUSION_MIN);
+      current.bolusPeak = DOSE / v * 1000;
       current.tMax = tMax;
       /* A fixed depth below this compound's own peak, not the
        * concentration the window happens to end on. With a fixed window
@@ -610,6 +632,19 @@ why(t) + '</div>';
       }
       $('run-index').textContent = at + 1;
       $('run-half').textContent = sig(half, 2);
+      /* Say the gap out loud. The drawn peak is the end-of-infusion
+       * concentration; the Cmax the page attaches an interval to is the
+       * bolus value D/V. For a fast compound those differ severalfold,
+       * and a reader comparing this panel with the exposure table should
+       * be told why rather than left to find it. */
+      var ratio = current.bolusPeak / current.peak;
+      $('run-note').innerHTML =
+        'Peak <b>' + sig(current.peak, 3) + '</b> ng/mL at 1 h, when the ' +
+        'infusion ends. The Cmax this page calibrates is the <b>bolus</b> ' +
+        'value, Dose / V = <b>' + sig(current.bolusPeak, 3) + '</b> ng/mL &mdash; ' +
+        'the instantaneous upper bound, &times;' + ratio.toFixed(2) + ' this ' +
+        'peak. Total exposure is the same either way: AUC = Dose / CL holds ' +
+        'however the dose goes in.';
       $('run-auc').textContent = Math.round(current.auc_pred).toLocaleString();
       var q = B.quantiles_90.cl;
       $('run-interval').textContent =
@@ -640,7 +675,7 @@ why(t) + '</div>';
     var autoplay = false;
 
     function paint(t) {
-      var c = PK.concentration(current.cl, current.v, DOSE, t);
+      var c = PK.concentration(current.cl, current.v, DOSE, t, RUN_INFUSION_MIN);
       var fraction = window.Sim.fractionOf(c, current.peak, current.floor);
       body.tint(window.Sim.shade(fraction), fraction > 0.55 ? '#1F5BA8' : '#9BBAD2');
 
@@ -648,11 +683,12 @@ why(t) + '</div>';
       $('run-conc').textContent = c >= 1000
         ? Math.round(c).toLocaleString()
         : sig(c, 3);
-      /* Cleared is AUC to now over AUC to infinity, which for one
-       * compartment is simply 1 - e^(-kt): the fraction of the dose the
-       * body has finished with. */
-      var k = current.cl / current.v;
-      $('run-cleared').textContent = Math.round((1 - Math.exp(-k * t)) * 100);
+      /* The fraction of the dose the body has finished with, read off the
+       * mass balance - dose = eliminated + still in the body + not yet
+       * infused. The old 1 - e^(-kt) is the bolus form and would have
+       * claimed the body was clearing drug it had not been given yet. */
+      $('run-cleared').textContent = Math.round(
+        PK.clearedBy(current.cl, current.v, DOSE, t, RUN_INFUSION_MIN) * 100);
 
       $('run-scrub').value = Math.round(t / current.tMax * 1000);
       trace(t);
@@ -716,16 +752,33 @@ why(t) + '</div>';
        * what has happened - the drug is gone. The exit time is the exact
        * crossing, so the line meets the bottom edge instead of stopping
        * at whichever sample fell past it. */
-      var exitAt = Math.log(current.peak / current.floor) /
-        (current.cl / current.v);
+      var kRate = current.cl / current.v;
+      var tInf = RUN_INFUSION_MIN / 60;
+      /* Where the curve enters the panel on the way up and leaves it on
+       * the way down. Both are exact crossings, so the line meets the
+       * bottom edge rather than starting or stopping at whichever sample
+       * happened to fall outside. */
+      var plateau = PK.plateauOf(current.cl, DOSE, RUN_INFUSION_MIN);
+      var tStart = -Math.log(1 - current.floor / plateau) / kRate;
+      var exitAt = tInf + Math.log(current.peak / current.floor) / kRate;
       var tEnd = Math.min(current.tMax, exitAt);
+      var peakAt = Math.min(tInf, tEnd);
+
+      /* Sampled in two phases. The rise is an hour of a day-long axis, so
+       * spreading 150 points evenly would spend six of them on the only
+       * part of the curve that has a shape and round the peak off. */
+      var times = [];
+      var i;
+      for (i = 0; i <= 50; i++) times.push(tStart + (peakAt - tStart) * i / 50);
+      for (i = 1; i <= 130; i++) times.push(peakAt + (tEnd - peakAt) * i / 130);
+
       var whole = [], sofar = [];
-      for (var i = 0; i <= 150; i++) {
-        var time = tEnd * i / 150;
-        var value = PK.concentration(current.cl, current.v, DOSE, time);
+      times.forEach(function (time) {
+        var value = PK.concentration(current.cl, current.v, DOSE, time,
+          RUN_INFUSION_MIN);
         whole.push([X(time), Y(value)]);
         if (time <= t) sofar.push([X(time), Y(value)]);
-      }
+      });
       function d(points) {
         return points.map(function (p, i) {
           return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
@@ -740,7 +793,8 @@ why(t) + '</div>';
           'stroke-linecap': 'round'
         }));
       }
-      var now = PK.concentration(current.cl, current.v, DOSE, t);
+      var now = PK.concentration(current.cl, current.v, DOSE, t,
+        RUN_INFUSION_MIN);
       curve.appendChild(svgEl('line', {
         x1: X(t), x2: X(t), y1: y0, y2: y1,
         stroke: '#3B7DD8', 'stroke-width': 1, 'stroke-dasharray': '3 3',
@@ -748,7 +802,7 @@ why(t) + '</div>';
       }));
       /* No marker once the curve has left the panel: a dot parked on the
        * bottom edge would be reporting a concentration that is not there. */
-      if (t <= tEnd) {
+      if (t >= tStart && t <= tEnd) {
         curve.appendChild(svgEl('circle', {
           cx: X(t), cy: Y(now), r: 5, fill: '#3B7DD8',
           stroke: '#FFFFFF', 'stroke-width': 2
