@@ -179,26 +179,37 @@ clearance is success.**
       **P2 signed off on this and on D-026 on 22 Dec** (`aa234c2`)
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
-- [x] **AI-assisted verification pass over the curated data (P1, 29 Dec).**
-      What it checked, and what it could NOT:
+- [x] **Verification pass over the curated data (P1, 29 Dec).** Three
+      different strengths of check, and they must not be quoted as one. This
+      box said "AI-assisted" when first written, which was wrong in both
+      directions - it undersold the first row and overstated the third.
 
-      **Verified mechanically, all matching:** the four endpoint numbers in
-      `endpoints.csv` re-read from the papers' own tables by
-      `scripts/27_verify_endpoints.py` (diclofenac 5409.8 and 17712.5,
-      doxorubicin 2580 and 2570); doxorubicin's dose basis against Table 1
-      of PMC6997100 (Part A 81.6 kg and 1.9 m2, which is what moved it from
-      1.796 to 1.746, D-063); and provenance, that every committed endpoint
-      traces to a named table and column rather than to a note.
+      | what | how it was actually checked | anyone can re-run it |
+      |---|---|---|
+      | the 4 endpoint numbers | `scripts/27_verify_endpoints.py`, a **deterministic parser** - `html`, `re`, `pandas` and nothing else, no model involved, 10 tests | **yes** |
+      | doxorubicin's dose basis | **read off Table 1 of PMC6997100 by Claude** and the arithmetic done by hand: Part A 81.6 kg and BSA 1.9 m2, giving 1.746 (D-063) | only by re-reading the table |
+      | the 35 curve points | **nothing** | - |
 
-      **NOT verified, and not verifiable this way: the 35 curve points in
-      `profiles.csv`.** They were digitised BY EYE from figures, and reading
-      a figure is not something this pass can do - it checks numbers that
-      exist as text in a table. Nothing about the AI pass makes the curve
-      points more trustworthy than the day they were digitised.
+      **Row 1 is the strong one and it is not AI verification** - it is a
+      committed, tested script that re-reads each named cell from the named
+      table and compares. Diclofenac 5409.8 and 17712.5, doxorubicin 2580
+      and 2570, all matching. Re-run it and you get the same answer.
 
-      **So the human reading is still mandatory and is P2's item.** Do not
-      let this ticked box be read as "the curves are verified": the
-      endpoints are, the dose is, the provenance is, and the curves are not.
+      **Row 2 is genuinely a model reading a table, and wants a human
+      confirm.** The risk is column alignment: the value was taken as Part A
+      because the header row read Part A / Part B / Overall in that order.
+      That looked right and the arithmetic checks, but one person should
+      glance at Table 1 and agree 81.6 kg and 1.9 m2 are Part A's.
+
+      **Row 3 is untouched.** The curve points were digitised BY EYE from
+      figures, and reading a figure is not something either row above can
+      do. Nothing here makes them more trustworthy than the day they were
+      digitised.
+
+      **So: do not read this ticked box as "the curves are verified."** The
+      endpoints are, the provenance is, the dose is pending one human
+      glance, and the curves are not verified at all - which is why P2's
+      reading below is mandatory and not a formality.
 
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
       (ensemble), both below 0.4. The fallback below is the prepared plan;
@@ -272,11 +283,12 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       exactly; **not one of the 35 curve points has been checked by a second
       pair of eyes.**
 
-      **P1 has already run an AI-assisted pass (ticked on P1's board above)
-      and it settled the TABLES, not the FIGURES.** The four endpoint
-      numbers, the dose basis and the provenance all check out, so do not
-      spend your time there. What that pass could not do is read a figure,
-      which is exactly the 35 points below.
+      **P1's pass (ticked on P1's board above) settled the TABLES, not the
+      FIGURES**, so do not spend your time re-checking endpoint numbers -
+      those were re-read by a deterministic script, not by a model, and they
+      match. The one table item still wanting a human glance is doxorubicin's
+      Table 1: confirm 81.6 kg and BSA 1.9 m2 are Part A's column. Everything
+      else left is the 35 figure points below, which no script can read.
 
       **Why P2 and not P4:** this is independent verification, so the person
       who did the digitising must not be the person who checks it. It is not
