@@ -2277,8 +2277,8 @@ Three tests pin it, including the absent-compound case that was wrong.
 ---
 
 ## D-048 · The agent declines everything, and the reason is structural
-**Date** 2026-12-22 · **Status** open · **By** P1
-· Raised against P2's Track E work (`c61603a`), which is sound
+**Date** 2026-12-22 · **Status** accepted (both leads) · **By** P1
+· Raised against P2's Track E work (`c61603a`), which is sound . **P2 sign-off: Approved by Divya (P2), 26 Dec 2026**
 
 **P2 has started.** `agent.py` now has `should_decline`, `rank_compounds` and
 `false_accept_rate` with four tests, `anthropic==0.40.0` is pinned, and D-026
@@ -2429,6 +2429,11 @@ worth knowing: the compounds easiest to curate are the ones that count.
 
 Still a PILOT, for the reasons in D-047, plus one more: the paper does not
 state the **infusion duration**, so `infusion_min` is an assumption.
+
+> **This last sentence is wrong - corrected 28 Dec, see D-062.** The paper
+> states the 15-minute infusion twice, once specifically of Figure 1A
+> (section 3.2) and once in Table 3's footnote d. `infusion_min = 15.0` is
+> read from the source, not assumed.
 
 ---
 
@@ -2943,8 +2948,8 @@ reported endpoint, so it is the closer match to what we actually claim.
 ---
 
 ## D-056 · PROPOSED: record reported endpoints beside the curves
-**Date** 2026-12-22 · **Status** proposed, awaiting P2 · **By** P1
-· **P2 sign-off: _outstanding_**
+**Date** 2026-12-22 · **Status** accepted (both leads) · **By** P1
+· **P2 sign-off: Approved by Divya (P2), 26 Dec 2026**
 
 A §6 change, so it is not mine to make alone. Drafted as working code so it
 can be reviewed rather than imagined. **Nothing in the project reads it**:
@@ -3314,6 +3319,93 @@ since a study omitting its own code would report clean while being edited.
 **Consequence.** `studies/three_curves/` is now stamped at a real commit.
 Anyone adding a study either names its inputs or gets the whole-tree default;
 both are honest, and the narrow one has to be argued for in the script.
+
+---
+
+## D-062 · The curves move to the contract path, and doxorubicin's infusion was never an assumption
+**Date** 2026-12-28 · **Status** accepted · **By** P4
+
+`data/profiles/profiles.csv` and `data/profiles/endpoints.csv` now exist at
+the paths §6 names, holding the three curated curves and the two reported
+endpoint rows that were living in `PILOT_*.csv`. `scripts/06_check_profiles.py`
+and `scripts/07_check_endpoints.py` both pass on them with no errors, and
+`scripts/27_verify_endpoints.py` re-reads all four endpoint numbers from their
+source tables and matches.
+
+### Doxorubicin's infusion duration is stated in the paper
+
+**D-049's "Also noted" is wrong and this entry corrects it.** It records that
+PMC6997100 "does not state the infusion duration, so `infusion_min` is an
+assumption". The paper states it twice, and once specifically of the figure
+we digitised:
+
+> *"Mean doxorubicin concentration-time profiles following a **15-minute
+> infusion** of 75 mg/m2 doxorubicin alone ... are presented in Figure 1A."*
+> — section 3.2
+
+> *"Times are relative to start of **15-minute IV infusion** of doxorubicin."*
+> — Table 3, footnote d
+
+So `infusion_min = 15.0` is read from the source, not guessed. Nothing
+numerical changes - the committed value was already 15 - but one of the two
+reasons doxorubicin was held back as a PILOT disappears, and a curve carrying
+a stated dosing duration is a different kind of evidence from one carrying a
+curator's guess. The claim had propagated into the data file's own `source`
+column on all nine rows; both are fixed.
+
+**Why it was worth re-reading rather than trusting the note.** An assumption
+recorded in a `source` string is invisible afterwards: it reads exactly like a
+fact, and nothing downstream can disagree with it. `infusion_min` feeds
+`simulate()` and decides whether a compound has a bolus Cmax at all - it is
+why midazolam and doxorubicin are left out of the Cmax column in
+`studies/three_curves/`. A wrong duration there would have been wrong quietly.
+This is D-060's argument for `27_verify_endpoints.py` applied to a field that
+script does not cover.
+
+### Two things found while checking, one of them open
+
+**Open, for P4 and the leads: the dose is derived from the wrong cohort's
+means.** The curve is Figure 1A's **Part A** doxorubicin-alone series, N = 23,
+and the endpoint row is Part A's own Table 3 column. But `dose_mg_kg = 1.796`
+comes from Table 1's **Overall** column, BSA 2.0 m2 and weight 83.5 kg, which
+pools Parts A and B. Part A's own means are BSA 1.9 m2 and weight 81.6 kg,
+giving **1.746 mg/kg, 2.9% lower**.
+
+2.9% is small against a ~5% read accuracy and tiny against the conformal
+half-width, but `AUC = Dose/CL`, so it biases the comparison by that much in
+one direction, and the consistent choice is the cohort the data came from.
+**Not changed here**, because it moves a number in `studies/three_curves/`
+(doxorubicin's `fold_model` of 1.01) and a reported number is not P4's to
+move alone. Recorded in the row's `source` so it cannot be lost.
+
+**The figure and the table are different averages.** Figure 1A plots
+*arithmetic* means; Table 3 reports *geometric* means with CV 24% and 47%. So
+`profiles.csv` and `endpoints.csv` hold two different averages over the same
+23 patients - which is exactly `PROFILES.md` §3c.5, met in practice rather
+than in the abstract. Both are now labelled as what they are.
+
+### What is recorded about each curve, and what is still wrong with it
+
+Each row's `source` now carries its own limit, because the limit travels with
+the data or it does not travel at all:
+
+| compound | the limit that stands |
+|---|---|
+| Midazolam | subject count not stated and the primary source (Mandema) unread, so **trap T-D is unresolved**; a digitisation of a digitisation; the paper reports no AUC, so its observed endpoint is a trapezoid over 0-5 h and T-2 applies |
+| Doxorubicin | sarcoma patients, not healthy adults (**trap T-C**); first point sits 33x above `Dose/VDss`, which is trap T-3 and expected; dose basis open, above |
+| Diclofenac | **linear y-axis (D-054)**: Cmax and shape only. AUC off a trapezoid runs 31% low and the half-life 64% low, so AUC and Cmax must be taken from `endpoints.csv` |
+
+`06_check_profiles.py` raises exactly two warnings, both of which are these:
+doxorubicin's T-3 first point, which the checker itself says to keep, and
+midazolam's missing subject count, which is real and unfixed.
+
+**Consequence.** The headline coverage result can now be computed from the
+contract paths rather than from three hard-coded `PILOT_*` filenames. It is
+still **n = 3**, which measures nothing - `studies/three_curves/STUDY.md`
+already says so and that does not change. `scripts/26_three_curves.py` and
+`scripts/12_make_profiles_figure.py` still read the `PILOT_*` files, so the
+pilots are kept rather than deleted; pointing them at `profiles.csv` would
+regenerate a committed study and is a separate change.
 
 ---
 

@@ -68,5 +68,5 @@ def test_the_three_curves_are_all_test_split_compounds(study):
     import pandas as pd
     from mol2pat.data import SPLITS_OF_RECORD
     test = set(pd.read_csv(SPLITS_OF_RECORD / "test.csv")["inchikey"])
-    for key, (name, _) in study.CURVES.items():
+    for key, name in study.CURVES.items():
         assert key in test, f"{name} is no longer a test compound"

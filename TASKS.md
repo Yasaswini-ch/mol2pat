@@ -14,9 +14,11 @@ in the **same commit** as the code. One person per task.
 [x]  done and on main   [!]  blocked - say what on the line below
 ```
 
-> **Divya (P2), read this first (19 Dec 2026).** Two §6 contract changes were made
+> **Divya (P2), read this first (19 Dec 2026).** *Answered: you signed both
+> on 22 Dec (`aa234c2`), and D-048 and D-056 on 26 Dec (`60cd63a`). Kept
+> here as the record of what was asked.* Two §6 contract changes were made
 > while you were away, both by P1 alone, both with your sign-off recorded
-> as outstanding. The split of record changed —
+> as outstanding at the time. The split of record changed —
 > `data/splits_scaffold_balanced/` replaces `data/splits/` (D-026) — and
 > the feature set is now per target, with VDss taking RDKit descriptors
 > (D-032). No code in `conformal.py` changes, but its reported Cmax
@@ -31,7 +33,7 @@ in the **same commit** as the code. One person per task.
 | P1 | **Yasaswini** | project lead | A (data, splits, leakage) and C (predictor) |
 | P2 | **Divya** | second lead | uncertainty and metrics, `conformal.py` |
 | P3 | **Sravani** | member | D, simulator and virtual patients |
-| P4 | **Siri** | member | B, profiles, agent, evaluation harness |
+| P4 | **Siri** | member | B, profiles, evaluation harness (the agent moved to P2, D-037) |
 
 The P-numbers are kept because `CLAUDE.md`, `documents/DECISIONS.md` and every commit
 message so far uses them; the names are what you call each other.
@@ -124,6 +126,32 @@ clearance is success.**
       ensemble spread tracks error WORSE than the forest's tree variance
       (Spearman +0.15 / −0.06 against +0.31 / +0.29), which was the reason
       to build it. Kept, not adopted. See D-025
+- [ ] **The I-4 guard does not fire on the chemprop path when chemprop is
+      missing.** `fit_chemprop_ensemble()` imports lightning, torch and
+      chemprop at `predict.py:580-585` and only then calls
+      `_assert_not_calibration()` at 588. In an environment without those
+      installed, `fit_chemprop_ensemble(train_csv=".../calib.csv")` raises
+      `ModuleNotFoundError: No module named 'lightning'` before the guard
+      runs, so `tests/test_chemprop.py::test_fitting_on_the_calibration_split_is_refused`
+      ERRORS rather than passes and **I-4 is never exercised on that path**.
+      Nothing passes silently, so this is not a live wrong number — it is a
+      hole in the check that would matter on a machine where the heavy
+      install failed, which is exactly the second-machine case
+      `requirements.txt` warns about.
+
+      The forest path is already correct: `fit_baseline()` validates before
+      it does anything heavy and refuses `calib.csv` with the I-4
+      ValueError under the same conditions. **The fix is to move
+      `_assert_not_calibration(train_path)` above the import block**, two
+      lines, matching what `fit_baseline` does. An `importorskip` in the
+      test was the other suggestion and is weaker: it makes the skip honest
+      but still never exercises the invariant without chemprop.
+
+      Found and reproduced by P4 on 28 Dec; **left for P1 because
+      `predict.py` is Track C** and CLAUDE.md §5 says stay inside your own
+      track. Reproduction: block `chemprop`, `lightning` and `torch` on
+      `sys.meta_path`, import `mol2pat.predict` (which succeeds — the heavy
+      imports are function-local), then call the function on `calib.csv`
 - [x] Ensemble of five members, the spread feeding the calibration. **P1**.
       The expectation written here beforehand was a modest accuracy gain at
       n=852 and a better-grounded uncertainty signal for the normalised
@@ -146,7 +174,7 @@ clearance is success.**
 - [x] **Descriptors adopted for VDss only** (D-032). Per-target feature
       set; VDss R2 0.503 and its Cmax interval 5.9-fold either side against
       6.8 before, at unchanged coverage. Clearance untouched. Decided by P1;
-      **P2's sign-off is outstanding on this and on D-026**
+      **P2 signed off on this and on D-026 on 22 Dec** (`aa234c2`)
 - [x] Report test R² for `cl` and `vdss`, with the commit hash — clearance
       0.336, VDss 0.460, at `553c98b`, in `results/RESULTS.md`
 - [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
@@ -198,8 +226,8 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       `calibrate_max_width()`, `selective_summary()`, `scripts/24`; with
       widths scaled by the forest's spread and the threshold set on calib,
       the agent keeps lower-error compounds (clearance 0.35 vs 0.47 mean
-      log10 error at a 50% budget). **P2's sign-off on the §6 change is
-      outstanding.** Against our
+      log10 error at a 50% budget). **P2 signed off on the §6 change on
+      26 Dec** (D-048, `60cd63a`). Against our
       measured AUC intervals `rank_compounds()` declines **183 of 183**
       compounds at 95, 90, 80 and 70%. Not a threshold to tune: `_report.py`
       applies **one scalar quantile to every compound**, so any threshold
@@ -219,7 +247,7 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       The spread is a usable but weak estimate (calib clearance only
       +0.12); a stronger one is open research. A negative result here is still a result, and the
       constant-versus-normalised comparison is already a planned finding
-- [ ] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
+- [x] **Sign off D-056, or object** — may `data/profiles/endpoints.csv`
       join §6, and should the evaluation prefer an endpoint a paper reports
       over one derived from a figure? Implemented, tested and wired into
       nothing pending this. Measured stake: deriving AUC from diclofenac's
@@ -260,13 +288,69 @@ The agent moved to Track E on 21 Dec (D-037). What is left here is Stage 4,
 the evaluation harness and the curated curves — which is the headline result
 and plenty for one person.
 
+- [ ] **`coverage()` does not exist, and a ticked box says it does.**
+      CLAUDE.md section 6 names Track B's contract as `fold_error / gmfe /
+      within_fold / coverage`, the module table describes `evaluate.py` as
+      "fold error, GMFE, coverage", and the metrics box below is ticked
+      naming all four. There is no `def coverage` anywhere in `src/`.
+      `evaluate.py` has `fold_error`, `gmfe`, `within_fold`, `afe`,
+      `trapezoid_auc` and `summarise`, and `summarise()` returns gmfe, afe
+      and three within-fold figures — no coverage. The near-misses belong
+      to other tracks: `coverage_curve` in `conformal.py` (Track C/E,
+      different signature) and inline `coverage_accepted` /
+      `coverage_declined` in `agent.py`.
+
+      This is not a small gap. Section 1 calls empirical interval coverage
+      the thing that matters "crucially", the glossary calls it "the thing
+      we measure", and section 4 says an interval that cannot be wrong
+      cannot inform a decision — coverage is how we tell those apart. The
+      headline Integration item below ("empirical coverage against the
+      measured curves") has no function to call.
+
+      **Two ways out, and the choice is the leads'.** Either implement
+      `coverage()` in `evaluate.py` against the section 6 signature, or
+      amend section 6 to point at `conformal.py`'s `coverage_curve` and say
+      Track B never owned it. P4 cannot do the second: section 6 is "do not
+      change without both leads agreeing". Found 28 Dec by P4 while
+      checking whether the metrics tick was honest; the tick is left as it
+      is rather than quietly flipped, because it is the leads' call which
+      of the two statements was wrong
+
 - [ ] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
       116 have a searchable name and **106 are approved drugs** — the pool
       GREW from v1's 98. At n=40 the confidence interval on a measured 90%
       coverage is roughly 77–97%, which is weak evidence; n=100 gives about
-      82–95%. So the count is a precision decision, not a feasibility one.
+      82–95%.
       **Both leads**
+
+      **Prepared for you, 28 Dec — [documents/notes/D-017-NOTE.md](documents/notes/D-017-NOTE.md).**
+      P4 cannot settle this one, so the note does the arithmetic instead and
+      leaves two boxes. Three things in it change the shape of the decision:
+
+      1. **"A precision decision, not a feasibility one" no longer holds.**
+         That was true when the pool was the constraint; the queue is now.
+         `CURATION_RANKED_IV.csv` leaves 3 curated + 27 untried with an IV
+         paper, so the **ceiling from the ranked queue is 30**, below 40
+         before any retrieval is attempted — and measured yield from a CLEAN
+         verdict is 0 of 9 (D-058). Reaching 40 means working outside the
+         queue, where the ranking already put the harder compounds.
+      2. **Interval width was the wrong statistic.** Power is the right one.
+         At n=40, a guarantee truly delivering 85% is missed 3 times in 4;
+         even n=100 misses it more often than not. A profile set this size
+         can show the guarantee has COLLAPSED but cannot show it is
+         CALIBRATED — only the first claim is available at any reachable n.
+      3. **85% coverage needs n=193** and should stop being an aspiration;
+         80% needs 55, 75% needs 33, 70% needs 22.
+
+      The board's own figures were checked and all hold — 183, 116, 76.3–97.2%
+      at n=40, 82.4–95.1% at n=100. The 106 could not be reproduced on a clean
+      clone (it needs `data/raw/drugbank_structure_links.csv`, which `make
+      data` fetches); the weaker name-derived column gives 83. Nothing turns
+      on which, since the pool is not the constraint.
+
+      P4 recommends **20–25**, with the write-up claiming collapse-detection
+      rather than calibration. The leads decide.
 - [ ] Curate `data/profiles/profiles.csv` — **read `documents/PROFILES.md` first**.
       Only compounds in **`data/splits_scaffold_balanced/test.csv`**, the
       split of record (D-026); anything else breaks I-3. This line said
@@ -296,11 +380,26 @@ and plenty for one person.
       **Do not plan on twenty curves from figures.** The yield from a
       CLEAN verdict measured 0 of 9. If this stays thin, the endpoint
       route (D-056) is the way through: a paper that reports AUC and Cmax
-      in its own table needs no readable figure at all.
+      in its own table needs no readable figure at all. **That route is
+      open** - D-056 carries Divya's sign-off as of 26 Dec (`60cd63a`), so
+      what it needs now is the work, not a decision. `endpoints.csv` holds
+      two rows and nothing reads it yet.
 - [x] Format, worked example and validator — `documents/PROFILES.md`,
       `data/profiles/TEMPLATE.csv`, `scripts/06_check_profiles.py` (D-018)
-- [ ] Curate and sign off ONE pilot curve before doing the rest, to shake
-      out the format and the traps on a single compound.
+- [x] Curate and sign off ONE pilot curve before doing the rest, to shake
+      out the format and the traps on a single compound. **Done — three
+      stand**, and they are now at the contract paths rather than in
+      `PILOT_*.csv`: `data/profiles/profiles.csv` (midazolam, doxorubicin,
+      diclofenac, 35 points) and `data/profiles/endpoints.csv` (diclofenac
+      and doxorubicin, re-read from their source tables by
+      `scripts/27_verify_endpoints.py`). Checkers 06 and 07 pass with no
+      errors; the two warnings that remain are doxorubicin's T-3 first
+      point, which the checker says to keep, and midazolam's missing
+      subject count, which is real. Doxorubicin's 15-minute infusion turned
+      out to be STATED in the paper, not assumed — D-049's note on that is
+      wrong and D-062 corrects it. One thing is open in D-062: the
+      doxorubicin dose uses the pooled Table 1 means (1.796 mg/kg) where
+      Part A's own give 1.746, 2.9% lower, which moves a reported number.
       **Not phenacetin.** `example_phenacetin.csv` is a FORMAT example only:
       it was curated against v1, where phenacetin is a test compound, and
       under the adopted split it is a TRAINING compound, so putting it in
@@ -311,10 +410,90 @@ and plenty for one person.
       all 11 are in the adopted test split and carry a PMID. Midazolam has
       the only openly-licensed study. Check the route first: those counts
       cover any route and most clinical PK is oral (D-033, trap T-A)
+- [x] Point the endpoint checkers at the contract path — merged in #1 and
+      #2 (`cea5dff`, `bcd9da0`). `07_check_endpoints.py`,
+      `26_three_curves.py`, `27_verify_endpoints.py` and
+      `test_verify_endpoints.py` all read `PILOT_endpoints.csv` while
+      `endpoints.py` loads `data/profiles/endpoints.csv`, so the provenance
+      check and the loader were using different files — an error typed into
+      the contract path would have passed every check we have. Both files
+      hold the same two rows and differ only in float formatting, so no
+      reported number moves; 27 re-reads all four endpoints from their
+      source tables and matches. Same branch records D-056's and D-048's
+      sign-offs in CLAUDE.md §6, ARCHITECTURE.md and RESULTS.md, which all
+      still called `endpoints.csv` proposed.
+
+- [x] Point the three-curve study and the profiles figure at the contract
+      path, and retire the PILOT copies. Both halves are done and each was
+      verified by showing the output did not move, rather than by assuming
+      it could not.
+
+      **The study** — merged in #7. `26_three_curves.py` read its curves
+      from `PILOT_midazolam/doxorubicin/diclofenac.csv` rather than
+      `profiles.csv`, leaving open for curves the same split the item above
+      closed for endpoints. The earlier *blocked* note was wrong about the
+      cause: the baseline fits from the committed splits alone (852 rows
+      carrying `smiles` and both targets), so no raw download was needed.
+      `make baseline` reproduced the documented accuracy exactly — cl R²
+      0.336, VDss 0.503 (D-032) — and `comparison.csv` came out
+      byte-identical before and after the swap.
+
+      **The figure** — `12_make_profiles_figure.py` was the last reader of
+      the PILOT curve files, and its docstring still said *"`profiles.csv`
+      does not exist yet"*, which has been false since `8f09c3c`. It now
+      reads `profiles.csv`, keyed by InChIKey. Migrated in two steps so the
+      claim is checkable: the data swap alone left `fig2_profiles.png`
+      **byte-identical** to the committed one, and only the second step,
+      correcting the caption that called these PILOT files not yet in
+      `profiles.csv`, changed any pixel.
+
+      `tests/test_profiles_figure.py` globbed `PILOT_*.csv` to catch a
+      curve added to `data/` but not plotted. That guard pointed at the
+      wrong files: a curve could enter `profiles.csv` and the figure would
+      keep showing the old three without failing. It now compares the
+      plotted InChIKeys against `profiles.csv`, and was confirmed to fail
+      when a fourth curve is added there — checked, then reverted.
+
+      Still on disk and now read by nothing: `PILOT_midazolam.csv`,
+      `PILOT_doxorubicin.csv`, `PILOT_diclofenac.csv`,
+      `PILOT_endpoints.csv`. Deleting them is a separate call, since the
+      three curve files are the digitisation of record behind D-047, D-049
+      and D-054 — left for whoever owns that decision
+- [x] Correct the stale test counts in README, WORKFLOW, CLAUDE and
+      ARCHITECTURE — merged in #3 (`cd5704c`). The
+      suite is 275 tests across 33 files, 265 passing and 10 skipping on a
+      clean clone; the docs claimed 129, 217 and 274, and WORKFLOW told a
+      new member to expect "129 passed", so a correct fresh clone looked
+      broken. Historical counts in DECISIONS.md and the dated notes left
+      untouched
 - [x] Metrics — `fold_error`, `gmfe`, `within_fold`, `coverage`
 
 ## Integration · everyone, driven by the integration owner
 
+- [ ] **Every `make` target except `make test` fails on a clean clone.** The
+      Makefile runs the scripts as `python scripts/NN_x.py` with no
+      `PYTHONPATH`, and the package is never installed - there is no
+      `pip install -e .` and no `pyproject.toml`. So `make data`,
+      `make baseline`, `make results`, `make study`, `make frontend` and
+      `make pipeline` all stop at
+      `ModuleNotFoundError: No module named 'mol2pat'`. Only `make test`
+      works, and only because `pytest.ini` sets `pythonpath = src`.
+
+      This is the documented workflow not working as written: README's quick
+      start says `make data`, and the handover checklist's "P2 has run the
+      full pipeline alone, twice, from a clean clone" cannot be ticked while
+      it stands. The fix is one line - `PYTHONPATH=src` on the recipes, or a
+      `pyproject.toml` and an editable install, which would also fix running
+      a script by hand. Found 28 Dec by P4, who worked around it with
+      `PYTHONPATH=src` on every invocation.
+
+      **Also: `make baseline` fits the same model twice.** Both of its lines
+      resolve to `data/splits_scaffold_balanced` - the bare call defaults to
+      `SPLITS_OF_RECORD`, which IS that directory - so it writes
+      `baseline_rf_splits_scaffold_balanced.joblib`, then writes it again.
+      Harmless, and it doubles the runtime for nothing. If the intent was to
+      fit v1 and v2 side by side, the first line needs `data/splits`
+      spelled out
 - [x] `make pipeline` runs end to end on mock predictions
 - [x] Same, on real predictions from Track C, with residuals measured on
       `calib.csv` rather than fabricated (D-027)
@@ -369,13 +548,13 @@ and plenty for one person.
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
       the balanced split is adopted, v1 kept frozen (D-026). Decided by P1;
-      P2's sign-off is outstanding and recorded as such
+      P2 signed off on 22 Dec (`aa234c2`)
 - [ ] ~~D-020~~ superseded by the line above. Decide before
       any result is reported against them. Still cheap today
-- [ ] **D-048 — must `conformal.py` expose per-compound interval widths?**
+- [x] **D-048 — must `conformal.py` expose per-compound interval widths?**
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E
       interface, so both leads
-- [ ] **D-056 — may `endpoints.csv` join §6, and should the evaluation
+- [x] **D-056 — may `endpoints.csv` join §6, and should the evaluation
       prefer a reported endpoint over a digitised one?** Drafted as working
       code with 19 tests and read by nothing. Both leads

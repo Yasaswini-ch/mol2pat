@@ -33,13 +33,20 @@ def figure_module():
         sys.path.remove(str(ROOT / "scripts"))
 
 
-def test_every_listed_pilot_file_exists(figure_module):
-    for filename, _, _, _ in figure_module.PILOTS:
-        assert (ROOT / "data" / "profiles" / filename).exists(), filename
+def _curated() -> "set[str]":
+    import pandas as pd
+    frame = pd.read_csv(ROOT / "data" / "profiles" / "profiles.csv")
+    return set(frame["inchikey"].unique())
 
 
-def test_every_pilot_carries_a_source_and_a_caveat(figure_module):
-    for filename, name, source, caveat in figure_module.PILOTS:
+def test_every_listed_curve_is_in_profiles_csv(figure_module):
+    curated = _curated()
+    for key, name, _, _ in figure_module.CURVES:
+        assert key in curated, f"{name} ({key}) is not in profiles.csv"
+
+
+def test_every_curve_carries_a_source_and_a_caveat(figure_module):
+    for _key, name, source, caveat in figure_module.CURVES:
         assert "PMC" in source, f"{name} has no PMCID to check it against"
         assert caveat.strip(), f"{name} is shown without its limitation"
 
@@ -51,16 +58,20 @@ def test_the_linear_axis_caveat_is_on_diclofenac(figure_module):
     the two semi-log ones, which it is not.
     """
     caveats = {name: caveat
-               for _, name, _, caveat in figure_module.PILOTS}
+               for _, name, _, caveat in figure_module.CURVES}
     assert "Cmax only" in caveats["Diclofenac"]
     assert "D-054" in caveats["Diclofenac"]
     assert "semi-log" in caveats["Midazolam"]
     assert "semi-log" in caveats["Doxorubicin"]
 
 
-def test_the_pilots_listed_are_the_pilots_curated(figure_module):
-    """A pilot added to data/ but not here would be silently left out."""
-    on_disk = {p.name for p in (ROOT / "data" / "profiles").glob("PILOT_*.csv")}
-    on_disk -= {"PILOT_endpoints.csv"}          # endpoints are not a curve
-    listed = {filename for filename, _, _, _ in figure_module.PILOTS}
-    assert listed == on_disk, f"not plotted: {sorted(on_disk - listed)}"
+def test_the_curves_listed_are_the_curves_curated(figure_module):
+    """A curve added to profiles.csv but not here would be left out.
+
+    This is the test that makes the figure track the contract path. It
+    used to glob PILOT_*.csv, so a curve could enter profiles.csv and the
+    figure would keep showing the old three without failing.
+    """
+    curated = _curated()
+    listed = {key for key, _, _, _ in figure_module.CURVES}
+    assert listed == curated, f"not plotted: {sorted(curated - listed)}"
