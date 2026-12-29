@@ -219,7 +219,7 @@ why(t) + '</div>';
      * checkout, before anyone has fetched the artwork. */
     var FIGURE = { w: 310, h: 414 };
     var art = svgEl('image', {
-      href: 'img/body.webp',
+      href: 'img/body-run.webp',
       x: CENTRE[0] - FIGURE.w / 2,
       y: CENTRE[1] - FIGURE.h / 2,
       width: FIGURE.w,
@@ -385,6 +385,213 @@ why(t) + '</div>';
     }
   })();
 
+  /* ---- the run, played forward ------------------------------------- */
+
+  (function runner() {
+    if (!$('run-stage') || !window.Sim) return;
+
+    var DOSE = B.provenance.dose_mg_per_kg;
+
+    /* The body is the supplied illustration, tinted through a mask cut to
+     * its shell alone. The organs keep their own colour: they are
+     * landmarks, and this project predicts nothing about any one tissue.
+     * The tint multiplies, so a near-white colour leaves the artwork
+     * untouched and a deep one carries it the whole way. */
+    var tintEl = $('run-tint');
+    var body = {
+      tint: function (colour) { tintEl.style.backgroundColor = colour; }
+    };
+    var by = {};
+    B.compounds.forEach(function (c) { by[c.inchikey] = c; });
+    /* The rack, because those are the compounds with a name worth showing. */
+    var queue = B.rack.map(function (k) { return by[k]; })
+      .filter(function (c) { return c && c.cl_pred_log10 != null; });
+    if (!queue.length) return;
+
+    $('run-total').textContent = queue.length;
+
+    var at = 0, current = null, player = null;
+
+    function load(index) {
+      at = (index + queue.length) % queue.length;
+      current = queue[at];
+      var cl = Math.pow(10, current.cl_pred_log10);
+      var v = Math.pow(10, current.vd_pred_log10);
+      var half = PK.halfLife(cl, v);
+      /* Three half-lives: by then 87.5% is gone and the shape is told. */
+      var tMax = Math.max(2, Math.min(72, half * 3));
+
+      current.cl = cl;
+      current.v = v;
+      current.peak = DOSE / v * 1000;
+      current.tMax = tMax;
+      current.floor = PK.concentration(cl, v, DOSE, tMax);
+      current.half = half;
+
+      $('run-name').textContent = current.name || 'unnamed';
+      /* The page is called molecule to patient; the molecule belongs on
+       * screen while its curve runs. These are the embedded conformers,
+       * the same geometry RDKit produced for the rack. */
+      var geometry = B.conformers[current.inchikey];
+      var slot = $('run-molecule');
+      if (slot) {
+        while (slot.firstChild) slot.removeChild(slot.firstChild);
+        if (geometry) {
+          window.Mol3D.molecule(slot, geometry, {});
+        }
+      }
+      $('run-index').textContent = at + 1;
+      $('run-half').textContent = sig(half, 2);
+      $('run-auc').textContent = Math.round(current.auc_pred).toLocaleString();
+      var q = B.quantiles_90.cl;
+      $('run-interval').textContent =
+        Math.round(current.auc_pred / Math.pow(10, q)).toLocaleString() + ' to ' +
+        Math.round(current.auc_pred * Math.pow(10, q)).toLocaleString();
+
+      if (player) player.pause();
+      player = window.Sim.run({
+        tMax: tMax,
+        /* Fast enough that a reader sees the whole arc without waiting,
+         * slow enough to read the clock. */
+        speed: tMax / 11,
+        onTick: paint,
+        onEnd: function () {
+          $('run-play').textContent = 'Replay';
+          /* The next compound, so leaving it running shows the pipeline
+           * doing this over and over rather than once. */
+          window.setTimeout(function () {
+            if (!document.hidden && autoplay) { load(at + 1); player.play(); }
+          }, 1100);
+        },
+        onPlay: function () { $('run-play').textContent = 'Pause'; },
+        onPause: function () { $('run-play').textContent = 'Play'; }
+      });
+      paint(0);
+    }
+
+    var autoplay = false;
+
+    function paint(t) {
+      var c = PK.concentration(current.cl, current.v, DOSE, t);
+      var fraction = window.Sim.fractionOf(c, current.peak, current.floor);
+      body.tint(window.Sim.shade(fraction), fraction > 0.55 ? '#1F5BA8' : '#9BBAD2');
+
+      $('run-clock').textContent = t.toFixed(1);
+      $('run-conc').textContent = c >= 1000
+        ? Math.round(c).toLocaleString()
+        : sig(c, 3);
+      /* Cleared is AUC to now over AUC to infinity, which for one
+       * compartment is simply 1 - e^(-kt): the fraction of the dose the
+       * body has finished with. */
+      var k = current.cl / current.v;
+      $('run-cleared').textContent = Math.round((1 - Math.exp(-k * t)) * 100);
+
+      $('run-scrub').value = Math.round(t / current.tMax * 1000);
+      trace(t);
+    }
+
+    var curve = $('run-curve');
+    function trace(t) {
+      while (curve.firstChild) curve.removeChild(curve.firstChild);
+      var pad = { l: 62, r: 22, t: 20, b: 52 };
+      var x0 = pad.l, x1 = 880 - pad.r, y0 = pad.t, y1 = 400 - pad.b;
+      /* Frame to the run, not to a fixed three decades: over three
+       * half-lives the curve falls by about 0.9 of a decade, and a fixed
+       * window left most of the panel empty. */
+      var ends = PK.concentration(current.cl, current.v, DOSE, current.tMax);
+      var top = Math.log10(current.peak) + 0.08;
+      var floor = Math.min(Math.log10(ends) - 0.14, top - 0.6);
+      var X = function (v) { return x0 + v / current.tMax * (x1 - x0); };
+      var Y = function (v) {
+        return y1 - (Math.max(floor, Math.log10(v)) - floor) / (top - floor) * (y1 - y0);
+      };
+
+      /* Whole decades alone leave one line on a panel framed to a single
+       * half-life's fall, so step 1-2-5 within each decade: the standard
+       * log minor tick, and enough of them to read a level off. */
+      var levels = [];
+      for (var e = Math.floor(floor); e <= Math.ceil(top); e++) {
+        [1, 2, 5].forEach(function (m) {
+          var value = m * Math.pow(10, e);
+          var at = Math.log10(value);
+          if (at >= floor && at <= top) levels.push(value);
+        });
+      }
+      levels.forEach(function (value) {
+        curve.appendChild(svgEl('line', {
+          x1: x0, x2: x1, y1: Y(value), y2: Y(value),
+          stroke: '#E4ECF3', 'stroke-width': 1
+        }));
+        curve.appendChild(svgEl('text', {
+          x: x0 - 10, y: Y(value) + 4, 'text-anchor': 'end', class: 'tick'
+        }, value >= 1000 ? (value / 1000) + 'k' : String(value)));
+      });
+      /* Round hour ticks, so the axis is readable without the clock. */
+      var raw = current.tMax / 5;
+      var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      var step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag; })
+        .filter(function (c) { return c >= raw; })[0] || mag * 10;
+      for (var h = 0; h <= current.tMax + 1e-9; h += step) {
+        curve.appendChild(svgEl('text', {
+          x: X(h), y: y1 + 24, 'text-anchor': 'middle', class: 'tick'
+        }, String(Math.round(h * 100) / 100)));
+      }
+      curve.appendChild(svgEl('text', {
+        x: (x0 + x1) / 2, y: 388, 'text-anchor': 'middle', class: 'axis-title'
+      }, 'hours after dose'));
+
+      /* The whole curve, faint: where the run is going. */
+      var whole = [], sofar = [];
+      for (var i = 0; i <= 150; i++) {
+        var time = current.tMax * i / 150;
+        var value = PK.concentration(current.cl, current.v, DOSE, time);
+        whole.push([X(time), Y(value)]);
+        if (time <= t) sofar.push([X(time), Y(value)]);
+      }
+      function d(points) {
+        return points.map(function (p, i) {
+          return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+        }).join(' ');
+      }
+      curve.appendChild(svgEl('path', {
+        d: d(whole), fill: 'none', stroke: '#C9D8E4', 'stroke-width': 1.5
+      }));
+      if (sofar.length > 1) {
+        curve.appendChild(svgEl('path', {
+          d: d(sofar), fill: 'none', stroke: '#3B7DD8', 'stroke-width': 2.4,
+          'stroke-linecap': 'round'
+        }));
+      }
+      var now = PK.concentration(current.cl, current.v, DOSE, t);
+      curve.appendChild(svgEl('line', {
+        x1: X(t), x2: X(t), y1: y0, y2: y1,
+        stroke: '#3B7DD8', 'stroke-width': 1, 'stroke-dasharray': '3 3',
+        opacity: 0.5
+      }));
+      curve.appendChild(svgEl('circle', {
+        cx: X(t), cy: Y(now), r: 5, fill: '#3B7DD8',
+        stroke: '#FFFFFF', 'stroke-width': 2
+      }));
+    }
+
+    $('run-play').addEventListener('click', function () {
+      autoplay = true;
+      if (player.state.playing) player.pause(); else player.play();
+    });
+    $('run-next').addEventListener('click', function () {
+      var wasPlaying = player.state.playing;
+      load(at + 1);
+      if (wasPlaying) player.play();
+    });
+    $('run-scrub').addEventListener('input', function () {
+      autoplay = false;
+      player.pause();
+      player.seek(this.value / 1000 * current.tMax);
+    });
+
+    load(0);
+  })();
+
   /* ---- the three measured curves ------------------------------------ */
 
   (function curves() {
@@ -407,8 +614,12 @@ why(t) + '</div>';
 
       card.innerHTML =
         '<header class="curve-head">' +
+        '<svg class="curve-mol" viewBox="0 0 92 64" role="img" aria-label="' +
+        c.name + ', skeletal structure"></svg>' +
+        '<div class="curve-head-text">' +
         '<h3>' + c.name + '</h3>' +
         '<span class="curve-dose">' + c.dose_mg_kg + ' mg/kg &middot; ' + route + '</span>' +
+        '</div>' +
         '</header>' +
         '<svg class="curve-plot" viewBox="0 0 360 230" role="img" aria-label="' +
         c.name + ': predicted curve against measured points"></svg>' +
@@ -435,6 +646,8 @@ why(t) + '</div>';
           : '');
 
       grid.appendChild(card);
+      window.Mol3D.sketch(card.querySelector('.curve-mol'),
+        B.conformers[c.inchikey], { weight: 1.0, dot: 2.0 });
 
       Charts.measuredCurve(card.querySelector('.curve-plot'), {
         measured: zip(c.times, c.conc),
@@ -676,7 +889,7 @@ why(t) + '</div>';
     var tip = sceneTip();
 
     if (index === 0) {
-      window.Mol3D.molecule(svg, B.conformers[selected], { spin: 0.004 });
+      window.Mol3D.molecule(svg, B.conformers[selected], {});
       return;
     }
     if (index === 1) {
@@ -874,10 +1087,15 @@ why(t) + '</div>';
       button.type = 'button';
       button.className = 'chip';
       button.innerHTML =
+        '<svg class="chip-mol" viewBox="0 0 64 44" aria-hidden="true"></svg>' +
         '<span class="chip-name">' + (c.name || key.slice(0, 8)) + '</span>' +
         '<span class="chip-note">' + (c.covered_auc ? 'inside' : 'outside') + '</span>';
       button.addEventListener('click', function () { choose(key); });
       rack.appendChild(button);
+      /* Still, not spinning: fourteen live viewers would be fourteen
+       * animation loops for a strip the eye only scans. */
+      window.Mol3D.sketch(button.querySelector('.chip-mol'),
+        B.conformers[key], { weight: 0.9, dot: 1.7 });
     });
 
     choose(selected);
@@ -893,6 +1111,54 @@ why(t) + '</div>';
         window.__stage() === 3)) {
       drawScene(window.__stage());
     }
+  }
+
+
+  /* The structure card. It used to be a caption over a mostly empty square,
+   * which left the one element on the bench a chemist could actually check
+   * looking like an afterthought.
+   *
+   * The composition is counted off the conformer itself. These geometries
+   * carry heavy atoms only - RDKit's hydrogens are implicit - so the card
+   * says "heavy atoms" and never prints a formula it would have to invent
+   * the hydrogens for.
+   */
+  function molCard(c) {
+    var geometry = B.conformers[c.inchikey];
+    if (!geometry) {
+      return '<div class="mol-card"><span class="mol-kicker">structure</span>' +
+        '<p class="mol-none">No 3D geometry could be embedded for this compound.</p></div>';
+    }
+
+    var counts = {};
+    geometry.atoms.forEach(function (a) {
+      counts[a.el] = (counts[a.el] || 0) + 1;
+    });
+    var order = Object.keys(counts).sort(function (a, b) {
+      if (a === 'C') return -1;
+      if (b === 'C') return 1;
+      return counts[b] - counts[a] || a.localeCompare(b);
+    });
+    var chips = order.map(function (el) {
+      var spec = window.Mol3D.ELEMENT[el] || { fill: '#8A9BAD' };
+      return '<span class="el"><i style="background:' + spec.fill + '"></i>' +
+        el + '<b>' + counts[el] + '</b></span>';
+    }).join('');
+
+    return '<div class="mol-card">' +
+      '<header class="mol-head">' +
+      '<span class="mol-kicker">structure</span>' +
+      '<span class="mol-drag">drag to rotate</span>' +
+      '</header>' +
+      '<svg id="mol" viewBox="0 0 250 160" role="img" aria-label="' +
+      (c.name || 'This compound') + ' in three dimensions"></svg>' +
+      '<div class="mol-comp">' + chips +
+      '<span class="el is-bond">' + geometry.bonds.length + ' bonds</span>' +
+      '</div>' +
+      '<p class="mol-foot">' + geometry.atoms.length +
+      ' heavy atoms, hydrogens implicit. Embedded with ETKDG and relaxed ' +
+      'with MMFF &mdash; one plausible conformer, not the bound pose.</p>' +
+      '</div>';
   }
 
   function renderBench() {
@@ -927,8 +1193,7 @@ why(t) + '</div>';
       tile('ensemble spread', sig(c.spread_cl, 2), 'log10',
         'the model\'s own disagreement on clearance')
     ].join('') +
-      '<div class="mol-card"><span class="mono small muted">3D conformer · drag to rotate</span>' +
-      '<svg id="mol" viewBox="0 0 230 210" role="img" aria-label="Three-dimensional structure"></svg></div>';
+      molCard(c);
 
     window.Mol3D.molecule($('mol'), B.conformers[selected], {});
 

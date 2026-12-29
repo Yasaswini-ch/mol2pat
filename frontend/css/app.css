@@ -473,8 +473,53 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   background: var(--surface);
   border: 1px solid var(--hair);
   border-radius: 14px;
-  padding: 12px 12px 6px;
+  padding: 12px 12px 10px;
 }
+.mol-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.mol-kicker {
+  font: 400 0.62rem/1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.mol-drag { font: 400 0.62rem/1 var(--mono); color: var(--faint); }
+/* The composition, counted off the geometry: the one row on this card that
+ * differs visibly from compound to compound. */
+.mol-comp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hair-2);
+}
+.mol-comp .el {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 0.66rem/1 var(--mono);
+  color: var(--muted);
+}
+.mol-comp .el i {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.mol-comp .el b { font-weight: 600; color: var(--ink); }
+.mol-comp .el.is-bond { color: var(--faint); margin-left: auto; }
+.mol-foot {
+  margin-top: 7px;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--faint);
+}
+.mol-none { margin-top: 6px; font-size: 0.72rem; color: var(--faint); }
 .mol-card svg { width: 100%; height: auto; display: block; cursor: grab; }
 .mol-card svg.is-dragging { cursor: grabbing; }
 .mol-label { fill: #FFFFFF; font-family: var(--mono); font-weight: 500; }
@@ -535,10 +580,22 @@ code { font: 400 0.88em/1 var(--mono); color: var(--deep); }
   text-align: left;
   font: inherit;
   display: grid; gap: 2px;
+  width: 112px;
 }
+.chip-mol {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-bottom: 2px;
+  opacity: 0.85;
+}
+.chip.is-on .chip-mol { opacity: 1; }
 .chip:hover { border-color: var(--accent); }
 .chip.is-on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.chip-name { font-size: 0.86rem; font-weight: 500; white-space: nowrap; }
+.chip-name {
+  font-size: 0.8rem; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .chip-note {
   font: 400 0.64rem/1 var(--mono);
   letter-spacing: 0.1em;
@@ -667,10 +724,20 @@ table.data td {
 }
 .curve-head {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   margin-bottom: 10px;
+}
+.curve-mol {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 64px;
+  display: block;
+}
+.curve-head-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
 }
 .curve-head h3 { font-size: 1.05rem; font-weight: 600; }
 .curve-dose {
@@ -762,3 +829,140 @@ table.data td {
 @media (max-width: 900px) {
   .curve-grid { grid-template-columns: 1fr; }
 }
+
+/* ---- the run, played forward --------------------------------------- */
+
+.run-grid {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 30px;
+  align-items: start;
+}
+.run-body {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  padding: 10px 16px 16px;
+}
+.run-body svg { width: 100%; height: auto; display: block; }
+.run-body figcaption {
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--muted);
+  padding-top: 13px;
+  border-top: 1px solid var(--hair-2);
+}
+.run-body figcaption b { color: var(--ink); font-weight: 500; }
+
+.run-panel {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  padding: 20px 22px;
+}
+.run-readouts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.run-readouts dt {
+  font: 400 0.6rem/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  margin-bottom: 5px;
+}
+.run-readouts dd {
+  font-size: 1.12rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+#run-curve { width: 100%; height: auto; display: block; }
+
+.run-transport {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 12px;
+}
+.run-btn {
+  font: 500 0.8rem/1 var(--sans);
+  padding: 10px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--hair);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, background 0.15s;
+}
+.run-btn:hover { border-color: var(--accent); }
+.run-btn.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  min-width: 78px;
+}
+.run-btn.is-primary:hover { background: var(--deep); border-color: var(--deep); }
+
+#run-scrub {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-width: 0;
+}
+.run-tally {
+  font-size: 0.78rem;
+  color: var(--muted);
+  padding-top: 12px;
+  border-top: 1px solid var(--hair-2);
+}
+.run-tally b { color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .run-grid { grid-template-columns: 1fr; }
+  .run-readouts { grid-template-columns: repeat(2, 1fr); }
+  .run-transport { flex-wrap: wrap; }
+  #run-scrub { order: 3; flex-basis: 100%; }
+}
+
+/* The run stage: the illustration, with a tint layer masked to the body's
+ * shell so concentration colours the body and nothing else. Multiply means
+ * a near-white tint is a no-op and the artwork shows through unchanged. */
+.run-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 864 / 1152;
+}
+.run-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.run-tint {
+  position: absolute;
+  inset: 0;
+  background-color: #FFFFFF;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  -webkit-mask-image: url(../img/body-run-mask.png);
+  mask-image: url(../img/body-run-mask.png);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition: background-color 0.12s linear;
+}
+
+.run-mol { position: relative; }
+#run-molecule {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  display: block;
+  margin-top: 8px;
+  cursor: grab;
+}
+#run-molecule:active { cursor: grabbing; }

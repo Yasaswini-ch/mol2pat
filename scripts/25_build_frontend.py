@@ -373,6 +373,7 @@ def measured_curves(splits: Path, model: Path, quantiles: dict) -> list[dict]:
         half = quantiles["cl"]
         out.append({
             "inchikey": key,
+            "smiles": str(test.loc[key, "smiles"]),
             "name": name,
             "dose_mg_kg": _round(dose),
             "infusion_min": _round(infusion),
@@ -562,12 +563,25 @@ def main() -> int:
     bundle["compounds"] = rows
     bundle["rack"] = choose_rack(rows)
 
+    # Every compound the page NAMES gets a structure: the rack it steps
+    # through, and the three measured curves. A card carrying a name and no
+    # molecule is the one thing a reader cannot check against the claim.
     by_key = {r["inchikey"]: r for r in rows}
+    wanted = list(bundle["rack"])
+    smiles_of = {k: by_key[k]["smiles"] for k in bundle["rack"]}
+    names_of = {k: by_key[k]["name"] for k in bundle["rack"]}
+    for curve in bundle["curves"]:
+        key = curve["inchikey"]
+        if key not in smiles_of:
+            wanted.append(key)
+            smiles_of[key] = curve["smiles"]
+            names_of[key] = curve["name"]
+
     failed = []
-    for key in bundle["rack"]:
-        geometry = conformer(by_key[key]["smiles"])
+    for key in wanted:
+        geometry = conformer(smiles_of[key])
         if geometry is None:
-            failed.append(by_key[key]["name"])
+            failed.append(names_of[key])
             continue
         bundle["conformers"][key] = geometry
     if failed:

@@ -185,12 +185,25 @@
 
     var skins = parts.map(function () {
       var node = el('path', {
+        class: 'human-skin',
         fill: SKIN, stroke: EDGE, 'stroke-width': 1.1,
         'stroke-linejoin': 'round', opacity: 0.85
       });
       group.appendChild(node);
       return node;
     });
+
+    /* The simulation shades the whole shell one colour, because that is
+     * exactly what one compartment means: the drug is assumed to mix
+     * instantly and evenly, so there is no "more here than there" to draw.
+     * The organs keep their own colour - they are landmarks, not a claim
+     * about where the drug went. */
+    function tint(fill, edge) {
+      skins.forEach(function (node) {
+        node.setAttribute('fill', fill || SKIN);
+        node.setAttribute('stroke', edge || EDGE);
+      });
+    }
 
     var organGroup = el('g', { class: 'human-organs' });
     group.appendChild(organGroup);
@@ -328,8 +341,12 @@
       global.requestAnimationFrame(tick);
     }
 
-    return { state: state, draw: draw, group: group };
+    return { state: state, draw: draw, group: group, tint: tint };
   }
 
-  global.Human3D = { figure: figure, ORGANS: ORGANS };
+  /* The landmark data is shared with the WebGL body in body3d.js, so the
+   * two renderings cannot drift into different anatomy. */
+  global.Human3D = {
+    figure: figure, ORGANS: ORGANS, TORSO: TORSO, ARM: ARM, LEG: LEG
+  };
 })(window);

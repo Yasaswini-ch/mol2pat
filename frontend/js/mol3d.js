@@ -128,6 +128,81 @@
 
   /* ---- ball and stick ---------------------------------------------- */
 
+
+  /* Turn a molecule to face the viewer before drawing it.
+   *
+   * These conformers are centred on the origin but arbitrarily oriented, so
+   * framing them by their 3D radius means a long flat molecule pointing
+   * away from the camera is drawn at a fifth of its panel - measured at 20%
+   * of the width for Carvedilol - while a compact one fills it. The scale
+   * was honest and the result was unreadable.
+   *
+   * So: longest atom-to-atom axis across the screen, the widest direction
+   * perpendicular to it up the screen, and the thinnest left pointing at
+   * the viewer. Spin is about the vertical axis, which can only swap the
+   * horizontal axis with the thinnest one, so the drawing never grows out
+   * of its box. No eigensolver: with at most fifty atoms the furthest pair
+   * is quicker to find directly, and it is the axis a chemist would pick.
+   */
+  function orient(atoms) {
+    var n = atoms.length;
+    if (n < 3) return atoms.map(function (a) { return { el: a.el, x: a.x, y: a.y, z: a.z }; });
+
+    var i, j, best = -1, pi = 0, pj = 0, d;
+    for (i = 0; i < n; i++) {
+      for (j = i + 1; j < n; j++) {
+        d = (atoms[i].x - atoms[j].x) * (atoms[i].x - atoms[j].x) +
+            (atoms[i].y - atoms[j].y) * (atoms[i].y - atoms[j].y) +
+            (atoms[i].z - atoms[j].z) * (atoms[i].z - atoms[j].z);
+        if (d > best) { best = d; pi = i; pj = j; }
+      }
+    }
+    var u = norm([atoms[pj].x - atoms[pi].x,
+                  atoms[pj].y - atoms[pi].y,
+                  atoms[pj].z - atoms[pi].z]);
+    if (!u) return atoms.map(function (a) { return { el: a.el, x: a.x, y: a.y, z: a.z }; });
+
+    /* The atom furthest off that axis fixes the second direction. */
+    var far = -1, v = null;
+    atoms.forEach(function (a) {
+      var p = [a.x, a.y, a.z];
+      var along = p[0] * u[0] + p[1] * u[1] + p[2] * u[2];
+      var perp = [p[0] - along * u[0], p[1] - along * u[1], p[2] - along * u[2]];
+      var len = perp[0] * perp[0] + perp[1] * perp[1] + perp[2] * perp[2];
+      if (len > far) { far = len; v = perp; }
+    });
+    v = norm(v);
+    if (!v) return atoms.map(function (a) { return { el: a.el, x: a.x, y: a.y, z: a.z }; });
+    var w = [u[1] * v[2] - u[2] * v[1],
+             u[2] * v[0] - u[0] * v[2],
+             u[0] * v[1] - u[1] * v[0]];
+
+    return atoms.map(function (a) {
+      return {
+        el: a.el,
+        x: a.x * u[0] + a.y * u[1] + a.z * u[2],
+        y: a.x * v[0] + a.y * v[1] + a.z * v[2],
+        z: a.x * w[0] + a.y * w[1] + a.z * w[2]
+      };
+    });
+  }
+
+  function norm(v) {
+    var m = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    if (!(m > 1e-9)) return null;
+    return [v[0] / m, v[1] / m, v[2] / m];
+  }
+
+  /* Half-extents along each screen axis, for framing. */
+  function halfExtents(atoms) {
+    var ax = 1e-6, ay = 1e-6;
+    atoms.forEach(function (a) {
+      ax = Math.max(ax, Math.abs(a.x));
+      ay = Math.max(ay, Math.abs(a.y));
+    });
+    return [ax, ay];
+  }
+
   function molecule(svg, geometry, options) {
     if (!svg) return;
     clear(svg);
@@ -141,19 +216,30 @@
 
     var box = svg.viewBox.baseVal;
     var cx = box.width / 2, cy = box.height / 2;
-    var atoms = geometry.atoms;
+    var atoms = orient(geometry.atoms);
     var bonds = geometry.bonds || [];
 
-    /* Frame the molecule from its own extent, so a big steroid and a small
-     * amine both fill the panel rather than one of them vanishing. */
+    /* Frame against both screen axes, so a long molecule and a squat one
+     * each fill their panel. The margin leaves room for the atom radii,
+     * which are drawn outside this extent. */
+    var half = halfExtents(atoms);
+    var k = Math.min(box.width / (2 * half[0]), box.height / (2 * half[1])) * 0.80;
     var extent = 1e-6;
     atoms.forEach(function (a) {
       extent = Math.max(extent, Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z));
     });
-    var k = (Math.min(box.width, box.height) * 0.42) / extent;
     var camera = extent * 4.0;
 
-    var bondGroup = el('g', { class: 'mol-bonds' });
+    /* The bonds need a stroke COLOUR here, not only a width: SVG defaults
+     * stroke to none, and nothing in the stylesheet supplied one, so every
+     * bond in this viewer was drawn invisibly and the molecule read as a
+     * loose cloud of dots. */
+    var bondGroup = el('g', {
+      class: 'mol-bonds',
+      stroke: '#6C7F92',
+      'stroke-linecap': 'round',
+      fill: 'none'
+    });
     var atomGroup = el('g', { class: 'mol-atoms' });
     svg.appendChild(bondGroup);
     svg.appendChild(atomGroup);
@@ -239,7 +325,15 @@
       sortByDepth(atomGroup);
     }
 
-    return controller(svg, draw, options.spin === undefined ? 0.0032 : options.spin);
+    /* Still by default, and draggable.
+     *
+     * An idle yaw spin turns the long axis away from the camera, so a flat
+     * elongated molecule - which most drugs are - collapses to a cluster of
+     * dots for half of every revolution, however well it was framed to
+     * begin with. orient() picks the one view that shows the molecule
+     * broadside; spinning throws that away. Drag still reaches every angle,
+     * and the card says so. */
+    return controller(svg, draw, options.spin === undefined ? 0 : options.spin);
   }
 
   function sortByDepth(parent) {
@@ -302,5 +396,76 @@
     return controller(svg, draw, options.spin === undefined ? 0.0022 : options.spin);
   }
 
-  global.Mol3D = { molecule: molecule, cloud: cloud, ELEMENT: ELEMENT };
+
+  /* A still, thumbnail-sized skeleton: bonds as hairlines, heteroatoms as
+   * small coloured dots, carbon left bare as a chemist draws it. No letters
+   * - at this size they would be illegible noise - and no animation, so a
+   * rack of fourteen costs fourteen draws and not fourteen rAF loops.
+   *
+   * This exists so a compound card carries the compound. A name alone makes
+   * every card look like every other card, and the structure is the one
+   * thing on the page a chemist can check at a glance.
+   */
+  function sketch(svg, geometry, options) {
+    if (!svg) return;
+    clear(svg);
+    if (!geometry || !geometry.atoms || !geometry.atoms.length) return;
+    options = options || {};
+
+    var box = svg.viewBox.baseVal;
+    var cx = box.width / 2, cy = box.height / 2;
+    var atoms = orient(geometry.atoms);
+    var bonds = geometry.bonds || [];
+    var yaw = options.yaw === undefined ? 0.5 : options.yaw;
+    var pitch = options.pitch === undefined ? -0.25 : options.pitch;
+    var cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    var cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+
+    var points = atoms.map(function (a) {
+      var x = a.x * cosY - a.z * sinY;
+      var z = a.x * sinY + a.z * cosY;
+      var y = a.y * cosP - z * sinP;
+      return { x: x, y: y, el: a.el };
+    });
+
+    /* Frame from the projected extent on each axis, so a long molecule and
+     * a compact one both fill the thumbnail. */
+    var sx = 1e-6, sy = 1e-6;
+    points.forEach(function (p) {
+      sx = Math.max(sx, Math.abs(p.x));
+      sy = Math.max(sy, Math.abs(p.y));
+    });
+    var k = Math.min(box.width / (2 * sx), box.height / (2 * sy)) * 0.88;
+    var at = function (p) { return [cx + p.x * k, cy - p.y * k]; };
+
+    var bondGroup = el('g', {
+      stroke: options.ink || '#8CA3B8',
+      'stroke-width': options.weight || 1.1,
+      'stroke-linecap': 'round',
+      fill: 'none'
+    });
+    bonds.forEach(function (b) {
+      var p = at(points[b[0]]), q = at(points[b[1]]);
+      bondGroup.appendChild(el('line', {
+        x1: p[0].toFixed(2), y1: p[1].toFixed(2),
+        x2: q[0].toFixed(2), y2: q[1].toFixed(2)
+      }));
+    });
+    svg.appendChild(bondGroup);
+
+    var dots = el('g', {});
+    points.forEach(function (p) {
+      if (p.el === 'C') return;
+      var spec = ELEMENT[p.el] || UNKNOWN;
+      var xy = at(p);
+      dots.appendChild(el('circle', {
+        cx: xy[0].toFixed(2), cy: xy[1].toFixed(2),
+        r: options.dot || 2.1,
+        fill: spec.fill
+      }));
+    });
+    svg.appendChild(dots);
+  }
+
+  global.Mol3D = { molecule: molecule, cloud: cloud, sketch: sketch, ELEMENT: ELEMENT };
 })(window);

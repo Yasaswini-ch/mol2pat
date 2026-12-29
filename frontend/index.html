@@ -19,6 +19,7 @@
     <nav class="tabs" aria-label="Sections">
       <a href="#method">Method</a>
       <a href="#bench">Bench</a>
+      <a href="#run">Run it</a>
       <a href="#curves">Curves</a>
       <a href="#evidence">Evidence</a>
       <a href="#limits">Limits</a>
@@ -128,6 +129,54 @@
 
       <div class="carousel" role="group" aria-label="Choose a compound">
         <div class="track" id="rack"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="run" class="run">
+    <div class="section-head">
+      <span class="pill">the run, played</span>
+      <h2>One dose, one body, <em>three half-lives</em></h2>
+      <p>The curve above is a finished object. This is the same arithmetic played forward: a dose enters, the body shades as concentration rises, and clearance takes it away again. Press play, drag the clock, or let it work through the rack one compound at a time. Each run covers three half-lives, so it ends with about seven eighths of the dose cleared &mdash; however long that takes for the compound on screen.</p>
+    </div>
+
+    <div class="run-grid">
+      <figure class="run-body">
+        <div id="run-stage" class="run-stage" role="img" aria-label="An anatomical figure shading with blood concentration as time runs">
+          <img src="img/body-run.webp" alt="" class="run-art">
+          <div id="run-tint" class="run-tint"></div>
+        </div>
+        <figcaption>
+          <b>One compartment.</b> The whole body shades as a single colour because that is what the model assumes &mdash; the drug mixes instantly and evenly. Nothing here predicts which organ it reaches; the model has only two numbers, and neither is about a place.
+        </figcaption>
+      </figure>
+
+      <div class="run-panel">
+        <div class="run-readouts">
+          <div class="run-mol">
+            <dt>compound</dt>
+            <dd id="run-name">&mdash;</dd>
+            <svg id="run-molecule" viewBox="0 0 230 140" role="img" aria-label="The molecule being run, in three dimensions"></svg>
+          </div>
+          <div><dt>time</dt><dd><span id="run-clock">0.0</span> h</dd></div>
+          <div><dt>in the blood</dt><dd><span id="run-conc">&mdash;</span> ng/mL</dd></div>
+          <div><dt>cleared so far</dt><dd><span id="run-cleared">0</span>%</dd></div>
+        </div>
+
+        <svg id="run-curve" viewBox="0 0 880 400" role="img" aria-label="The concentration curve, traced as time runs"></svg>
+
+        <div class="run-transport">
+          <button type="button" id="run-play" class="run-btn is-primary">Play</button>
+          <input type="range" id="run-scrub" min="0" max="1000" value="0" aria-label="Scrub through time">
+          <button type="button" id="run-next" class="run-btn">Next compound</button>
+        </div>
+
+        <p class="run-tally">
+          Run <b id="run-index">1</b> of <b id="run-total">14</b> &middot;
+          half-life <b id="run-half">&mdash;</b> h &middot;
+          total exposure <b id="run-auc">&mdash;</b> ng&middot;h/mL,
+          90% interval <b id="run-interval">&mdash;</b>
+        </p>
       </div>
     </div>
   </section>
@@ -260,6 +309,7 @@
 <script src="js/charts.js"></script>
 <script src="js/mol3d.js"></script>
 <script src="js/human3d.js"></script>
+  <script src="js/sim.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
