@@ -333,7 +333,8 @@ and plenty for one person.
       curves as a sanity check (what `studies/three_curves/STUDY.md` already
       does), or to find curves outside open-access PMC, which is a different
       and larger piece of work. Decide which, and say so in the paper.
-      **Both leads**
+      **Both leads** — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 2, and
+      [D-017-NOTE.md](documents/notes/D-017-NOTE.md) for the arithmetic
 
       **Prepared for you, 28 Dec — [documents/notes/D-017-NOTE.md](documents/notes/D-017-NOTE.md).**
       P4 cannot settle this one, so the note does the arithmetic instead and
@@ -570,7 +571,10 @@ and plenty for one person.
 - [ ] **Decide which endpoints we report at all.** Past ~8 h both routes go
       vacuous, so late `C(t)` is not reportable at this accuracy (D-028).
       AUC and early `C(t)` are. Affects the paper and what the Stage 3 agent
-      may rank on. **Both leads**
+      may rank on. **Both leads** — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 3. Left
+      unanswered this defaults to reporting late `C(t)` at an accuracy D-028
+      already measured as vacuous, which is the one default here that could
+      cost a reviewer's confidence
 - [x] Report constant-width vs normalised conformal side by side (trap T-6)
       — `studies/adaptive_intervals/`. Same marginal guarantee, so the
       result is about WIDTH: the ensemble spread ranks difficulty correctly
@@ -585,7 +589,10 @@ and plenty for one person.
       compounds. Read as evidence D-026 worked. D-030
 - [ ] Consider an applicability domain built on ensemble spread rather than
       structural similarity, now that only the first has signal (D-030).
-      **Both leads** — it changes what the Stage 3 agent declines on
+      **Both leads** — it changes what the Stage 3 agent declines on.
+      [The note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 4. Unanswered this defaults to no domain at
+      all, which beats a Tanimoto one — D-030 measured that flagging the
+      wrong compounds — so the only cost is leaving the spread's +0.31 unused
 
 ---
 
@@ -662,6 +669,22 @@ and plenty for one person.
       Today it exposes one scalar for all compounds, and the agent
       consequently declines 183 of 183. Changes the Track C to Track E
       interface, so both leads
+- [ ] **D-057 — sign off the §6 surface the selective agent needs.**
+      **Additive only, no existing signature changed**:
+      `conformal.normalised_halfwidth()`, `agent.calibrate_max_width()`,
+      `agent.selective_summary()`, `scripts/24_agent_discrimination.py`.
+      The follow-on to the D-048 P2 already signed, and what stops the agent
+      declining 183 of 183. Measured: a 50% accept budget set on calib gives
+      117 of 183 accepted on clearance, mean log10 error **0.350 against
+      0.473 for the declined**. Caveats on the record — the realised test
+      fraction differs from the budget (25% budget accepts 34%), and the
+      accepted group's coverage is measured, not promised, because the
+      guarantee is marginal (T-7) and subgroup selection is what it does not
+      cover. The code is already on main and already used by
+      `studies/agent_discrimination/`, so nothing breaks while this is open;
+      what is wrong is reporting a result through a §6 surface one lead never
+      agreed to. **P2's signature — [the note](documents/notes/D-057-D-017-D-028-D-030-NOTE.md) item 1**
+
 - [x] **D-056 — may `endpoints.csv` join §6, and should the evaluation
       prefer a reported endpoint over a digitised one?** Drafted as working
       code with 19 tests and read by nothing. Both leads
