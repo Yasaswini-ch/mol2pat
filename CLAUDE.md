@@ -383,25 +383,43 @@ data/profiles/endpoints.csv           <- adopted, D-056 (P2 signed 26 Dec)
     dose_mg_kg, n_subjects, dispersion, source
 ```
 
-**endpoints.csv is adopted but still read by nothing.** D-056 carries
-Divya's (P2) sign-off as of 26 Dec 2026, so it may join an evaluation; it is
-implemented and tested in `src/mol2pat/endpoints.py`, and wiring it in is a
-change nobody has made yet. Until someone does, treat a number from it as
-curated data, not as a reported result.
+**endpoints.csv is read, and one of its numbers is already a reported
+result.** D-056 carries Divya's (P2) sign-off as of 26 Dec 2026, and it is
+implemented and tested in `src/mol2pat/endpoints.py`.
+`scripts/26_three_curves.py` reads it for the observed AUC of doxorubicin
+and diclofenac: the two rows of `studies/three_curves/STUDY.md` marked
+"reported in the paper" carry `auc_observed` 2580.0 and 5409.8 out of this
+file, and `fold_model` and `fold_lombardo` are computed against them.
+`scripts/25_build_frontend.py` reads it for the page's AUC.
+
+This paragraph said "adopted but still read by nothing", that "wiring it in
+is a change nobody has made yet", and to "treat a number from it as curated
+data, not as a reported result". All three were false by 29 Dec. Corrected
+29 Dec 2026 by P4; `grep -rn 'endpoints.csv' scripts/ src/` is the check,
+and it returns five readers. **No contract changed here** — the path and
+columns above are untouched; what changed is the sentence describing who
+reads them.
 
 The path above is authoritative. `PILOT_endpoints.csv` is a leftover copy of
-the same two rows: `endpoints.py`, `scripts/07_check_endpoints.py` and
+the same two rows: `endpoints.py`, `scripts/07_check_endpoints.py`,
+`scripts/25_build_frontend.py`, `scripts/26_three_curves.py` and
 `scripts/27_verify_endpoints.py` all read the contract path, and anything
-new must too — until 28 Dec the verifier read the PILOT copy, so it was
-checking a different file from the one the loader used.
+new must too. Two readers have had to be moved to it — the verifier until
+28 Dec, and the frontend builder until 29 Dec, which was building the
+published page's AUC from the copy. Both times the two files agreed on the
+columns being read, so nothing failed and no number was wrong; the copy has
+drifted all the same, because D-063 corrected doxorubicin's `dose_mg_kg` to
+1.746 in the contract file and left the copy at 1.796.
+`tests/test_contract_paths.py` fails if any module reads the copy, so there
+is no third time.
 
 ---
 
 ## 7. Commands
 
 ```bash
-make test      # 289 tests, no data required. Must be green on main at all
-               # times. 10 skip until a model is fitted.
+make test      # 292 tests, no data required. Must be green on main at all
+               # times. 7 skip until a model is fitted.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
 ```

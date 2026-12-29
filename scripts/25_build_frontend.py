@@ -362,8 +362,12 @@ def measured_curves(splits: Path, model: Path, quantiles: dict) -> list[dict]:
     it to the frontend.
     """
     test = pd.read_csv(splits / "test.csv").set_index("inchikey")
+    # The section 6 contract path, not the PILOT copy beside it. The two
+    # have already drifted - D-063 corrected doxorubicin's dose in this
+    # file and not in that one - and only this file is the one endpoints.py
+    # loads and the checkers verify.
     reported = pd.read_csv(
-        "data/profiles/PILOT_endpoints.csv").set_index("inchikey")
+        "data/profiles/endpoints.csv").set_index("inchikey")
     out = []
     for key, (name, pilot) in CURVES.items():
         if key not in test.index:
