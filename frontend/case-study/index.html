@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case study: real compounds, measured in people</title>
+<meta name="description" content="Every held-out compound, the range we predicted for it, and the value measured in people, including the ones we missed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <span>Case study</span>
+  <a href="../index.html#evidence">Back to the main page</a>
+</header>
+<main>
+  <div class="story">
+    <div class="stage" id="stage">
+      <p class="axis-name">Total exposure in the blood, ng·h/mL</p>
+      <svg id="chart" tabindex="0" role="img" aria-label="183 compounds ordered by predicted exposure, each with its predicted range and its measured value. Use the arrow keys to move between compounds."></svg>
+      <div class="key" id="key">
+        <span><i class="k-in"></i><span>measured<span class="k-after">, inside its range</span></span></span>
+        <span class="k-miss"><i class="k-out"></i>measured, outside its range</span>
+        <span class="k-band"><i class="k-range"></i>predicted 90% range</span>
+      </div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+
+    <div class="steps" id="steps">
+      <section class="step" data-step="0">
+        <h1><span id="n-all"></span> real compounds, measured in people</h1>
+        <p>Each dot is one compound that was given to people. Its height shows how much the body was exposed to: the higher the dot, the more slowly the body cleared it.</p>
+        <p>Our model never saw any of them. It got only their structures.</p>
+        <p class="hint">Scroll to see how it did</p>
+      </section>
+      <section class="step" data-step="1">
+        <h2 id="one-name"></h2>
+        <svg class="mol" id="one-mol" aria-hidden="true"></svg>
+        <p id="one-text"></p>
+      </section>
+      <section class="step" data-step="2">
+        <h2>Now a range for every compound</h2>
+        <p id="band-text"></p>
+      </section>
+      <section class="step" data-step="3">
+        <h2><span id="n-in"></span> landed inside. <span id="n-out"></span> did not.</h2>
+        <p id="score-text"></p>
+      </section>
+      <section class="step" data-step="4">
+        <h2 id="worst-name"></h2>
+        <svg class="mol" id="worst-mol" aria-hidden="true"></svg>
+        <p id="worst-text"></p>
+        <p id="lean-text"></p>
+      </section>
+      <section class="step" data-step="5">
+        <h2>Look one up</h2>
+        <label for="find">Compound name</label>
+        <input id="find" list="names" autocomplete="off" placeholder="Try Diazepam">
+        <datalist id="names"></datalist>
+        <div id="case" aria-live="polite"></div>
+        <h3>The named misses</h3>
+        <div class="misses" id="misses"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p id="source"></p>
+    <details>
+      <summary>See all the numbers in a table</summary>
+      <div class="scroll"><table id="table"></table></div>
+    </details>
+    <p class="back"><a href="../index.html#evidence">Back to the main page</a></p>
+  </footer>
+</main>
+<noscript><p class="top">This page draws its chart with JavaScript. The numbers are in frontend/data/bundle.json.</p></noscript>
+<script src="../data/bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
