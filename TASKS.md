@@ -445,11 +445,19 @@ and plenty for one person.
 
       1. **"A precision decision, not a feasibility one" no longer holds.**
          That was true when the pool was the constraint; the queue is now.
-         `CURATION_RANKED_IV.csv` leaves 3 curated + 27 untried with an IV
-         paper, so the **ceiling from the ranked queue is 30**, below 40
-         before any retrieval is attempted — and measured yield from a CLEAN
-         verdict is 0 of 9 (D-058). Reaching 40 means working outside the
-         queue, where the ranking already put the harder compounds.
+         `CURATION_RANKED_IV.csv` leaves 3 curated + **15** untried with
+         an IV paper, so the **ceiling from the ranked queue is 18**, below
+         40 before any retrieval is attempted — and measured yield is **0
+         usable curves from 21 compounds and 81 papers** (D-058, D-059,
+         D-060). Reaching 40 means working outside the queue, where the
+         ranking already put the harder compounds.
+
+         *This read 27 untried and a ceiling of 30 until 29 Dec, the
+         pre-sweep figures. The 12 highest were worked between 25 and 29
+         Dec for nothing, which is what the ranked file now records and
+         what the note's addendum uses. The ceiling fell from 30 to 18
+         while this item was open, so the number this box is agreeing to
+         should be read against 18, not 30.*
       2. **Interval width was the wrong statistic.** Power is the right one.
          At n=40, a guarantee truly delivering 85% is missed 3 times in 4;
          even n=100 misses it more often than not. A profile set this size
