@@ -29,6 +29,20 @@ says so in its output. A page stamped `dirty` means its numbers trace to no
 snapshot, which is exactly the claim the project exists not to make. Commit
 first, then rebuild, then commit the bundle.
 
+## Why the data file is not cached
+
+`frontend/fonts/` is cached for a year and marked immutable, because those
+two files never change. `frontend/data/` is the opposite: `max-age=0,
+must-revalidate`, so a browser asks every time whether the bundle changed.
+
+That is deliberate and it was wrong once. The first version of `vercel.json`
+cached the bundle for an hour, which meant a visitor who had the page open
+before a push kept seeing the previous run's numbers - under the previous
+run's provenance stamp. A page whose whole claim is that its figures trace
+to a named commit must not quietly serve figures from a different one. The
+cost of revalidating is one round trip; when the file has not changed the
+CDN answers 304 and nothing is re-downloaded.
+
 ## What ships, and what does not
 
 Only `frontend/` is served. The data, the model, the studies and the
