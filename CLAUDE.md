@@ -422,7 +422,7 @@ is no third time.
 ## 7. Commands
 
 ```bash
-make test      # 318 tests, no data required. Must be green on main at all
+make test      # 339 tests, no data required. Must be green on main at all
                # times. 7 skip until a model is fitted.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions

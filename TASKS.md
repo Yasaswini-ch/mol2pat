@@ -467,6 +467,20 @@ and plenty for one person.
       now unblocked but not done - it needs the measurement reported, not
       just a function to call.
 
+      **Both of those closed later the same day.** The headline item is
+      ticked below (D-067: the measurement already existed and now runs
+      through `evaluate.coverage`). The handover box is ticked too:
+      `tests/test_contract_surface.py` parses section 6 out of CLAUDE.md
+      and checks every declared signature and every declared column list
+      against the code, so the box rests on a test rather than on a reading.
+      The audit found section 6 accurate - all five signatures, all four
+      column lists - with one gap it tolerates deliberately:
+      `predict_params` takes an optional `model_path` the handbook does not
+      mention, which cannot break a caller written against section 6, while
+      a REQUIRED extra would and fails the test. D-065 above still says
+      this box stays unticked; that entry is left as written, since
+      DECISIONS.md is append-only.
+
 - [x] **Agree the profile target count — December, not February** (D-017).
       Recounted on the adopted split (D-033): of the **183** test compounds,
       116 have a searchable name and **106 are approved drugs** — the pool
