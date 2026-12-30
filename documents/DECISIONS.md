@@ -3738,7 +3738,59 @@ compounds and 81 papers, either would be new information rather than more of
 the same search. Coverage against three curves cannot estimate a 90% rate
 (T-7 as well: the guarantee is marginal), so whatever the leads write must
 not present n = 3 as validation of the interval's rate.
+---
 
+## D-067 · The headline measurement already existed; it now runs through the contract function
+**Date** 2026-12-30 · **Status** adopted · **By** P4, in Track B's own study
+
+**Found.** The Integration board's headline item - empirical coverage
+against the measured profiles, reported separately from the population band
+(I-7) - was not waiting on a measurement.
+`scripts/26_three_curves.py` has reported interval membership for the three
+curves at four nominal levels since 28 Dec: **3/3 inside at 95, 90, 80 and
+70%**, 183 calibration residuals, all three compounds in the test split.
+`studies/three_curves/STUDY.md` carries it under the heading "Interval
+membership, and why it is not a coverage result". The box stayed unticked
+while the number existed - the mirror image of `coverage()`, where the box
+was ticked while the function did not.
+
+**This corrects D-065.** That entry's consequence paragraph said the
+headline item "is not done: the measurement still has to be run and reported
+with its commit hash". The first half was wrong: it had been run and
+stamped. D-065 is left as it stands, per the rule argued in D-066 - this
+entry is the correction, not an edit to that one.
+
+**Changed, and it is small.** (1) The study counted membership with its own
+inline `lo <= obs <= hi` loop, a third copy of the arithmetic after
+`conformal.empirical_coverage` and `evaluate.coverage`. It now calls
+`evaluate.coverage`, the name section 6 promises, in log10 space - the same
+test as comparing the observation to `10**(log10(pred) +/- q)` without the
+round trip. **`comparison.csv` came back byte-identical**, so no number
+moved; the only change to `STUDY.md` is the new paragraph and the
+provenance stamp. (2) The I-7 half of the board item was being met by
+omission: the page carried no population band and said nothing to that
+effect, so a reader had no way to tell these intervals were not one. It now
+says so, naming the 30% CV assumption and T-5.
+
+**What is NOT claimed.** n = 3 is not a coverage rate, and the study has
+always refused to call it one: three inside a 90% interval have an exact
+binomial 95% interval of roughly 29-100%, consistent with a calibrated band
+and with a broken one. It neither confirms nor challenges the 91.8% on 183
+compounds. The box is ticked for the measurement existing and being
+correctly framed, not for a rate.
+
+**One number to read with care.** Midazolam's AUC truth is a trapezoid over
+the digitised curve, not a figure from the paper, so its membership rests on
+the digitisation and on the T-2 truncation that the study applies to the
+prediction to match it. Only doxorubicin and diclofenac have paper-reported
+AUC(0->inf). An earlier reading of this work, on 30 Dec, said the
+measurement was therefore limited to n = 2; that was wrong about the study,
+which includes midazolam on a truncated basis and says so.
+
+**Consequence.** Three tests in `tests/test_three_curves.py` hold it: the
+study must import `evaluate.coverage` rather than reimplement the count, the
+log-space test must agree with the round trip, and `STUDY.md` must carry the
+I-7 sentence. Suite 310 passed, 7 skipped.
 ---
 
 ## Template for new entries

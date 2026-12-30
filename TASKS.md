@@ -750,8 +750,34 @@ and plenty for one person.
 - [x] `make pipeline` runs end to end on mock predictions
 - [x] Same, on real predictions from Track C, with residuals measured on
       `calib.csv` rather than fabricated (D-027)
-- [ ] **The headline result:** empirical coverage against the measured
-      profiles, reported separately from the population band (I-7)
+- [x] **The headline result:** empirical coverage against the measured
+      profiles, reported separately from the population band (I-7).
+      **Measured, and it was measured before this box was looked at** -
+      `studies/three_curves/STUDY.md`, by `scripts/26_three_curves.py`,
+      which has been reporting interval membership for the three curves at
+      four nominal levels since 28 Dec: **3/3 inside at 95, 90, 80 and
+      70%**, against 183 calibration residuals, all three compounds in the
+      test split. The box stayed open while the number existed, which is
+      the same fault as `coverage()` in reverse.
+
+      **What changed on 30 Dec, and it is small.** The study counted
+      membership with its own inline comparison - a third copy of the
+      arithmetic after `conformal.empirical_coverage` and `coverage()`. It
+      now goes through `evaluate.coverage`, the section 6 name (D-065,
+      D-067). `comparison.csv` came back byte-identical, so no number
+      moved. And the I-7 half of this box was being met by omission: the
+      page carried no population band but never said so, so a reader could
+      not tell these intervals were not one. It says so now, naming the
+      30% CV assumption and T-5.
+
+      **This is NOT a coverage rate and the study refuses to call it one.**
+      Three compounds inside a 90% interval have an exact binomial 95%
+      interval of about 29-100%: consistent with a calibrated band and with
+      a broken one. It confirms nothing about the 91.8% measured on 183
+      compounds and must never be quoted as if it did. What n = 3 catches
+      is a gross failure - a unit slip, a systematic 10x, a curve the
+      simulator cannot produce. It found none. Ticked for that, not for a
+      rate
 - [x] Week-7 ablation: calibrating the endpoint vs propagating parameter
       intervals (D-001) — `studies/endpoint_vs_propagation/`. Both routes
       clear 90%, so the argument for I-1 is about WIDTH, not validity: at
