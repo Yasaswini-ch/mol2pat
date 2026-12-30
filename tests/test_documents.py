@@ -102,3 +102,57 @@ def test_decisions_are_numbered_without_gaps_or_repeats():
     duplicates = {n for n in numbers if numbers.count(n) > 1}
     assert not duplicates, f"duplicate decision numbers: {sorted(duplicates)}"
     assert len(numbers) >= 56, f"expected at least 56 decisions, found {len(numbers)}"
+
+
+def test_no_live_prose_says_the_curated_curves_are_missing():
+    """The claim that `profiles.csv` does not exist outlived the file twice.
+
+    It was corrected in `12_make_profiles_figure.py`'s docstring on 29 Dec
+    and survived in `ARCHITECTURE.md` section 7 until 30 Dec, the way "read
+    by nothing" survived in four files. The repository's habit is to keep
+    the old wording and date it, so a sentence quoting the claim as a past
+    one passes; an unqualified present-tense one does not.
+
+    Prose only: markdown, and module docstrings. `06_check_profiles.py`
+    prints "does not exist yet" when its argument is genuinely absent, which
+    is correct behaviour and not a claim about the repository - hence the
+    docstring-only reading of the scripts rather than a text search.
+    """
+    if not (ROOT / "data" / "profiles" / "profiles.csv").exists():
+        pytest.skip("profiles.csv is genuinely absent, so the claim is true")
+
+    import ast
+
+    prose = []
+    for path in sorted(ROOT.glob("*.md")) + sorted(DOCS.glob("*.md")):
+        if path.name == "DECISIONS.md":
+            continue                      # the append-only record of the past
+        prose.append((path, path.read_text(encoding="utf-8", errors="replace")))
+    for path in sorted((ROOT / "scripts").glob("*.py")):
+        try:
+            doc = ast.get_docstring(ast.parse(
+                path.read_text(encoding="utf-8", errors="replace")))
+        except SyntaxError:
+            continue
+        if doc:
+            prose.append((path, doc))
+
+    dated = ("until", "said", "was false", "has been false")
+    offenders = []
+    for path, text in prose:
+        for para in text.split("\n\n"):
+            # Prose here is hard-wrapped, so the phrase straddles line
+            # breaks: match on the paragraph with its whitespace collapsed,
+            # or "does not\nexist yet" slips through.
+            flat = " ".join(para.split())
+            if "profiles.csv" not in flat:
+                continue
+            if "does not exist" not in flat and "doesn't exist" not in flat:
+                continue
+            if any(w in flat for w in dated):
+                continue
+            offenders.append(path.relative_to(ROOT).as_posix())
+    assert not offenders, (
+        "these say profiles.csv does not exist, and it does: "
+        f"{sorted(set(offenders))}. Correct the claim and date it, as the "
+        "endpoints paragraphs do, rather than deleting the sentence.")
