@@ -223,7 +223,7 @@ does yet" until 29 Dec 2026, which conflated the file with the module.
 | `endpoints.py` | 174 | P4 | reported endpoints (proposed) |
 | `pipeline.py` | 98 | shared | the end-to-end entry point |
 
-Supporting: 32 scripts in `scripts/`, 36 test files holding 317 tests.
+Supporting: 32 scripts in `scripts/`, 36 test files holding 318 tests.
 
 ---
 
@@ -299,18 +299,42 @@ calibration split the same correlation is only +0.12 on clearance — so a
 stronger one is open research, and the widths it produces are not yet a
 guarantee of per-compound coverage (trap T-7).
 
-**The evaluation set is three curves.** `data/profiles/profiles.csv` does not
-exist yet. There are three PILOT files, each with a stated limitation. We want
-roughly twenty. This is currently the narrowest point in the project.
+**The evaluation set is three curves, and three is now the agreed count.**
+`data/profiles/profiles.csv` exists: 35 rows on the §6 contract path —
+midazolam 15 points, diclofenac 11, doxorubicin 9 — all three compounds in
+the test split, so none was trained or calibrated on. This paragraph said the
+file "does not exist yet" and that "we want roughly twenty" until 30 Dec 2026.
+Both were stale: twenty is not reachable by digitising open-access figures,
+because D-058, D-059 and D-060 measured **0 usable curves from 21 compounds
+and 81 papers**, and D-066 records n = 3 against the one honest alternative,
+going outside open-access PMC. The ranked queue still carries the 15 untried
+compounds for whoever takes that on.
 
-**`endpoints.py` is read by nothing**, pending D-056.
+**It is still the narrowest point in the project**, which is why this entry
+stays on an honest list. Three curves cannot measure a coverage rate — all
+three sit inside the interval at every nominal level, and
+`studies/three_curves/STUDY.md` refuses to call that a coverage result,
+because the binomial interval behind 3/3 runs from roughly 29% to 100%. What
+three can do is catch a gross failure: a unit slip, a systematic 10×, a curve
+shape the simulator cannot produce. They caught none.
+
+The three `PILOT_*.csv` curve files are still here and are not superseded.
+They are the digitisation of record behind D-047, D-049 and D-054, and
+`scripts/25_build_frontend.py` reads them for the published page.
+
+**`endpoints.py` is imported by nothing but its own checker and tests.**
+D-056 is signed — P2, 26 Dec — and `endpoints.csv` itself has five readers,
+listed in CLAUDE.md §6. What is unused is the module: its validators and the
+`dispersion` column. This said "read by nothing, pending D-056" until 30 Dec,
+conflating the file with the module — the same slip the endpoints section
+above corrected on 29 Dec, which this list was not updated to match.
 
 ---
 
 ## 8. Running it
 
 ```bash
-make test      # 317 tests, no data required. Green on main at all times.
+make test      # 318 tests, no data required. Green on main at all times.
                # 7 skip until a model is fitted.
 make data      # pull, standardise, split
 make pipeline  # end-to-end demo

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tests-310%20passing%2C%207%20skipped-2ea043?style=flat-square" alt="310 tests passing, 7 skipped">
+  <img src="https://img.shields.io/badge/tests-311%20passing%2C%207%20skipped-2ea043?style=flat-square" alt="311 tests passing, 7 skipped">
   <img src="https://img.shields.io/badge/python-3.11%2B-257de0?style=flat-square" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/90%25%20band-91.8%25%20covered-257de0?style=flat-square" alt="90% interval covers 91.8%">
   <img src="https://img.shields.io/badge/decision%20records-64-666666?style=flat-square" alt="64 decision records">
@@ -96,7 +96,7 @@ worse model. See [CLAUDE.md](CLAUDE.md) §4.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 317 tests, no data needed
+make test          # 318 tests, no data needed
 make data          # pull, standardise, split
 ```
 
@@ -104,7 +104,7 @@ PyTDC is not a dependency: `make data` downloads TDC's files straight from
 Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
 `documents/DECISIONS.md` D-011.
 
-`make test` passes on a clean clone today — **317 tests**, of which 7 skip
+`make test` passes on a clean clone today — **318 tests**, of which 7 skip
 until a model is fitted. The data pipeline, the predictor, the simulator, the
 conformal machinery and the agent are all written.
 

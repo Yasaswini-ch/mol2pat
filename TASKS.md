@@ -678,7 +678,16 @@ and plenty for one person.
 
       **The figure** — `12_make_profiles_figure.py` was the last reader of
       the PILOT curve files, and its docstring still said *"`profiles.csv`
-      does not exist yet"*, which has been false since `8f09c3c`. It now
+      does not exist yet"*, which has been false since `8f09c3c`.
+      **A second copy of that claim survived in `ARCHITECTURE.md` section 7
+      until 30 Dec**, where it also said "we want roughly twenty" - found by
+      the bot review on PR #16, not by this item, which corrected the
+      docstring and did not look for other copies.
+      `tests/test_documents.py` now fails on an undated present-tense
+      version of the claim in any markdown document or module docstring, so
+      there is no third copy. It reads paragraphs with their whitespace
+      collapsed, because the sentence is hard-wrapped and "does not\nexist
+      yet" slipped straight through the first version of that guard. It now
       reads `profiles.csv`, keyed by InChIKey. Migrated in two steps so the
       claim is checkable: the data swap alone left `fig2_profiles.png`
       **byte-identical** to the committed one, and only the second step,
