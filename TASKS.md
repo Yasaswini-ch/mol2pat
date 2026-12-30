@@ -398,6 +398,35 @@ with P2 either way.
       our own simulated curve, and say whether you truncated the prediction
       or extrapolated the observation. The phenacetin worked example in
       documents/PROFILES.md does this by hand; this is the coded version
+
+      **The precondition is met as of 30 Dec - the profiles exist** (P4,
+      D-066, n = 3 agreed and curated). `data/profiles/profiles.csv` holds
+      35 rows on the section 6 contract path: midazolam 15 points to 5 h,
+      diclofenac 11 to 2 h, doxorubicin 9 to 72 h, all three in the test
+      split of record, so none of them is in training (I-3). Three things
+      about them that decide how this item is done:
+
+      - **Two of the three need no truncation.** `endpoints.csv` carries
+        diclofenac and doxorubicin with `auc_basis` **0-inf**, so comparing
+        those to a predicted AUC(0->inf) is already basis-matched and T-2
+        does not bite. Midazolam has a curve and NO endpoints row, so NCA
+        on it gives AUC(0->5 h) and the prediction has to be truncated to
+        match - that is the one T-2 case here, and the only one.
+      - **Diclofenac's curve stops at 2 h** while its reported AUC is to
+        infinity, from the paper rather than from those 11 points. Do not
+        integrate the curve and call it the reported number.
+      - **Doxorubicin and midazolam are 15-minute infusions**, not boluses,
+        so `cmax_iv` needs `infusion_min` passing - and T-3 still applies on
+        top of that, since one compartment under-predicts Cmax anyway.
+
+      `evaluate.trapezoid_auc` is there for the NCA side, and
+      `scripts/26_three_curves.py` is the worked pattern (it goes through
+      `evaluate.coverage` for membership, D-067). **What that script does
+      NOT do is this item**: it compares predicted AUC to observed, it does
+      not run NCA on the observed curve and check the simulator against it.
+      Three curves also cannot measure a coverage rate - 3/3 inside is a
+      29-100% binomial interval, which catches gross failure and nothing
+      finer (I-7, T-7).
 - [ ] Two-compartment extension, **only if time allows** (D-002)
 
 Split conformal and normalised conformal moved to Track E on 21 Dec
