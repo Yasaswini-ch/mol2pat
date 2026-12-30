@@ -92,7 +92,8 @@ def _declared_files() -> "dict[str, list[str]]":
             continue
         if columns:                        # a new path after a finished list
             for path in pending:
-                out[path] = [c.strip() for c in columns.split(",") if c.strip()]
+                out[path] = [c.strip() for c in columns.split(",")
+                             if c.strip()]
             pending, columns = [], ""
         path = raw.split("<-")[0].strip()
         brace = re.search(r"\{([^}]*)\}", path)
