@@ -3735,5 +3735,9 @@ I-7 sentence. Suite 310 passed, 7 skipped.
 - [ ] D-001 understood by every team member, not just P4
 - [ ] Target metrics agreed and written down
 - [ ] Environment pinned and verified on a second machine
-- [ ] Interface contracts in the handbook match the code
+- [x] Interface contracts in the handbook match the code — ticked 30 Dec
+      2026 by P4 on `tests/test_contract_surface.py`, which parses section 6
+      out of CLAUDE.md and checks all five declared signatures and all four
+      file column lists against the code. The test is the evidence; this box
+      goes back to unticked if it is deleted rather than satisfied
 - [ ] P2 has run the full pipeline alone, twice, from a clean clone

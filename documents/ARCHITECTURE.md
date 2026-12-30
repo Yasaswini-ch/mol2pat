@@ -223,7 +223,7 @@ does yet" until 29 Dec 2026, which conflated the file with the module.
 | `endpoints.py` | 174 | P4 | reported endpoints (proposed) |
 | `pipeline.py` | 98 | shared | the end-to-end entry point |
 
-Supporting: 32 scripts in `scripts/`, 36 test files holding 318 tests.
+Supporting: 32 scripts in `scripts/`, 37 test files holding 339 tests.
 
 ---
 
@@ -334,7 +334,7 @@ above corrected on 29 Dec, which this list was not updated to match.
 ## 8. Running it
 
 ```bash
-make test      # 318 tests, no data required. Green on main at all times.
+make test      # 339 tests, no data required. Green on main at all times.
                # 7 skip until a model is fitted.
 make data      # pull, standardise, split
 make pipeline  # end-to-end demo
