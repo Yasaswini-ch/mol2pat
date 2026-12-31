@@ -16,8 +16,8 @@ what we measured, and why each choice was made.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the system is built, stage by stage, file by file | 322 |
 | [RESULTS.md](RESULTS.md) | Every measured number, with the commit that produced it | 238 |
 | [GLOSSARY.md](GLOSSARY.md) | Every term, in plain English, with why it matters here | 222 |
-| [DECISIONS.md](DECISIONS.md) | Why each choice was made — 74 numbered records | 4355 |
-| [FACTCHECK.md](FACTCHECK.md) | Every claim traced to a primary source; 6 errors found and fixed | 136 |
+| [DECISIONS.md](DECISIONS.md) | Why each choice was made — 75 numbered records | 4433 |
+| [FACTCHECK.md](FACTCHECK.md) | Every claim traced to a primary source; 7 errors found and fixed | 170 |
 | [PROFILES.md](PROFILES.md) | How a human curve is curated, and the traps in doing it | 308 |
 | [DEPLOY.md](DEPLOY.md) | Putting the frontend on a public URL, and what ships with it | 41 |
 | [notes/](notes/) | Long-form notes written for a specific person to act on | |

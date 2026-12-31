@@ -1861,8 +1861,11 @@ new facts came out of the methods.
 
 ### 1. They do plot a band - and it is not a confidence interval
 
-D-041 said "no uncertainty quantification whatsoever". Too blunt. Figure 7's
-caption:
+D-041 said "no uncertainty quantification whatsoever". Too blunt. The
+caption **(corrected 31 Dec 2026, D-075: this is FIGURE 9's caption, not
+Figure 7's. Figure 7 shows hybrid_s and CtrlPBPK_s profiles with no shaded
+area; Figure 8 is the fold-error plots. Re-verified at PMC11998014. The
+substance below is unchanged - say Figure 9 wherever this band is cited)**:
 
 > "the blue line represents the mean simulation from hybrid approach, and
 > **shaded area represents the span of simulations from five distribution
@@ -4300,6 +4303,81 @@ it stays open.
 D-072's trigger question is answered by the rewrite above and needs no
 separate sign-off. P2 may of course revisit any of this; nothing here is
 frozen.
+
+---
+
+## D-075 · Every base-paper figure re-verified at the open-access source; Figure 7 was Figure 9
+**Date** 2026-12-31 · **Status** verified · **By** P1 · corrects D-042 §1
+
+The fact check (`documents/FACTCHECK.md`) recorded that every Jia figure rested
+on D-042's reading of a publisher PDF no reader of this repository can open.
+**That gap was overstated, and the fix was simple: the article is open
+access.** PMC11998014 carries the full text, and every figure was re-checked
+against it line by line.
+
+**Cite the PMC copy, not the PDF.** D-042 cites "the publisher PDF (14 pages,
+88k chars)", which is correct but unhelpful — the paper is paywalled at ACS and
+free at PMC. Every citation below now names a **section number**, so a reader
+can go to it directly.
+
+### Confirmed verbatim, with where to look
+
+| Claim | Where, in the article | Status |
+|---|---|---|
+| CL: R² **0.48**, MAE 0.31, RMSE 0.42, GMFE **2.00**, **64%** <2-fold, Consensus | **Table 2, §2.3** ("Performance of the Best Models for PC/PK Parameters and Concentrations in PK Profiles") | confirmed, full row |
+| VDss: R² **0.60**, MAE 0.28, RMSE 0.35, GMFE **1.88**, **62%** <2-fold, Consensus | **Table 2, §2.3** | confirmed, full row |
+| **43%** of AUC and **39%** of Cmax within 2-fold; **80%** and **82%** within 5-fold | **§2.4**, the paragraph after Figure 7 | confirmed verbatim |
+| Split is **88% / 12%**, leakage controlled by removing training compounds that **"share identical descriptors"** | **Methods §4.3** | confirmed **verbatim, exact phrase** |
+| The word **"scaffold" appears nowhere**, nor Murcko, nor Bemis, nor "cluster split" | whole text read, **including all of §4** | confirmed |
+| The five distribution models (PK-Sim standard, Berezhkovskiy, Poulin & Theil, Rodgers et al., Schmidt) | **§2.4** | confirmed verbatim |
+| conformal, confidence interval, prediction interval, coverage, bootstrap: **all absent** | whole text read | confirmed |
+| The curated database starts at **1352 drug compounds** | **Methods §4.1** | confirmed — this is the source of the 1,352 our §3.1 must not attribute to the PKSmart redistribution, which holds 1,283 |
+
+Only the tail of the reference list (roughly refs 20–77) was not read; those are
+titles, so nothing above turns on them.
+
+### The error: the band is Figure 9, not Figure 7
+
+D-042 §1 quotes a caption — *"the blue line represents the mean simulation from
+hybrid approach, and shaded area represents the span of simulations from five
+distribution models"* — and attributes it to **Figure 7**. It is **Figure 9's**
+caption. Figure 7's caption is about hybrid_s and CtrlPBPK_s profiles and
+contains no shaded area at all; Figure 8's is the fold-error box and bar plots.
+
+**The substance of D-042 §1 is untouched**: they do plot a band, it is a
+structural sensitivity envelope across five distribution models, and it carries
+no probabilistic reading and no coverage claim. The sharpened novelty claim —
+*nobody states a coverage level and then measures whether the band achieves
+it* — stands exactly as written, and is now verified rather than recalled.
+
+But the figure number is the kind of error that costs a reader's trust at
+precisely the wrong moment. D-042 tells anyone checking our novelty claim to go
+and look at Figure 7; they would find no band there and conclude we had
+invented it. **Anywhere this project points at the band, it must say Figure
+9.** D-042 is corrected in place with a dated note rather than rewritten.
+
+### A finding worth the paper: their applicability domain is the thing we measured and rejected
+
+New from §2.5, and not previously recorded here. Jia define an applicability
+domain by **nearest-neighbour similarity to the training set** — verbatim, *"A
+common method to define a QSAR model's AD involves predicting only compounds
+that meet a certain similarity threshold to their nearest neighbor (NN) in the
+training set"* — using Jaccard and Euclidean distances with **Jaccard
+thresholds of 0.4 and 0.5 on FCFP6 descriptors**.
+
+**D-030 measured exactly that construction on our data and found it carries no
+information**: nearest-neighbour Tanimoto against our model's error has
+Spearman **−0.00**, which is why CLAUDE.md T-8 says not to build an
+applicability domain on it, and why the normalised interval uses ensemble
+spread (+0.31 CL, +0.43 VDss) instead.
+
+So our measurement is evidence against the base paper's own AD method, on a
+harder split. That belongs in the paper — it is a second, independent
+contribution of the calibration work and costs nothing to state, because the
+study is already run and committed (`studies/adaptive_intervals/`). It should
+be stated as what it is — a measurement on our data and our model, not a
+refutation of their result — and it is a reason a reader should care about
+ensemble spread rather than similarity.
 
 ---
 

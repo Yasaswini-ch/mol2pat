@@ -210,14 +210,18 @@ Published accuracy on this data:
 
 Measured here, for comparison: clearance 0.336, VDss 0.503 (D-032).
 
-| Target | Realistic R² | GMFE | <2-fold | Source |
+| Target | Realistic R² | GMFE | <2-fold | Source, with where to check it |
 |---|---|---|---|---|
-| Clearance | 0.48 – 0.55 | 2.00 | 64% | Li 2024 (0.546), Jia 2025 (0.48) |
-| VDss | ~0.60 | 1.88 | 62% | Jia 2025 |
-| **AUC** | — | — | **43%** (80% within 5-fold) | Jia 2025 |
-| **Cmax** | — | — | **39%** (82% within 5-fold) | Jia 2025 |
+| Clearance | 0.48 – 0.55 | 2.00 | 64% | Li 2024 (0.546); **Jia Table 2, §2.3** (Consensus: 0.48 / 2.00 / 64%) |
+| VDss | ~0.60 | 1.88 | 62% | **Jia Table 2, §2.3** (Consensus: 0.60 / 1.88 / 62%) |
+| **AUC** | — | — | **43%** (80% within 5-fold) | **Jia §2.4**, the paragraph after Figure 7 |
+| **Cmax** | — | — | **39%** (82% within 5-fold) | **Jia §2.4**, same sentence |
 
-Jia's figures are verified against the paper's Table 2 and text (D-042).
+Jia et al. 2025, *J. Med. Chem.* **68(7) 7737–7750**, DOI
+10.1021/acs.jmedchem.5c00340. **Open access at PMC11998014 — cite that, not
+the ACS PDF, so anyone can check a figure at its section.** Every figure in
+this table was re-verified verbatim there on 31 Dec (D-075), as was the
+split below. D-042 did the original reading.
 **The earlier "AUC within 2-fold 60-65%" was wrong**: 64% and 62% are the CL
 and VDss *parameter* accuracies, and Jia's *endpoint* accuracy is 43% of AUC
 and 39% of Cmax within 2-fold. A parameter and an endpoint had been merged
@@ -225,7 +229,12 @@ into one row. Endpoints are harder than the parameters they come from — do
 not plan against the parameter number.
 
 **Jia used no scaffold split** — 88%/12%, with leakage controlled only by
-removing training compounds sharing identical descriptors. Their test set
+removing training compounds sharing identical descriptors. Both halves of
+that are verbatim from **Methods §4.3**, and *scaffold*, *Murcko*, *Bemis*
+and *cluster split* appear nowhere in the article, Methods included (D-075).
+Their applicability domain is nearest-neighbour Jaccard similarity on FCFP6
+at 0.4 and 0.5 (**§2.5**) — the construction D-030 measured here and found
+uninformative (Spearman −0.00), which is T-8 and a result worth reporting. Their test set
 shares scaffolds with training, so 0.48 is measured on an easier task than
 ours, and our InChIKey removal (I-3) is the stronger control. This is why a
 lower R² here is not a worse model, and it is verified from the paper rather

@@ -8,8 +8,10 @@ than to another document. Requested by P1. Run by P1.
 documents agreed with each other. A document agreeing with a document is not
 verification. Nothing below is marked verified on the strength of prose alone.
 
-**Result: 6 errors found and fixed, 1 provenance gap recorded, everything else
-verified.** The two headline result tables regenerate **byte-identical**.
+**Result: 7 errors found and fixed, everything else verified.** The two
+headline result tables regenerate **byte-identical**. The provenance gap this
+audit first reported was closed the same day, and the seventh error was found
+in closing it (§5).
 
 ---
 
@@ -106,25 +108,57 @@ two counting errors are the same mistake twice, from the same cause, and both
 were in the evidence attached to a ticked handover box — the place a reader is
 most likely to trust without checking.
 
-## 5. The one provenance gap
+## 5. The provenance gap — closed the same day, and one error found closing it
 
-**The base paper's PDF is not in the repository.** The only PDFs here are our
-own figures. Every figure attributed to Jia 2025 — clearance 0.48, VDss 0.60,
-AUC 43% and Cmax 39% within 2-fold, 80% and 82% within 5-fold, and the claim
-that the word *scaffold* appears zero times — rests on D-042's reading of a
-publisher PDF that P1 supplied in conversation and that no one else can open
-from this repository.
+**This section first said** that every Jia figure rested on D-042's reading of
+a publisher PDF no reader of this repository can open, and that the fix was to
+cite the DOI with a table and page against each figure.
 
-D-042 is careful and specific about what it checked, and nothing here suggests
-it is wrong. But "verified against the publisher PDF" is not independently
-checkable by a reader of this repository, and those figures carry the paper's
-entire comparison (§2) and the rewritten week-6 trigger (§4, D-074).
+**That overstated the problem.** D-042 already transcribes Table 2 in full and
+quotes the relevant sentences verbatim, which is most of what a citation does.
+And the paper is **open access at PMC11998014** — paywalled at ACS, free at
+PMC — so a reader could always check it. The gap was that we cited the copy
+nobody can open instead of the one anyone can.
 
-The PDF is copyrighted and should **not** be committed. The fix is to cite it
-to the DOI with the table and page number against each figure, so a reader with
-journal access can check each claim at its source. Recorded as an open item.
+Every figure was therefore re-verified at PMC, line by line, and **recorded
+with a section number** so it can be checked directly (D-075):
 
----
+| Claim | Where | Verdict |
+|---|---|---|
+| CL 0.48 / GMFE 2.00 / 64%, Consensus | Table 2, §2.3 | confirmed, full row |
+| VDss 0.60 / GMFE 1.88 / 62%, Consensus | Table 2, §2.3 | confirmed, full row |
+| AUC 43%, Cmax 39% within 2-fold; 80% and 82% within 5-fold | §2.4 | confirmed verbatim |
+| 88/12 split, "share identical descriptors" | Methods §4.3 | confirmed **verbatim, exact phrase** |
+| "scaffold" appears nowhere, Methods included | whole text | confirmed |
+| conformal / confidence interval / prediction interval / coverage / bootstrap all absent | whole text | confirmed |
+| database starts at 1,352 compounds | Methods §4.1 | confirmed — and this is why §4 above matters |
+
+### The error it found
+
+D-042 §1 attributes the sensitivity-envelope caption to **Figure 7**. It is
+**Figure 9**. Figure 7 has no shaded area at all; Figure 8 is the fold-error
+plots.
+
+The substance is untouched — they do plot a band, it is a structural envelope
+across five distribution models, and it carries no coverage claim, so the
+sharpened novelty claim stands. But D-042 tells anyone checking that claim to
+look at Figure 7, where they would find no band and conclude we had invented
+it. **That is the single most expensive error this audit found**, because it
+misdirects a reader at the exact point where they are testing our central
+claim. Corrected in D-042 in place and everywhere the band is cited.
+
+So the running total is **seven errors**, not six. The seventh was found only
+because closing a provenance gap meant going to the source — which is the
+argument for citing a source a reader can reach.
+
+### A finding, not an error
+
+Jia define their applicability domain by nearest-neighbour Jaccard similarity
+on FCFP6 at thresholds 0.4 and 0.5 (§2.5). **D-030 measured that construction
+on our data and found it carries no information** about our model's error
+(Spearman −0.00), which is why T-8 forbids building an applicability domain on
+it here. That is a second contribution the project already owns and has not
+been reporting — see D-075.
 
 ## How to re-run this
 

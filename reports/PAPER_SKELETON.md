@@ -22,7 +22,7 @@ Write this on a card and check every section against it:
 > stated coverage level and measured against it.**
 
 D-042 is the authority for the sharp form. The blunt version — "nobody shows a
-band" — is **refutable by one glance at Jia's Figure 7**, which plots a spread
+band" — is **refutable by one glance at Jia's Figure 9**, which plots a spread
 across five tissue-distribution models. That band has no probabilistic reading
 and no coverage claim, which is the whole difference. A reviewer who knows the
 paper will raise this, so pre-empt it in the introduction rather than defending
@@ -49,10 +49,15 @@ and why that is fine.
 
 ## 2. Related work  **[P1]**
 
-- Jia 2025 and Li 2024 for parameter prediction.
+- Jia 2025 and Li 2024 for parameter prediction. Cite Jia as *J. Med. Chem.*
+  68(7) 7737–7750, DOI 10.1021/acs.jmedchem.5c00340, **open access at
+  PMC11998014**, and give the section with each figure — Table 2 §2.3 for the
+  parameters, §2.4 for the endpoints, §4.3 for the split — so a reader can
+  check each at source (D-075).
 - Conformal prediction: split conformal, and why marginal not conditional (T-7).
 - **The honest comparison paragraph.** Jia reports R² 0.48 (CL) and 0.60 (VDss)
-  on an 88/12 split with `scaffold` appearing **zero times** in the paper, with
+  on an 88/12 split (**Methods §4.3**) with `scaffold` appearing **zero times**
+in the paper, Methods included, with
   leakage controlled only by removing training compounds sharing identical
   descriptors (D-042). State this plainly once, here, so §5 can refer back.
 
