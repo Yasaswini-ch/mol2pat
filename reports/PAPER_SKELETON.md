@@ -32,6 +32,13 @@ it in rebuttal.
 
 ## 1. Introduction  **[P1]**
 
+> **Drafted in full: `reports/sections_1_2_draft.md`** (31 Dec), with §2.
+> Prose, not notes. **It flags one submission blocker: `Li 2024` has no
+> reference anywhere in this repository** - no DOI, journal or authors -
+> while carrying a clearance R² of 0.546 that sits in CLAUDE.md §4's target
+> table. Every place it appears is marked [Li-ref] in the draft. Supply the
+> reference and check 0.546 at source, or drop both.
+
 - The problem: structure → human concentration-time curve, and why a point
   prediction is not usable for a dose decision.
 - What exists: Jia 2025 (DOI 10.1021/acs.jmedchem.5c00340), Li 2024.

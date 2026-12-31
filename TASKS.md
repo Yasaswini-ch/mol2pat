@@ -976,6 +976,16 @@ and plenty for one person.
       apology, and the limitations. Those are drafted before 3 Feb; the rest
       is assembly and can follow.
 
+- [ ] **`Li 2024` has no reference, and it carries a number we publish.**
+      Found 31 Dec drafting §2. Cited ten times - CLAUDE.md §4's target table
+      and the glossary included - with a clearance R² of **0.546** and no DOI,
+      journal, volume or author list anywhere in the repository. Jia is fully
+      referenced and verified at source (D-075); this is not, and a paper
+      cannot cite it as it stands. **Either supply the reference and check
+      0.546 at source, or drop the citation and the figure with it** - the
+      0.48-0.55 range in §4 depends on it. Marked [Li-ref] throughout
+      `reports/sections_1_2_draft.md`.
+
 ## Needs a decision from both leads — Yasaswini and Divya
 
 - [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as

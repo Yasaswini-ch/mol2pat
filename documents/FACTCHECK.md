@@ -160,6 +160,22 @@ on our data and found it carries no information** about our model's error
 it here. That is a second contribution the project already owns and has not
 been reporting — see D-075.
 
+## 6. A second provenance gap, found later and still open
+
+**`Li 2024` has no reference anywhere in this repository.** It is cited ten
+times, including in CLAUDE.md §4's target table and the glossary, and carries a
+clearance **R² of 0.546** — with no DOI, journal, volume or author list
+recorded. §4's "0.48 – 0.55" range for clearance rests on it.
+
+This is the same class as §5's gap but worse: Jia at least had a DOI, and the
+figures have now been verified at the open-access text. Li has neither a
+reference to check nor a verification on record, so **0.546 is currently an
+unsourced number in a target table**.
+
+Found 31 Dec while drafting §2, which cannot be completed around it. Not fixed
+here, because fixing it means either producing the reference or removing a
+figure the handbook depends on — a call for the leads, now on the board.
+
 ## How to re-run this
 
 ```
