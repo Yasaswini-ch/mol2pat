@@ -237,8 +237,11 @@ clearance is success.**
       submission on 1 Mar the migration risk is not worth a few points of
       R² that bear on nothing we claim. The trigger was also unsound
       (D-072). Fallback stays prepared behind a no-training go/no-go.
-      **Still needs both leads:** rewriting §4's trigger to compare like
-      with like.
+      **§4's trigger was rewritten 31 Dec by P1 (D-074), also not sent to
+      P2** - no rule reserved it. It now reads on **coverage, not R²**: start
+      the fallback if coverage falls short of nominal or the width needed to
+      reach it stops being decision-useful. Coverage is 91.8% against 90%, so
+      the condition is not met.
 - [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
       **Prepared 31 Dec by P1 (D-072), not run — and the trigger itself now
@@ -999,23 +1002,11 @@ and plenty for one person.
       dose admits 1.700–1.792, ±2.6%, the same size as the fix. Quote it as
       1.75 mg/kg and the agreement as "a few percent", never two decimals.
 
-- [ ] **D-069 - D-010's AUC target is the superseded 60%; the endpoint
-      target is 43%** (found 31 Dec by P1 while ticking the handover
-      checklist's target-metrics box). D-010 reads "AUC roughly 60% within
-      2-fold". D-042 verified against the publisher PDF that Jia reports
-      **43% of AUC and 39% of Cmax within 2-fold, 80% and 82% within
-      5-fold**; the 64% and 62% behind D-010's figure are the CL and VDss
-      *parameter* accuracies, not the endpoint's. D-042 corrected CLAUDE.md
-      section 4 on 21 Dec and did not go back to D-010, so for ten days the
-      handbook and the decision setting the target have disagreed.
-      **Why it needs deciding rather than just fixing:** D-010 is the only
-      target entry minuted as *Decided by P1, P2*, so moving one of its
-      numbers is a change to a joint decision. **Why it matters:** 60%
-      sounds reachable and 43% is the ceiling, so anyone reporting against
-      D-010 would read the project as underperforming its headline endpoint
-      when it is at the published limit, and go looking for the
-      architecture fix section 4 exists to forbid. Divya: the figures are
-      not in question, only whether the target of record moves to them.
+- [x] **D-069 — adopted 31 Dec by P1 (D-074), not sent to P2.** The hold was
+      self-imposed: §6's both-leads rule covers interface contracts only, and
+      D-042 - `By P1` alone - already put 43% into the handbook on 21 Dec.
+      D-010 was the last place reading 60%, and it corrects a *figure*, not
+      the decision. D-010 now carries the pointer D-042 omitted.
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:

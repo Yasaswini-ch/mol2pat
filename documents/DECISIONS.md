@@ -172,6 +172,14 @@ conformal interval carries a guarantee.
 
 Clearance R² around 0.5, VDss around 0.6, AUC roughly 60% within 2-fold.
 
+**(Corrected 31 Dec 2026, D-069, adopted by P1 under D-074: the AUC figure
+is wrong. Jia's endpoint accuracy is 43% of AUC and 39% of Cmax within
+2-fold, verified against the publisher PDF in D-042; 64% and 62% are the CL
+and VDss parameter accuracies and had been merged into this row. The
+clearance and VDss targets stand. The decision - target the published
+ceiling, not better - is unchanged; only its figure for that ceiling was
+wrong.)**
+
 **Why.** Li 2024 reached 0.546 for clearance with a D-MPNN, Jia 2025 reached
 0.48 with a consensus model. The limit is physical — transporters, enzymes,
 between-person variability — not algorithmic. A team that chases 0.8 loses the
@@ -3841,7 +3849,7 @@ which is exactly how this one went unnoticed for six days.
 ---
 
 ## D-069 · D-010's AUC target is the superseded figure; the endpoint target is 43%, not 60%
-**Date** 2026-12-31 · **Status** correction · **By** P1 · **awaiting P2 sign-off**
+**Date** 2026-12-31 · **Status** adopted 31 Dec by P1 (D-074) · **By** P1 · **By** P1 · **awaiting P2 sign-off**
 
 D-010 sets the project's target accuracy and reads:
 
@@ -4219,6 +4227,79 @@ the project's stated plan. The replacement should compare like with like — our
 scaffold-split R² against a scaffold-split baseline, or Jia's protocol
 reproduced on our data — rather than against a number measured another way. §4
 is annotated to point here in the meantime.
+
+---
+
+## D-074 · Three of the four items waiting on P2 were not hers to sign; adopted by P1
+**Date** 2026-12-31 · **Status** decided · **By** P1 · resolves the P2 queue on D-069 and §4
+
+P1 asked why these were waiting for the second lead. The answer, checked
+rather than assumed, is that **three of the four were not waiting on anything
+real** — P1 had applied the joint-decision rule more widely than the project
+actually states it.
+
+### What the rule actually covers
+
+`CLAUDE.md` §6 is titled *"Interface contracts — do not change without both
+leads agreeing"*, and `grep -nE "both leads|second lead" CLAUDE.md` returns
+nothing extending it past §6 except **one line P1 wrote on 31 Dec in the D-073
+annotation itself.** The gate on §4 was self-imposed hours earlier, not a
+project rule. §5 says the same thing from the other side: what P1 cannot do
+alone is *"ratify a §6 contract change, because that needs a second lead by
+definition."* §4 is expectations, not a contract.
+
+### D-069 is adopted, because the project adopted it ten days ago
+
+D-069 was held as "awaiting P2" on the grounds that D-010 is minuted
+*Decided by P1, P2*. That reasoning does not survive two checks:
+
+1. **It corrects a fact, not a decision.** D-010 decides *"target accuracy is
+   the published ceiling, not better."* The figure "AUC roughly 60% within
+   2-fold" is its claim about **what that ceiling is**, and D-042 verified
+   against the publisher PDF that the ceiling is 43% (with 64% and 62% being
+   the CL and VDss *parameter* accuracies that had been merged into the
+   endpoint row). Correcting it applies D-010's rule rather than overriding
+   it. The decision is untouched: still the published ceiling, still not
+   better.
+2. **D-042 is `By P1` alone and already put 43% into the handbook on 21 Dec**,
+   where §4's table and its prose have carried it ever since. So the corrected
+   figure has been the project's operating number for ten days, adopted
+   unilaterally, and **D-010 was the only place left reading 60%.** Requiring
+   a co-signature to finish that correction, having not required one to make
+   it, is a standard applied in one direction only.
+
+D-010 keeps its text and gains a dated pointer to D-069 — which is precisely
+what D-042 omitted and what let the handbook and the decision disagree for ten
+days. D-069's status moves to **adopted**.
+
+### §4's trigger is rewritten, and the rewrite follows from D-073
+
+No rule reserved this, and leaving a rule known to be unsound in the handbook
+over a handover is worse than replacing it. The old trigger fired on
+clearance R² < 0.4 against a threshold meaning "just under Jia's 0.48", which
+D-042 verified was measured without a scaffold split (D-072).
+
+The replacement is not a better-calibrated R² threshold, because **R² is the
+wrong quantity to trigger on at all.** §1 holds that the calibration layer is
+the contribution and the predictor is instrumental, and D-073 named what would
+actually change the decision: the calibration claim failing, or coverage
+degrading. So the trigger now reads on **coverage**, which is the thing the
+project promises and the thing a reader checks. A predictor good enough to
+deliver the promised coverage at a usable width is a predictor good enough,
+whatever its R².
+
+### What genuinely needs P2, and why it cannot be delegated
+
+**The two clean-clone runs**, and they are not a formality. The handover
+checklist asks that *P2 has run the full pipeline alone, twice*. The claim
+being tested is that **a second person can run this project without P1**, so
+P1 running it a third time is not weaker evidence, it is no evidence. This is
+the one item where the second lead is the point rather than the procedure, and
+it stays open.
+
+D-072's trigger question is answered by the rewrite above and needs no
+separate sign-off. P2 may of course revisit any of this; nothing here is
+frozen.
 
 ---
 

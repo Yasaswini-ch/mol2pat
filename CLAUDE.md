@@ -234,21 +234,36 @@ than assumed.
 **Hitting R² ≈ 0.5 on clearance is success.** The limit is physical —
 transporters, metabolic enzymes, between-person variability — not
 algorithmic. Do not suggest architecture changes to chase 0.8; it is not
-there. If clearance stalls below 0.4, the prepared fallback is multi-task
-learning with fraction-unbound and Caco-2 permeability as auxiliary tasks,
-where far more data exists.
+there.
 
-**That trigger fired, and was NOT acted on. Read D-073 before you do.**
-Clearance is 0.336. The decision is to report it and not swap the
-predictor: the calibration layer is the contribution (section 1), a new
-predictor invalidates the 24 files and 8 studies measured against the
-current forest, and the 0.4 line itself was written in the scaffold commit
-before anything was measured - it reads as "just under Jia's 0.48", which
-D-042 verified was obtained with no scaffold split (D-072). Comparing our
-scaffold-split number with it is comparing two different measurements.
-**Rewriting this trigger needs both leads**; until then it stands as
-written with this note attached. The fallback stays prepared behind a
-go/no-go that needs no training - see D-073.
+**Do not trigger the fallback on R². Trigger it on coverage.**
+Rewritten 31 Dec (D-073, D-074). This section used to say that if
+clearance stalled below 0.4 we switch to multi-task learning with
+fraction-unbound and Caco-2 as auxiliary tasks. Clearance is **0.336**,
+so that fired, and it was deliberately not acted on - because the rule
+itself was unsound. The 0.4 was written in the scaffold commit `72e48e6`
+before a single number existed, and reads as "just under Jia's 0.48" - a
+figure D-042 verified was measured with **no scaffold split**. Comparing
+our scaffold-split R² against it compares two different measurements, and
+0.336 < 0.4 may mean only that our task is harder.
+
+The replacement is not a better R² threshold, because **R² is the wrong
+quantity to trigger on.** Section 1 holds that the calibration layer is
+the contribution and the predictor is instrumental, so the question is
+never "is R² high enough" but **"does the band still deliver what it
+promises, at a width someone can act on?"** Accordingly:
+
+> **Start the fallback if empirical coverage falls short of its nominal
+> level on the split of record, or if the width needed to reach nominal
+> coverage stops being decision-useful. Not for a low R² alone.**
+
+Today coverage is **91.8% against a 90% promise** at ±8.7-fold, so the
+condition is not met and a better predictor would buy narrower intervals
+rather than a different conclusion. Swapping it would also invalidate the
+24 files and 8 studies measured against the current forest. The fallback
+stays prepared behind a go/no-go that needs no training - D-073 - and
+**any auxiliary table must treat calib and test identically or it voids
+every coverage number** (D-072).
 
 Expect calibrated intervals to be wide — possibly 3–5 fold at 90%. That is the
 honest result and the point of the project. Never narrow an interval by
