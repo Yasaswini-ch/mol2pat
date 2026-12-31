@@ -286,6 +286,13 @@ A reviewer trusts a paper that states these before being asked.
 
 ## 6. Why we did not chase a better predictor  **[P1]**
 
+> **Drafted in full: `reports/section_6_draft.md`** (31 Dec). Prose, not
+> notes. **It uses only three of D-073's six reasons.** The other three -
+> that a swap invalidates 24 files across 8 studies, P1 away from 3 Feb,
+> submission 1 Mar - are project-management reasons. They decided this
+> correctly and they stay in the decision record: in a paper they would read
+> as having run out of time.
+
 Short, and it belongs in the paper rather than only in the repository. D-073:
 the calibration layer is the contribution; the published ceiling is physical,
 not algorithmic; and the multi-task fallback was prepared, costed and declined
