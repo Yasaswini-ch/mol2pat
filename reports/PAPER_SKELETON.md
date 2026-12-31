@@ -84,6 +84,10 @@ descriptors alongside the fingerprint, clearance keeps the fingerprint alone
 
 ### 3.4 Conformal calibration at the endpoint  **[P1]** — *the core section*
 
+> **Drafted in full: `reports/section_3_4_draft.md`** (31 Dec). Prose, not
+> notes. The outline below is what it covers; edit the draft rather than
+> starting again.
+
 State the exactness result first, because it is what makes the method legitimate:
 
 > `AUC(0→∞) = Dose/CL` and `Cmax(bolus) = Dose/V` are each monotone in **one**
