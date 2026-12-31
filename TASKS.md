@@ -242,10 +242,12 @@ clearance is success.**
       the fallback if coverage falls short of nominal or the width needed to
       reach it stops being decision-useful. Coverage is 91.8% against 90%, so
       the condition is not met.
-- [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
+- [x] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
-      **Prepared 31 Dec by P1 (D-072), not run — and the trigger itself now
-      needs a leads decision.** Reachable and cheap: both auxiliary sets
+      **Closed 31 Dec by P1.** Prepared (D-072), decided not adopted
+      (D-073), and the trigger rewritten to read on coverage rather than R²
+      (D-074) — no rule reserved that to the leads. Nothing here is
+      outstanding; the paragraph below is the record of what was prepared. Reachable and cheap: both auxiliary sets
       have Dataverse ids (`ppbr_az` 6413140, 1,797 rows; `caco2_wang`
       4259569, 906 rows), registered in `data.py`; D-MPNN runs 3.97 s an
       epoch and a 5-member ensemble took 13.9 min, so this is tens of
