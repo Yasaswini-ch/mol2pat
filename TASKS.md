@@ -963,7 +963,20 @@ and plenty for one person.
 
 ---
 
-- [~] **The paper** — `reports/PAPER_SKELETON.md`, drafted 31 Dec by P1.
+- [~] **The paper** — `reports/PAPER_DRAFT.md`, assembled 31 Dec by P1:
+      **one document, 7 sections, ~7,800 words, every section written.** The
+      five sections needing P1 are drafted prose (§§1-2, 3.4, 4.4, 5, 6); the
+      rest were assembled from the committed artefacts and are descriptive.
+      Every one of its 31 percentage figures was traced to `results/` or to a
+      named study before commit.
+      **What is left is editing, not writing** — plus the abstract, which was
+      written last and should be rewritten first, and the 16 D-number
+      parentheticals, which must become ordinary citations.
+      **Blocked on one thing:** `Li 2024` has no reference (below).
+      Section drafts are kept as the record of how it was written:
+      `reports/sections_1_2_draft.md`, `section_3_4_draft.md`,
+      `section_5_draft.md`, `section_6_draft.md`, and the outline in
+      `PAPER_SKELETON.md`.
       Sections, which result and figure goes in each, and the claim each one
       supports, every number cited to the decision or study that produced
       it. **No new experiments are needed for a first full draft and no new
