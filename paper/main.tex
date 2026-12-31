@@ -1,0 +1,984 @@
+% From Molecule to Patient: Uncertainty-Aware Machine Learning for Predicting
+% Human Pharmacokinetics
+%
+% Build:  latexmk -pdf main.tex      (or: pdflatex, bibtex, pdflatex x2)
+%
+% Prose source: ../reports/PAPER_DRAFT.md. Every number here is reproducible
+% from the committed splits and model; ../documents/FACTCHECK.md records how
+% each was checked.
+%
+% BEFORE SUBMISSION: see the \todo notes. Set \showtodos to false to hide them.
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{microtype}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/}{../studies/adaptive_intervals/}{../studies/endpoint_vs_propagation/}}
+
+% --- Editorial notes -------------------------------------------------------
+\newif\ifshowtodos
+\showtodostrue   % <-- set to \showtodosfalse to hide every note below
+\newcommand{\todo}[1]{\ifshowtodos{\color{red}\textsf{\small[TODO: #1]}}\fi}
+\newcommand{\liref}{\ifshowtodos{\color{red}\textsf{\small[Li-ref]}}\fi}
+
+\title{From Molecule to Patient: Uncertainty-Aware Machine Learning\\
+       for Predicting Human Pharmacokinetics}
+
+\author{%
+  Yasaswini\thanks{Project lead; corresponding author.} \and
+  Divya \and Sravani \and Siri
+  \\[0.5em]
+  \small Department of Computer Science and Engineering (AI \& ML)
+  \\
+  \small Project guide: Ms.\ D.~B.\ Santoshi
+}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\todo{written last; rewrite first}
+Machine-learning models predict human pharmacokinetic parameters from molecular
+structure with an accuracy that is now fairly stable across architectures, and
+those parameters can be carried through a compartmental model to a predicted
+concentration--time curve. What such predictions lack is a statement of how
+wrong they might be that can be checked. We attach split conformal prediction
+to the \emph{reported exposure endpoint} rather than to the parameters, show
+that the transfer is exact for $\mathrm{AUC}(0\to\infty)$ and bolus
+$C_{\max}$ because each depends on a single parameter, and measure empirical
+coverage against a scaffold-split test set of 183 human compounds with
+duplicates removed by InChIKey. At a 90\% nominal level the AUC interval covers
+91.8\% of held-out compounds at a width of $\pm 8.7$-fold; we report four
+nominal levels and the width each costs. We further show that the apparent
+alternative---propagating intervals on clearance and volume through the
+simulator---is \emph{valid} but unusable, over-covering at 92.9--98.4\% while
+spanning 25{,}619-fold at one hour, and that sampling inside those intervals,
+which most resembles a confidence band, carries no guarantee at all. Finally,
+nearest-neighbour structural similarity to the training set, the standard
+applicability-domain construction, carries no information about our model's
+error (Spearman $-0.002$), while the model's own ensemble disagreement does
+($+0.307$ for clearance, $+0.434$ for volume), so intervals are normalised by
+the latter. Our point accuracy (clearance $R^2$ 0.336, volume 0.503) is below
+published figures obtained without a scaffold split and is not the
+contribution; the calibrated, measured band is.
+\end{abstract}
+
+\noindent\textbf{Keywords:} human pharmacokinetics; conformal prediction;
+uncertainty quantification; clearance; volume of distribution; applicability
+domain.
+
+\section{Introduction}
+
+\subsection{The problem}
+
+Deciding a first dose in humans requires knowing an exposure, not a parameter.
+What a clinician or a medicinal chemist acts on is the area under the
+concentration--time curve, the peak concentration, or the concentration at a
+given hour; what a model predicts is clearance and volume of distribution. The
+step between the two is arithmetic, and it is the easy part.
+
+The hard part is that a point prediction of exposure, however good, does not
+support a dose decision. A predicted AUC of 2{,}000~ng\,h/mL is actionable only
+with some statement of how wrong it might be, and in this field it might be
+wrong by a factor of two to five. A number offered without that statement
+invites exactly the confidence it has not earned.
+
+\subsection{What exists}
+
+Machine-learning prediction of human pharmacokinetic \emph{parameters} from
+structure is a solved-enough problem to have a published ceiling.
+\citet{jia2025} report a clearance $R^2$ of 0.48 and a VDss $R^2$ of 0.60 on a
+test set of human intravenous data, and carry those parameters through a
+physiologically based model to predict full concentration--time profiles,
+reaching 43\% of AUC and 39\% of $C_{\max}$ within two-fold. \liref{}
+\citet{li2024} report a clearance $R^2$ of 0.546 with a directed
+message-passing network.
+
+Our own predictor is not better than these and is not meant to be: on a harder
+split it reaches 0.336 and 0.503 (Section~\ref{sec:accuracy}, and
+Sections~\ref{sec:comparison} and \ref{sec:why} on why the comparison is not
+like-for-like). \textbf{The predictor is instrumental here.}
+
+\subsection{The gap}
+\label{sec:gap}
+
+Work in this area reports accuracy---fold errors, $R^2$, the percentage of
+compounds within two-fold. Some of it also displays a band around a predicted
+curve. What we could not find is the step that makes such a band usable:
+
+\begin{quote}
+\textbf{a stated coverage level, and a measurement of whether the band achieves
+it.}
+\end{quote}
+
+That sentence is the paper's claim and it is deliberately narrow. \textbf{The
+broader version---that nobody displays uncertainty---is false, and visibly so.}
+Figure~9 of \citet{jia2025} plots a shaded region around each predicted
+profile. It is a \emph{structural sensitivity envelope}: the span of
+simulations across five tissue distribution models (PK-Sim standard,
+Berezhkovskiy, Poulin \& Theil, Rodgers et al.\ and Schmidt). It shows how much
+the prediction moves when one modelling choice is varied. It carries no
+probabilistic interpretation and makes no claim about how often the truth falls
+inside it, and that paper reports no such measurement. The words
+\emph{conformal}, \emph{confidence interval}, \emph{prediction interval},
+\emph{coverage} and \emph{bootstrap} do not appear in it.
+
+So the distinction we draw is not between showing a band and not showing one.
+It is between \textbf{a band that depicts a modelling choice and a band that
+makes a falsifiable promise.} This paper makes the promise and then checks it.
+
+\subsection{Contributions}
+
+\begin{enumerate}
+  \item \textbf{Conformal calibration attached to the reported endpoint rather
+    than to the parameters.} We show the transfer is exact for AUC and bolus
+    $C_{\max}$---$|\Delta \log \mathrm{AUC}| = |\Delta \log \mathrm{CL}|$
+    identically---which means the endpoint can be calibrated from several
+    hundred parameter residuals and does not depend on the scarce supply of
+    measured curves (Section~\ref{sec:conformal}).
+  \item \textbf{A measured account of what parameter propagation does.} Taking
+    the envelope of a $\mathrm{CL}\times V$ box is \emph{valid} and we
+    demonstrate it, over-covering at 92.9--98.4\% against a 90\% level. It is
+    also unusable: 25{,}619-fold wide at one hour against the endpoint route's
+    37-fold, with its lower bound below the analytical limit of quantification
+    for 55\% of compounds. \textbf{An interval that cannot be wrong cannot
+    inform a decision either} (Section~\ref{sec:propagation}). Sampling
+    \emph{inside} that box---which looks the most like a confidence
+    band---carries no guarantee at all.
+  \item \textbf{Coverage measured at four nominal levels}, with the interval
+    width each level costs, against a scaffold-split test set with leakage
+    controlled by InChIKey (Section~\ref{sec:coverage}).
+  \item \textbf{A null result that bears directly on practice.}
+    Nearest-neighbour structural similarity to the training set---the standard
+    applicability-domain construction, and the one the base paper uses---carries
+    no information about our model's error (Spearman $-0.002$ over 183
+    compounds), while the model's own ensemble disagreement does ($+0.307$ and
+    $+0.434$). Intervals should be normalised by the latter
+    (Section~\ref{sec:ad}).
+\end{enumerate}
+
+We do not claim a better predictor, and Section~\ref{sec:why} says why we did
+not pursue one.
+
+\section{Related work}
+
+\subsection{Predicting PK parameters from structure}
+
+\liref{} The modern baseline is message-passing and consensus models over
+curated human intravenous datasets, principally the compilation of
+\citet{lombardo2018}. \citet{jia2025} reach $R^2$ 0.48 for clearance and 0.60
+for VDss with a consensus model (their Table~2); \citet{li2024} report 0.546 for
+clearance with a D-MPNN. Reported accuracy has been roughly stable across
+architectures, which is consistent with the ceiling being set by the
+biology---transporters, metabolic enzymes and between-person
+variability---rather than by the model class.
+
+\subsection{From parameters to profiles}
+
+\citet{jia2025} carry predicted parameters into a physiologically based model
+and report endpoint accuracy directly: 43\% of AUC and 39\% of $C_{\max}$
+within two-fold, 80\% and 82\% within five-fold. This is the comparison that
+matters for our work, and it is worth noting that \textbf{endpoint accuracy is
+substantially worse than the parameter accuracy behind it}---43\% against
+64\%---which is the expected direction and a caution against planning an
+endpoint target from a parameter figure.
+
+\subsection{Conformal prediction, and the comparison problem}
+\label{sec:comparison}
+
+Split conformal prediction \citep{vovk2005,lei2018} gives distribution-free,
+finite-sample marginal coverage given exchangeability between calibration and
+test data. It is established machinery; our contribution is where we attach it
+and the fact that we measure what it delivers, not the method itself. Two
+properties matter throughout and are easy to overstate: the guarantee is
+\textbf{marginal, not conditional}, and it \textbf{assumes exchangeability},
+which a scaffold split deliberately breaks
+(Sections~\ref{sec:marginal} and \ref{sec:exchange}).
+
+\paragraph{The honest comparison.} Our clearance $R^2$ of 0.336 is below the
+0.48 of \citet{jia2025}, and the two are not measured on comparable tasks. That
+work splits approximately 88\%/12\%, controlling leakage by removing training
+compounds that ``share identical descriptors'' with the test set (their
+Methods). The words \emph{scaffold}, \emph{Murcko} and \emph{Bemis} appear
+nowhere in it---so their test compounds share core structures with their
+training set. We split by Bemis--Murcko scaffold \citep{bemis1996}, so ours by
+construction do not, and we remove duplicates by \textbf{InChIKey} across a
+shared Lombardo lineage, which is strictly stronger than descriptor identity:
+two distinct molecules can differ in descriptors and still be close analogues.
+
+We state this once, here, and do not repeat it as a defence. \textbf{A lower
+number on a harder and more honestly controlled task is not a worse model}, and
+Section~\ref{sec:why} returns to why chasing the published figure would not
+have improved the contribution.
+
+\subsection{Uncertainty in PK prediction specifically}
+
+Here the record is thin, which is the opening this work occupies. Sensitivity
+analyses across structural model variants are common and are what Figure~9 of
+\citet{jia2025} shows. Ensemble spread is sometimes reported as a qualitative
+confidence signal. What we did not find is a stated nominal coverage level
+accompanied by a measurement of empirical coverage on held-out human
+data---which is the object of Section~\ref{sec:coverage} and the reason the
+width figures in Section~\ref{sec:widths} are reported rather than minimised.
+
+\section{Methods}
+
+\subsection{Data}
+
+Clearance and steady-state volume of distribution are taken from the human
+intravenous compilation of \citet{lombardo2018}, obtained via the PKSmart
+redistribution. \textbf{The published compilation covers 1{,}352 compounds; the
+redistributed file we use holds 1{,}283}, and we cite the latter because it is
+what the work was done on.
+
+Standardisation removes salts and solvents, canonicalises tautomers, computes
+an InChIKey, and drops molecules above \textbf{900~Da}---the same
+small-molecule cutoff used by the base paper. Of the compounds entering
+standardisation, 304 were discarded with a logged reason: 92 above the weight
+cutoff and 212 as duplicate structures resolved in favour of one source. After
+curation \textbf{1{,}218 compounds} carry both a clearance and a volume value,
+and every one of them has Lombardo as its source---no in vitro assay reaches
+these targets.
+
+That last point needs stating because the obvious public alternatives do not
+measure the same thing. Hepatocyte and microsome clearance assays are in vitro
+intrinsic clearance, in different units, and are never a source for either
+target here. Mixing an in vitro assay into an in vivo clearance target is a
+silent error: the values are plausible and the units are not.
+
+\paragraph{Units.} Clearance is reported by the source in mL/min/kg and stored
+as L/h/kg (factor 0.06); volume as L/kg; concentration as ng/mL; time in hours;
+dose normalised to 1~mg/kg over a 70~kg standard body weight. Both parameters
+are modelled on a $\log_{10}$ scale. Exactly two conversion constants exist in
+the codebase, each applied at exactly one boundary, because an undetected
+factor of 60 here is invisible in every downstream number.
+
+\subsection{Splits and leakage control}
+
+The 1{,}218 compounds are split by \textbf{Bemis--Murcko scaffold}
+\citep{bemis1996} into 852 training, 183 calibration and 183 test compounds,
+frozen by seed and commit hash. Scaffold splitting places unseen core
+structures in the test set, which is a harder and more realistic test than a
+random split for prospective use.
+
+Because clearance and volume share a source with our evaluation compounds,
+duplicates are removed by \textbf{InChIKey} across the whole lineage, and the
+three splits are asserted pairwise disjoint on every test run. All three
+pairwise intersections are empty.
+
+\paragraph{The first split failed, and the failure is reported rather than
+discarded.} Version~1 was scaffold-split but not balanced for ring systems: its
+calibration set contained no acyclic compounds while its test set contained 40.
+Calibration and test were therefore not exchangeable by construction, and a
+90\% interval delivered \textbf{84.9\%} empirical coverage (95\% CI
+79.0--89.3\%). Because a failed coverage guarantee is the one outcome this work
+cannot report as a success, the split was replaced by a ring-balanced one under
+a new name, with v1 kept frozen and its numbers attached to it. The episode
+demonstrates that a split can pass a leakage test and still be unfit for
+conformal calibration---leakage and exchangeability are different properties,
+and only the first is usually checked.
+
+\subsection{Predictor}
+
+The reported predictor is a random forest of 500 trees over Morgan fingerprints
+(radius 2, 2048 bits, chirality retained), fitted separately for each target on
+the training split only.
+
+The feature set differs by target, which was determined empirically and not
+assumed: volume of distribution benefits from RDKit physicochemical descriptors
+concatenated to the fingerprint, while clearance does not and keeps the
+fingerprint alone. Per-compound uncertainty is taken as the standard deviation
+across the forest's trees.
+
+A Chemprop directed message-passing ensemble (five members) was also built and
+evaluated and is \textbf{not} the reported model; Section~\ref{sec:why}
+explains that decision. Results in this paper should therefore not be read as a
+message-passing network's.
+
+\subsection{Conformal calibration at the exposure endpoint}
+\label{sec:conformal}
+
+A pharmacokinetic model predicts parameters; a dose decision is made on an
+exposure. Any uncertainty statement that is to be useful must therefore attach
+to the reported exposure, not to the parameters behind it.
+
+\subsubsection{Split conformal prediction}
+
+The training set fits the model; a disjoint calibration split, which the model
+never sees during fitting, supplies residuals; the test split is used only for
+evaluation. For a target miscoverage $\alpha$, let $r_1,\dots,r_n$ be the
+absolute residuals on the calibration split, measured on the $\log_{10}$ scale
+we report in. The conformal half-width is the empirical quantile
+\begin{equation}
+  q_\alpha \;=\; \mathrm{Quantile}\!\left(\{r_i\},\;
+    \frac{\lceil (n+1)(1-\alpha)\rceil}{n}\right),
+  \label{eq:quantile}
+\end{equation}
+and the prediction interval for a new compound is
+$[\hat{y}-q_\alpha,\ \hat{y}+q_\alpha]$. The finite-sample correction in the
+level is not cosmetic: it is what makes marginal coverage \emph{at least}
+$1-\alpha$ rather than approximately $1-\alpha$. With our calibration split of
+$n=183$ and $\alpha=0.1$ the level evaluates to
+$\lceil 184 \times 0.9\rceil/183 = 166/183 = 0.9071$, so the half-width is the
+90.71st percentile of the absolute residuals, not the 90th.
+
+Because the interval is symmetric in $\log_{10}$ space it is multiplicative on
+the natural scale: a half-width $q$ corresponds to a factor $10^{q}$ either
+side of the point prediction.
+
+\subsubsection{Why the endpoint, and why this costs no calibration data}
+
+Calibrating the reported quantity rather than the parameters sounds as though it
+should be expensive. Measured human concentration--time profiles are
+scarce---we were able to curate three (Section~\ref{sec:nthree})---whereas
+parameter measurements number in the hundreds. If endpoint calibration required
+measured curves, the method would be limited by the scarcest resource in the
+field.
+
+For the two endpoints that matter most it requires nothing of the kind, and the
+reason is an exact algebraic identity rather than an approximation. For an
+intravenous dose,
+\begin{equation}
+  \mathrm{AUC}(0\to\infty) \;=\; \frac{D}{\mathrm{CL}},
+  \qquad
+  C_{\max}(\text{bolus}) \;=\; \frac{D}{V},
+  \label{eq:endpoints}
+\end{equation}
+each of which is monotone in a \emph{single} parameter. Taking logarithms,
+$\log_{10}\mathrm{AUC} = \log_{10} D - \log_{10}\mathrm{CL}$. The dose is
+identical in the predicted and the observed quantity, so it cancels in a
+difference, and
+\begin{equation}
+  \bigl|\log_{10}\mathrm{AUC}_{\text{pred}}
+      - \log_{10}\mathrm{AUC}_{\text{obs}}\bigr|
+  \;=\;
+  \bigl|\log_{10}\mathrm{CL}_{\text{pred}}
+      - \log_{10}\mathrm{CL}_{\text{obs}}\bigr|
+  \label{eq:identity}
+\end{equation}
+\textbf{exactly}. The absolute residual on the endpoint and the absolute
+residual on the parameter are the same number. Calibrating on several hundred
+clearance residuals therefore \emph{is} calibrating on AUC, with no transfer
+step, no approximation, and no appeal to the scarce curve data. The same
+argument carries $V$ to bolus $C_{\max}$.
+
+This gives the construction a second property we use as a correctness check: for
+these two endpoints the parameter route and the endpoint route must agree, and
+where our implementation produces both, they do.
+
+On our calibration split at $\alpha=0.1$ the half-widths are $q=0.941$ for AUC
+and $q=0.769$ for $C_{\max}$, corresponding to factors of $\mathbf{8.7\times}$
+and $\mathbf{5.9\times}$ either side of the point prediction.
+
+\subsubsection{Where the identity stops}
+
+The identity above is the exception, not the rule, and the boundary is sharp. It
+holds only because AUC and bolus $C_{\max}$ each depend on one parameter. It
+fails for $C(t)$ at any finite time, which depends on both CL and $V$; for
+$\mathrm{AUC}(0\to t_{\text{last}})$, which is what a real measured curve
+actually yields; for $C_{\max}$ under infusion rather than bolus administration;
+and for every two-compartment endpoint.
+
+For these the residual must be computed on the endpoint itself, which returns us
+to the scarce-data regime: the concentration band is limited by the number of
+curated profiles, and that scarcity is a property of the available literature
+rather than of the method (Section~\ref{sec:nthree}). We state this explicitly
+because it bounds what our result claims. The coverage figures we report for AUC
+and $C_{\max}$ rest on several hundred calibration compounds; a
+concentration-level band would not.
+
+\subsubsection{Three things called propagation, only one of which is sound}
+\label{sec:three-routes}
+
+The natural alternative is to construct intervals on CL and $V$ separately and
+push them through the simulator. Three distinct procedures are commonly
+described in these terms, and they behave differently
+(Table~\ref{tab:routes}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Three routes to a band around a predicted curve. Only the third is
+    both valid and usable; the second is the one that most resembles a
+    confidence band.}
+  \label{tab:routes}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    Route & Guarantee & Usable \\
+    \midrule
+    Envelope of the $\mathrm{CL}\times V$ box
+      & \textbf{Valid} --- over-covers, 92.9--98.4\% & \textbf{No} \\
+    Sampling inside the box
+      & \textbf{None} & --- \\
+    Calibrating the reported endpoint
+      & Valid & \textbf{Yes} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{The envelope is valid, and we measured it.} Taking the extreme
+corners of the rectangle formed by a CL interval and a $V$ interval produces a
+band that covers \emph{more} than its nominal level, between 92.9\% and 98.4\%
+against a 90\% promise. We initially expected it to be invalid, pre-registered
+that prediction, and our own ablation refuted it. We report the refutation
+because the weaker claim is the one that survives contact with the numbers.
+
+\paragraph{It is nonetheless useless, which is the stronger objection.} At one
+hour the envelope spans a factor of 25{,}619 against the endpoint route's 37,
+and its lower bound falls below the analytical limit of quantification for 55\%
+of compounds. An interval that cannot be wrong cannot inform a decision either;
+``valid but uninformative'' is not a defensible position for a method whose
+purpose is to support dosing judgements.
+
+\paragraph{Sampling inside the box carries no guarantee at all}, and this is the
+route that most needs naming. Drawing CL and $V$ from within their respective
+intervals and plotting the resulting family of curves produces something that
+looks exactly like a confidence band---a shaded region, narrow where the curves
+agree, wide where they diverge---and has no coverage property whatsoever. The
+visual resemblance is the hazard. Our implementation refuses CL and $V$ as
+inputs to the calibration layer specifically to make this construction
+impossible to write by accident.
+
+\subsubsection{What the guarantee does and does not say}
+\label{sec:marginal}
+
+Two qualifications belong here rather than in a discussion section, because both
+bear on how the numbers in Section~\ref{sec:results} should be read.
+
+\textbf{The guarantee is marginal, not conditional.} Coverage of $1-\alpha$
+holds across the population of compounds, not for any named compound. It is
+never correct to say that a particular molecule's interval covers its true
+exposure with 90\% probability. Where per-compound widths differ---as they do
+under the normalised variant of Section~\ref{sec:widths}---the ordering is
+informative, but it does not convert a marginal guarantee into a conditional
+one.
+
+\textbf{The guarantee assumes exchangeability between the calibration and test
+splits, and our scaffold split deliberately violates it.} Conformal prediction
+requires that calibration and test compounds be drawn from the same
+distribution; a scaffold split is constructed precisely so that test compounds
+have core structures absent from training. Coverage may therefore degrade for
+unfamiliar chemistry. We measure that rather than avoiding it
+(Section~\ref{sec:exchange}): it is the honest operating condition for
+prospective use, where the compound of interest is new by definition.
+
+\textbf{Population variability is a separate quantity and is never merged with
+this band.} Our parameter source reports population \emph{mean} values, so the
+residuals above describe error about the typical patient.
+
+\subsection{Population variability, reported separately}
+\label{sec:population}
+
+Between-patient spread is reported as a separate Monte-Carlo band: clearance and
+volume are drawn lognormally at a 30\% coefficient of variation, and the
+resulting curves summarised as a percentile envelope. \textbf{The two bands are
+never merged}, because they answer different questions and a single combined
+interval would misstate what is guaranteed. One is measured and carries a
+coverage claim; the other is assumed and carries none.
+
+The 30\% figure is an assumption, but it is bounded by our own data. Under the
+lognormal model the coefficient of variation depends on the log-scale standard
+deviation alone, and taking a reciprocal preserves it, so
+\begin{equation}
+  \mathrm{CV}(\mathrm{AUC}) = \mathrm{CV}(\mathrm{CL}),
+  \qquad
+  \mathrm{CV}(C_{\max}) = \mathrm{CV}(V)
+  \label{eq:cv}
+\end{equation}
+exactly rather than approximately. The dispersion printed in our curated sources
+is therefore the parameter CV directly: diclofenac gives 18.8\% and 18.7\% over
+8 subjects \citep{leuratti2019}, doxorubicin 24\% and 47\% over 23
+\citep{villalobos2020}. A 30\% assumption is thus conservative on clearance and
+mid-range on volume. Section~\ref{sec:popcv} states why it is not narrowed and
+why it should not be read per drug class.
+
+\section{Results}
+\label{sec:results}
+
+All figures below are measured on the 183-compound scaffold-split test set and
+regenerate from the committed splits and model.
+
+\subsection{Parameter accuracy}
+\label{sec:accuracy}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Point accuracy on the held-out test set ($n=183$), $\log_{10}$
+    scale. GMFE is the geometric mean fold error; AFE the average fold error.}
+  \label{tab:accuracy}
+  \small
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Target & $n$ & $R^2$ & RMSE & GMFE & AFE & $<2$-fold & $<3$-fold \\
+    \midrule
+    Clearance & 183 & \textbf{0.336} & 0.531 & 2.48 & 0.96 & 50.3\% & 67.8\% \\
+    VDss      & 183 & \textbf{0.503} & 0.453 & 2.22 & 0.87 & 56.8\% & 71.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Geometric mean fold error is 2.48 for clearance and 2.22 for volume: the typical
+prediction is out by rather more than a factor of two. Average fold error near 1
+(0.96 and 0.87) indicates no large systematic bias in either direction, so the
+error is dispersion rather than offset---which matters for calibration, because
+a symmetric interval is then the right shape.
+
+These figures are below the published 0.48 and 0.60, which were obtained without
+a scaffold split (Section~\ref{sec:comparison}). Section~\ref{sec:why} addresses
+the gap directly.
+
+\subsection{Empirical coverage: the central result}
+\label{sec:coverage}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Empirical coverage against nominal level, with the interval width
+    each level costs. Every empirical value lies within the 95\% confidence
+    interval of its nominal level.}
+  \label{tab:coverage}
+  \small
+  \begin{tabular}{llrlrr}
+    \toprule
+    Endpoint & Nominal & Empirical & 95\% CI & Half-width & Fold either side \\
+    \midrule
+    $\mathrm{AUC}(0\to\infty)$ & 95\% & \textbf{96.7\%} & 93.0--98.5\% & 1.344 & $22.1\times$ \\
+    $\mathrm{AUC}(0\to\infty)$ & 90\% & \textbf{91.8\%} & 86.9--95.0\% & 0.941 & $8.7\times$ \\
+    $\mathrm{AUC}(0\to\infty)$ & 80\% & \textbf{82.0\%} & 75.8--86.9\% & 0.634 & $4.3\times$ \\
+    $\mathrm{AUC}(0\to\infty)$ & 70\% & 67.8\% & 60.7--74.1\% & 0.479 & $3.0\times$ \\
+    \addlinespace
+    $C_{\max}(\text{bolus})$ & 95\% & 95.6\% & 91.6--97.8\% & 0.951 & $8.9\times$ \\
+    $C_{\max}(\text{bolus})$ & 90\% & \textbf{90.7\%} & 85.6--94.1\% & 0.769 & $5.9\times$ \\
+    $C_{\max}(\text{bolus})$ & 80\% & 79.2\% & 72.8--84.5\% & 0.556 & $3.6\times$ \\
+    $C_{\max}(\text{bolus})$ & 70\% & 68.3\% & 61.2--74.6\% & 0.420 & $2.6\times$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{This is the paper's central claim and it is a measurement, not a
+construction.} At every one of the eight points the empirical coverage falls
+within the 95\% confidence interval of its nominal level, so the guarantee is
+kept throughout; the largest shortfall is 2.2 points and the largest excess 1.8.
+
+The widths are the honest cost, and we report them rather than minimising them.
+A 90\% interval on AUC spans a factor of 8.7 either side of the point
+prediction---a 76-fold total range. For a first-in-human dose decision that is
+wide, and it is what a defensible 90\% claim on this data costs. Narrowing it
+without weakening the guarantee requires a better predictor, not a different
+calibration.
+
+Section~\ref{sec:undercover} notes that three of the eight levels sit marginally
+below nominal, all at the lower levels, none significantly so.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig1_calibration.pdf}
+  \caption{Calibration: empirical against nominal coverage.
+    \todo{check this renders at the intended size}}
+  \label{fig:calibration}
+\end{figure}
+
+\subsection{Per-compound widths: the interval adapts, and by how much}
+\label{sec:widths}
+
+A fixed-width conformal interval assigns the same half-width to every compound.
+Normalising the residual by the model's own ensemble spread before taking the
+conformal quantile produces an interval that widens for compounds the model is
+unsure about, at the same marginal coverage.
+
+Sorting the test set into quartiles by predicted difficulty, mean absolute error
+rises monotonically---0.284, 0.342, 0.446, 0.503 $\log_{10}$---confirming the
+ordering is real rather than cosmetic. Against the fixed $\pm 8.7$-fold
+baseline, the most confident quartile reaches $\mathbf{\pm 4.3}$-fold and the
+least confident $\mathbf{\pm 13.9}$-fold.
+
+Two cautions belong with this result. Conditional coverage is not guaranteed by
+either method, so a flatter coverage profile across quartiles is desirable but
+not promised. And the difficulty signal is moderate
+(Section~\ref{sec:ad}), which bounds how much normalisation can equalise the
+quartiles.
+
+\subsection{Similarity does not predict this model's error}
+\label{sec:ad}
+
+The claim, in one sentence: \textbf{the standard way of deciding when to trust a
+QSAR prediction carries no information about when to trust this one.}
+
+\citet{jia2025} define an applicability domain by nearest-neighbour similarity
+to the training set, using Jaccard and Euclidean distances with Jaccard
+thresholds of 0.4 and 0.5 on FCFP6 descriptors. They are not unusual in this; it
+is the common construction.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Candidate predictors of absolute error, Spearman correlation over all
+    183 test compounds, against the model of record.}
+  \label{tab:ad}
+  \small
+  \begin{tabular}{lrl}
+    \toprule
+    Candidate predictor of absolute error & Spearman & \\
+    \midrule
+    Nearest-neighbour Tanimoto to \emph{train} & $\mathbf{-0.002}$ & the applicability domain \\
+    Nearest-neighbour Tanimoto to \emph{calib} & $-0.076$ & the conformal assumption \\
+    Ensemble spread, clearance & $\mathbf{+0.307}$ & $p=2.3\times10^{-5}$ \\
+    Ensemble spread, VDss & $\mathbf{+0.434}$ & $p=8.4\times10^{-10}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Zero, not weak}---and not for want of range: similarity to train runs
+from 0.09 to 0.90, an unrelated structure through to a close analogue, and the
+error does not move across it. Coverage is likewise flat along both distances, in
+quartiles, for fixed and normalised intervals alike.
+
+\paragraph{Say what this is and what it is not.} It is a measurement on
+\emph{our} data with \emph{our} model and \emph{our} fingerprint, on a scaffold
+split. It is \textbf{not} a refutation of the results of \citet{jia2025}, and
+writing it as one would be both wrong and easy to attack. What it supports is
+the narrower, defensible claim: on this task a similarity-based applicability
+domain would have selected compounds no better than chance, while the model's own
+disagreement with itself ranks its errors---which is why
+Section~\ref{sec:widths}'s intervals are normalised by ensemble spread and not by
+similarity.
+
+\paragraph{Why it is unsurprising, which is the part that makes it publishable
+rather than anomalous.} Clearance is set by metabolic enzymes and transporters,
+and those respond to features a structural fingerprint represents badly. One
+fluorine blocking a site of metabolism can shift clearance several-fold while
+barely moving a Morgan fingerprint; two unrelated scaffolds cleared by the same
+CYP behave alike. A fingerprint measures what a molecule \emph{looks like};
+clearance depends on what an enzyme \emph{does to it}.
+
+\paragraph{The same study answers the exchangeability question.}
+\label{sec:exchange}
+Coverage does \emph{not} measurably degrade with distance from the calibration
+set here---it is flat along that distance in quartiles, for fixed and normalised
+intervals alike. Conformal prediction predicts degradation in principle and the
+honest report is that we looked for it at $n=183$ and did not find it, which
+bounds the claim rather than making it. A small degradation could hide at this
+sample size; the correlations above are the stronger evidence because they use
+every compound and do not depend on bin edges.
+
+\subsection{Calibrating the endpoint versus propagating parameter intervals}
+\label{sec:propagation}
+
+Section~\ref{sec:three-routes} argues that the three routes differ;
+Table~\ref{tab:ablation} is the measurement behind it.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Endpoint calibration against parameter propagation, at a 90\% nominal
+    level.}
+  \label{tab:ablation}
+  \small
+  \begin{tabular}{llrl}
+    \toprule
+    Route & Coverage at 90\% nominal & Width at 1\,h & Usable \\
+    \midrule
+    Envelope of the $\mathrm{CL}\times V$ box & 92.9--98.4\% across times & $25{,}619\times$ & no \\
+    Sampling inside the box & no guarantee & --- & no \\
+    Calibrating the endpoint & 91.8\% & $37\times$ & \textbf{yes} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The envelope \textbf{over-covers}: it is a valid interval, and we had
+pre-registered the prediction that it would not be. That prediction was wrong and
+is reported as wrong, because the weaker claim is the one the data supports. What
+disqualifies the envelope is not invalidity but width---at one hour it spans four
+orders of magnitude, and its lower bound falls below the analytical limit of
+quantification for 55\% of compounds, meaning the interval includes
+``undetectable'' for more than half the test set.
+
+Sampling inside the box is the construction this design exists to prevent. It
+produces a cloud of curves that looks exactly like a confidence band---narrow
+where the sampled curves agree, wide where they diverge---and has no coverage
+property whatsoever. Its visual resemblance to a calibrated band is precisely
+what makes it dangerous.
+
+\subsection{Against measured human profiles}
+\label{sec:profiles}
+
+Three curated human profiles are available (Section~\ref{sec:nthree}):
+diclofenac, doxorubicin and midazolam, each digitised from a published
+intravenous study with its source recorded.
+
+Validating the simulator against them requires care, because non-compartmental
+analysis of our own simulated curve would merely recover $D/\mathrm{CL}$. The
+comparison is therefore between non-compartmental analysis of the
+\emph{observed} curve and the \emph{analytic} prediction, using the compounds'
+literature parameters rather than predicted ones so the predictor is not in the
+way.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Simulator validation against measured curves, using frozen literature
+    parameters. The half-life columns show the one-compartment model's limit
+    directly.}
+  \label{tab:simulator}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Compound & Window (h) & Obs.\ $t_{1/2}$ & $\ln 2 \cdot V/\mathrm{CL}$
+      & $\mathrm{AUC}(0\to\infty)$ & Pred./obs. \\
+    \midrule
+    Diclofenac  & 0.05--2  & 0.47\,h  & 0.73\,h  & 3{,}833 & 1.38 \\
+    Doxorubicin & 0.25--72 & 32.9\,h  & 16.9\,h  & 2{,}502 & 0.78 \\
+    Midazolam   & 0.08--5  & 1.67\,h  & 2.40\,h  & 165     & 1.90 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Agreement within 0.78--1.90 fold on three compounds is consistent with the
+simulator being arithmetically correct; it is far too small a sample to be a
+validation of the \emph{predictions}, and Section~\ref{sec:nthree} says so.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig2_profiles.pdf}
+  \caption{Predicted profiles with calibrated bands against the three measured
+    human curves.}
+  \label{fig:profiles}
+\end{figure}
+
+\subsection{Intervals that change a decision}
+
+To show the intervals do work rather than merely exist, a tool-calling agent is
+given predicted exposures with their calibrated bands and asked to rank
+compounds. Where two compounds' intervals overlap it declines to rank them, and
+where they separate it ranks them. This is a demonstration that a calibrated band
+supports abstention---the behaviour a point prediction cannot support---and is
+not itself a claim about agent performance.
+
+\section{Limitations}
+
+A reviewer trusts a paper that states these before being asked. Several are
+findings in their own right and are written that way.
+
+\subsection{Three curated profiles, and why that is a finding about the field}
+\label{sec:nthree}
+
+The concentration-level validation rests on \textbf{three} measured human
+profiles. That is a small number and it bounds what Section~\ref{sec:profiles}
+can claim.
+
+It is not, however, a shortfall of effort. Across two systematic screens of the
+open-access record we examined \textbf{21 compounds over 81 papers and obtained
+0 usable curves}. A second route, harvesting reported AUC and $C_{\max}$
+endpoints rather than digitising figures, was built and run and \textbf{did not
+widen the pool at all}---the constraint was never the figure, it was the absence
+of adult, single-dose, intravenous studies in the open-access pool. The three we
+hold were found before either screen existed, which is itself evidence that the
+pool was thin from the start rather than badly searched.
+
+\paragraph{Consequence for the method.} Section~\ref{sec:conformal} shows that
+AUC and bolus $C_{\max}$ calibrate from several hundred parameter residuals, so
+the headline coverage figures do not depend on these three curves. What does
+depend on them is any statement about the concentration band at a particular
+time, which is why this paper reports coverage on endpoints and treats the
+curves as illustration. A concentration-level coverage figure would need a
+profile set an order of magnitude larger, and that is the single most valuable
+thing anyone could add to this work.
+
+\subsection{A one-compartment model, wrong in a known direction}
+\label{sec:onecomp}
+
+For a drug whose disposition is genuinely bi-exponential the model is wrong in a
+\emph{predictable} direction, which is better than being wrong unpredictably.
+
+\begin{itemize}
+  \item \textbf{$C_{\max}$ runs systematically low.} True initial concentration
+    uses the central volume, which is smaller than VDss, so $D/V$ under-predicts
+    the peak. For doxorubicin $D/V$ gives \textbf{79~ng/mL} against a first
+    \emph{observed} concentration of \textbf{2{,}700~ng/mL}.
+  \item \textbf{AUC is unaffected.} $\mathrm{AUC}(0\to\infty)=D/\mathrm{CL}$
+    holds for any linear model regardless of compartment count, which is why the
+    AUC results are the ones to lead on.
+  \item \textbf{The terminal half-life disagrees.} For doxorubicin the observed
+    terminal half-life is \textbf{32.9\,h} against \textbf{16.9\,h} from
+    $\ln 2 \cdot V/\mathrm{CL}$---a factor of 1.9. One compartment cannot
+    represent a slow terminal phase, and this is what that failure looks like
+    numerically.
+\end{itemize}
+
+Two-compartment extension is scoped and not done.
+
+\subsection{The non-compartmental comparison omits the start of the curve}
+
+The trapezoid integration begins at the \emph{first sample}, and an intravenous
+bolus peaks before anyone draws blood. The omitted head is therefore not an
+error term---it is missing area, and it is large: at least 23.2\% of
+diclofenac's $\mathrm{AUC}(0\to\infty)$, at least 27.0\% of doxorubicin's, at
+least 1.1\% of midazolam's. Those are \emph{floors}, computed as a rectangle at
+the first observed concentration; a falling curve means the true omission is
+larger.
+
+\textbf{We do not fit an initial concentration}, because the obvious fix fails
+in both directions. Back-extrapolating doxorubicin's first two points gives
+$C_0 = 11{,}269$~ng/mL against a first observation of 2{,}700---a four-fold
+over-shoot from two points on a multi-exponential decline. Using $D/V$ gives
+79~ng/mL, \emph{below} the first observation, which is
+Section~\ref{sec:onecomp}'s error exactly. Having measured both, we report the
+omission rather than estimate it away, and prefer a paper's own reported AUC
+where one exists. Tail extrapolation, by contrast, is small: 2.7\%, 16.1\% and
+9.5\% respectively.
+
+\subsection{The population band is assumed; the conformal band is measured}
+\label{sec:popcv}
+
+Section~\ref{sec:population} bounds the 30\% coefficient of variation against
+our own data, but it remains \textbf{a per-project constant, not a per-drug-class
+one}. Two compounds cannot establish a class-specific value, and real
+between-subject variability differs by class. The band should be read as an
+illustration of population spread at a plausible magnitude, not as a prediction
+for a named drug.
+
+\subsection{Coverage is marginal, and three of eight levels sit below nominal}
+\label{sec:undercover}
+
+\textbf{Marginal, not conditional.} The guarantee is $1-\alpha$ across the
+population of compounds, never for one named compound.
+
+\textbf{And three of the eight reported levels under-cover}: AUC at 70\% nominal
+delivers 67.8\% ($-2.2$ points), $C_{\max}$ at 80\% delivers 79.2\% ($-0.8$),
+$C_{\max}$ at 70\% delivers 68.3\% ($-1.7$). Every one of those 95\% confidence
+intervals contains its nominal level, so none is a statistically significant
+shortfall at $n=183$---but the pattern is at the low levels, and we report it
+rather than quoting only the levels that over-cover. A reader checking
+Table~\ref{tab:coverage} will see it anyway.
+
+\subsection{Scope of the predictions}
+
+\begin{itemize}
+  \item \textbf{Intravenous, single dose, adults.} No oral absorption, no
+    multiple dosing, no paediatric or organ-impairment adjustment.
+  \item \textbf{Dose linearity is assumed}, and is false for drugs with
+    saturable clearance. The base paper assumes it too.
+  \item \textbf{Venous versus peripheral sampling.} Venous $C_{\max}$ is
+    systematically over-predicted relative to peripheral; comparisons use
+    peripheral where the source allows.
+  \item \textbf{The reported predictor is a random forest}, not the Chemprop
+    ensemble, which was built, tested and deliberately not adopted.
+  \item \textbf{The training data is curated literature}, and systematic error
+    in the source propagates into both our predictions and our residuals---the
+    calibration cannot detect a bias shared by training and calibration sets.
+\end{itemize}
+
+\section{Why we did not pursue a better predictor}
+\label{sec:why}
+
+Our clearance $R^2$ of 0.336 is below the published 0.48, and a reader is
+entitled to ask why we did not close that gap before reporting a calibration
+layer built on top of it. Three reasons, in order of weight.
+
+\subsection{The predictor is instrumental to the claim, not part of it}
+
+The object of this work is a confidence band with a stated coverage level and a
+measurement of whether it is achieved. That object is unchanged by the accuracy
+of the predictions underneath it: conformal calibration is
+\textbf{distribution-free} and makes no assumption about the quality of the
+underlying model. A better predictor produces smaller residuals and therefore
+narrower intervals at the same nominal coverage---a quantitative improvement in
+usefulness---but it does not alter what is being promised, nor whether the
+promise is kept.
+
+Put concretely: the 90\% AUC interval is currently $\pm 8.7$-fold. A predictor
+reaching the published ceiling would narrow that, and the narrowing would be
+worth having. It would not change the fact that the interval covers 91.8\% of
+held-out compounds against a 90\% claim, which is the result.
+
+\subsection{The comparison is not like-for-like, so the gap is smaller than it
+looks}
+
+Section~\ref{sec:comparison} sets this out. The two numbers measure different
+tasks, and the lower one measures the harder. \textbf{How much of the 0.14 gap
+is attributable to split difficulty we did not determine}, and we do not claim
+it accounts for all of it. Determining it would require reproducing their
+protocol on our data, which is a worthwhile experiment and one we did not run.
+
+\subsection{The remaining headroom is likely physical rather than algorithmic}
+
+Clearance is set by metabolic enzyme and transporter activity and by
+between-person variability. Reported accuracy in this area has been roughly
+stable across model classes---random forests, consensus models and
+message-passing networks alike---which is the pattern expected when the limiting
+factor is the information available in a structure rather than the capacity of
+the model reading it.
+
+Our own Section~\ref{sec:ad} result is consistent with that reading, and is the
+nearest thing we have to direct evidence for it: structural similarity to the
+training set carries \textbf{no} information about this model's error. A
+representation whose neighbourhood structure does not predict where the model
+fails is unlikely to be the thing holding the model back. This is an inference,
+not a proof, and we mark it as such.
+
+\subsection{What we did not do, and what would settle it}
+
+We prepared but did not run a multi-task extension with fraction-unbound and
+Caco-2 permeability as auxiliary tasks---the two endpoints for which
+substantially more public data exists. We report this rather than omitting it,
+and note two things learned in preparing it:
+
+\begin{itemize}
+  \item The auxiliary data is less plentiful than ``far more data exists''
+    suggests: 1{,}797 and 906 compounds against our training split of 852,
+    before any deduplication.
+  \item \textbf{A multi-task model shares one encoder, so auxiliary labels for a
+    calibration or test compound fit the representation to a compound we then
+    evaluate on.} This is not label leakage and it is invisible to a leakage test
+    that checks only the three splits of the primary target, but it is what such
+    tests exist to prevent. Calibration and test compounds must be treated
+    \textbf{identically}, because conformal coverage requires them to be
+    exchangeable; an auxiliary table covering one and not the other voids every
+    coverage figure reported here.
+\end{itemize}
+
+\textbf{What would change the decision} is not a better $R^2$. It is either the
+calibration claim failing---coverage falling short of its nominal level, or the
+width needed to reach it ceasing to be decision-useful---or evidence that the
+representation, rather than the biology, is the binding constraint.
+Sections~\ref{sec:coverage} and \ref{sec:ad} respectively are where those would
+show up, and neither does at present.
+
+\section{Reproducibility}
+
+Every reported number is produced from committed artefacts by a committed
+script, and carries the commit hash of the code that produced it. The two
+headline tables regenerate byte-identical from the committed splits and model.
+
+The environment is pinned to exact versions; the splits are frozen by seed and
+commit hash and never regenerated, with the superseded first split retained
+alongside its own numbers rather than overwritten; 358 tests run on every
+change, four of which assert split disjointness on the committed data. A
+decision record of 76 numbered entries records what was decided and why,
+corrections included---several entries record errors found in earlier entries,
+and these are deliberately left visible.
+\todo{confirm with the guide that keeping the error record is wanted in a
+submitted paper; nothing else depends on this paragraph}
+
+\section*{Acknowledgements}
+
+Project guide Ms.\ D.~B.\ Santoshi.
+
+\section*{Data and code availability}
+
+Repository: \url{https://github.com/Yasaswini-ch/mol2pat}. Curated profiles,
+endpoints, frozen splits, the fitted model and every study output are committed.
+Source data is redistributed from PKSmart under its own licence; the base paper
+is open access at PMC11998014.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

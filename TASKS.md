@@ -963,7 +963,15 @@ and plenty for one person.
 
 ---
 
-- [~] **The paper** — `reports/PAPER_DRAFT.md`, assembled 31 Dec by P1:
+- [~] **The paper** — now LaTeX: `paper/main.tex` + `paper/refs.bib`,
+      compiling clean to a 15-page `paper/main.pdf` (committed, because only
+      P1 has TeX installed). No TeX? Upload the two files to Overleaf; the
+      preamble uses nothing unusual. `paper/README.md` has the build steps.
+      Figures are pulled from `results/` by `\graphicspath`, so the paper
+      always shows the committed figures.
+      Editorial `[TODO]` and `[Li-ref]` markers print in red on purpose;
+      `\showtodosfalse` hides them all for a clean read.
+      Markdown source kept at `reports/PAPER_DRAFT.md`:
       **one document, 7 sections, ~7,800 words, every section written.** The
       five sections needing P1 are drafted prose (§§1-2, 3.4, 4.4, 5, 6); the
       rest were assembled from the committed artefacts and are descriptive.

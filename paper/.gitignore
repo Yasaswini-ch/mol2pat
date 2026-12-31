@@ -1,0 +1,12 @@
+# LaTeX build artefacts. main.pdf is deliberately NOT ignored: only P1 has a
+# TeX installation, so the compiled PDF is committed for the rest of the team.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+build.log
