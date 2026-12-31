@@ -3896,6 +3896,68 @@ stopped, which is how this survived ten days and two reviews of the board.
 
 ---
 
+## D-070 · The 30% population CV is bounded by our own data, and stays 30%
+**Date** 2026-12-31 · **Status** measured · **By** P1 (Track D work, owner P3)
+
+T-5 and I-7 both flagged the virtual-patient band's 30% CV as *stated, not
+measured* — the last unjustified number in a figure we report. It is now
+bounded by measurement, and it does not move.
+
+**The band's CV is on CL and VDss; the papers print dispersion on AUC and Cmax.
+Those are the same quantity, exactly.** Not approximately:
+
+> `AUC = Dose/CL` and `Cmax = Dose/VDss`. If `X ~ lognormal(mu, sigma)` then
+> `1/X ~ lognormal(-mu, sigma)`, and `CV = sqrt(exp(sigma**2) - 1)` depends on
+> `sigma` alone. So **CV(AUC) = CV(CL)** and **CV(Cmax) = CV(VDss)**.
+
+This is what makes the dispersion column usable at all, so it is tested rather
+than asserted — `test_cv_survives_the_reciprocal_which_is_why_auc_measures_clearance`
+fails if it ever stops holding.
+
+**Measured, from the two curated endpoints whose papers print dispersion:**
+
+| Compound | n | CV(CL) | CV(VDss) | as printed |
+|---|---:|---:|---:|---|
+| Diclofenac | 8 | **18.8%** | **18.7%** | SD 1017.54 (AUC), 3315.95 (Cmax), over means 5409.8 and 17712.5 |
+| Doxorubicin | 23 | **24%** | **47%** | geometric mean with CV 24% (AUC) and 47% (Cmax) |
+
+**So 30% is conservative on clearance** — wider than either observation — **and
+mid-range on VDss**, which spans 18.7 to 47.
+
+**It is not narrowed, and the reason is the direction of the error.** A
+population band that is too wide overstates how much patients differ; one that
+is too narrow understates it, and understating between-patient spread is how a
+dose looks safer than it is. With n = 2 compounds, conservative is the only
+defensible choice. Narrowing to the observed 19-24% on CL would be fitting an
+assumption to two drugs.
+
+**What this does not establish.** The board item asked for a value *per drug
+class* as one option. Two compounds cannot give that: both are ones we happened
+to curate curves for, which is not a random sample of drugs, and real CV does
+vary by class (renally cleared versus hepatically metabolised, transporter
+substrates especially). This entry bounds the single assumed value; it does not
+replace a per-class survey, and that stays open as a limitation to state in the
+report rather than a number to invent.
+
+**I-7 is untouched.** The population band and the conformal interval stay
+reported separately. `test_population_spread_is_not_a_conformal_interval` pins
+it from the simulator's side: at CV 0 the population collapses to a single
+curve, which a calibrated interval never does, so the two cannot be the same
+object.
+
+**Recorded in code, not only here.** `OBSERVED_CV` and `ASSUMED_CV` live in
+`simulate.py` with the derivation in `sample_population`'s docstring, and
+`tests/test_population_cv.py` recomputes both from `endpoints.csv` — including
+parsing the SD form and the CV form — so the justification cannot drift from
+the file it was read off. Six tests.
+
+**On ownership.** Track D is P3's and stays P3's. This is the board's rule for a
+blocking task whose owner has not started: taking the work is not taking the
+track. The simulator validation against a real curve, the other open Track D
+item, is deliberately left for P3 — it is the one that teaches the pipeline.
+
+---
+
 ## Template for new entries
 
 ```

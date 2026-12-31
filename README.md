@@ -96,7 +96,7 @@ worse model. See [CLAUDE.md](CLAUDE.md) §4.
 git clone <repo> && cd molecule-to-patient
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make test          # 339 tests, no data needed
+make test          # 345 tests, no data needed
 make data          # pull, standardise, split
 ```
 
@@ -104,7 +104,7 @@ PyTDC is not a dependency: `make data` downloads TDC's files straight from
 Harvard Dataverse and checksums them into `data/raw/MANIFEST.csv`. See
 `documents/DECISIONS.md` D-011.
 
-`make test` passes on a clean clone today — **339 tests**, of which 7 skip
+`make test` passes on a clean clone today — **345 tests**, of which 7 skip
 until a model is fitted. The data pipeline, the predictor, the simulator, the
 conformal machinery and the agent are all written.
 

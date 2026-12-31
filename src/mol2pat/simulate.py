@@ -100,6 +100,24 @@ def cmax_iv(
     return float(simulate(cl, vdss, dose_mg_per_kg, [infusion_min / 60.0], infusion_min)[0])
 
 
+#: Between-subject CV, as printed in each compound's source paper and converted
+#: where the paper gives an SD instead. Keys are the two rows of
+#: data/profiles/endpoints.csv that report dispersion at all; "cl" comes from the
+#: AUC dispersion and "vdss" from the Cmax dispersion, which the docstring of
+#: sample_population shows are the parameter CVs exactly. Do not hand-edit:
+#: tests/test_population_cv.py recomputes these from endpoints.csv and fails on
+#: drift.
+OBSERVED_CV = {
+    "diclofenac": {"cl": 0.188, "vdss": 0.187, "n_subjects": 8},
+    "doxorubicin": {"cl": 0.24, "vdss": 0.47, "n_subjects": 23},
+}
+
+#: The default used for the reported population band. Kept at 0.30 because it is
+#: conservative against every CL observation above and mid-range on VDss; it is
+#: an assumption bounded by OBSERVED_CV, not a measurement.
+ASSUMED_CV = 0.30
+
+
 def sample_population(
     cl: float,
     vdss: float,
@@ -110,8 +128,25 @@ def sample_population(
 ):
     """Draw between-patient CL and VDss from lognormal distributions.
 
-    cv_cl and cv_vdss are coefficients of variation. The 30% default is an
-    assumption, not a measurement - it is recorded as such in documents/DECISIONS.md.
+    cv_cl and cv_vdss are coefficients of variation.
+
+    **The 30% default is an assumption, but it is no longer unbounded.** Our own
+    curated endpoints carry the between-subject dispersion printed in their
+    source papers, and under this function's lognormal model that dispersion is
+    the parameter CV exactly, not approximately:
+
+        AUC = Dose/CL and Cmax = Dose/VDss. If X is lognormal(mu, sigma) then
+        1/X is lognormal(-mu, sigma), and CV = sqrt(exp(sigma**2) - 1) depends
+        only on sigma. So CV(AUC) = CV(CL) and CV(Cmax) = CV(VDss).
+
+    Measured on the two compounds whose papers print dispersion (OBSERVED_CV):
+    CL 18.8-24%, VDss 18.7-47%. So 30% is **conservative on CL** - wider than
+    either observation - and sits mid-range on VDss. Conservative is the safe
+    direction for a variability band, and n = 2 is too thin to narrow on.
+    See documents/DECISIONS.md D-070.
+
+    This stays a population quantity and is never merged with the conformal
+    interval (I-7, trap T-5).
 
     Returns:
         (cl_samples, vdss_samples), each of length n.

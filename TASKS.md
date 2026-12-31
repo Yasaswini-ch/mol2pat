@@ -386,12 +386,23 @@ with P2 either way.
 - [x] One-compartment IV simulator — `simulate()`, `auc_iv()`, `cmax_iv()`
 - [x] Virtual patient population — `sample_population()`,
       `simulate_population()`
-- [ ] **Justify or measure the 30% CV population assumption.** The virtual
+- [x] **Justify or measure the 30% CV population assumption.** The virtual
       patient band uses 30% CV, which CLAUDE.md T-5 and I-7 both flag as
       *stated, not measured*. It is currently the only unjustified number in
       a reported figure. Either source it from the literature per
       drug class, or say in one line why a single assumed value is
       defensible — and keep it reported separately from the conformal band
+      **Done 31 Dec by P1 (D-070), taken under the unstarted-owner rule;
+      Track D stays P3's.** Bounded against our own curated endpoints:
+      CV(AUC) = CV(CL) and CV(Cmax) = CV(VDss) exactly under the lognormal
+      model, so the dispersion the papers print IS the parameter CV.
+      Diclofenac (n=8) 18.8% / 18.7%, doxorubicin (n=23) 24% / 47%. So 30%
+      is conservative on CL and mid-range on VDss, and **stays 30%** - too
+      narrow a band understates how much patients differ, which is the
+      unsafe direction, and n=2 is no basis for narrowing. The per-class
+      figure the item offers as an option is NOT established and stays a
+      stated limitation. `tests/test_population_cv.py`, 6 tests,
+      recomputes it from endpoints.csv so it cannot drift
 - [ ] **Validate the simulator against a real curve**, once the first
       profile exists: non-compartmental analysis on the OBSERVED curve
       against the analytic prediction. Traps T-1 and T-2 — never run NCA on
