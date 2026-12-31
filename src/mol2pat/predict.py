@@ -39,6 +39,13 @@ TARGETS = ("cl", "vdss")
 TARGET_COLUMNS = {"cl": "cl_log10", "vdss": "vdss_log10"}
 
 MODELS = Path(__file__).resolve().parents[2] / "models"
+#: The default for every predict_* helper - and it is the SUPERSEDED v1 model,
+#: fitted on data/splits/, NOT on the split of record. A caller that omits
+#: model_path gets a model that trained on some of v2's test compounds, which
+#: inflates anything measured against them: the spread-vs-error Spearman reads
+#: +0.746 here against +0.307 on the model of record. I-2 says code using v1
+#: must name it explicitly; this default inverts that, so PASS model_path.
+#: See D-076 and tests/test_default_model_hazard.py.
 BASELINE_PATH = MODELS / "baseline_rf.joblib"
 CHEMPROP_DIR = MODELS / "chemprop_ensemble"
 

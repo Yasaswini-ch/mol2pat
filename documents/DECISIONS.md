@@ -4381,6 +4381,67 @@ ensemble spread rather than similarity.
 
 ---
 
+## D-076 · `predict_batch`'s default is the superseded v1 model, and that inverts I-2
+**Date** 2026-12-31 · **Status** hazard pinned, default unchanged · **By** P1
+· Found while verifying D-030's correlations for the paper
+
+**`BASELINE_PATH = models/baseline_rf.joblib` is the default for every
+`predict_*` helper, and it was fitted on `data/splits/` — v1, superseded.** A
+caller that omits `model_path` therefore gets a model that trained on some of
+the split of record's **test** compounds.
+
+**How it was found, which is the argument for pinning it.** Verifying D-030's
+ensemble-spread correlations for §4.4 of the paper, P1 wrote one ad-hoc line
+without naming a model:
+
+| Spearman(spread, abs error) | model of record | **the default (v1)** |
+|---|---:|---:|
+| clearance | +0.307 | **+0.746** |
+| VDss | +0.434 | **+0.768** |
+
+2.4× and 1.8× inflated. **The failure mode is the dangerous one: it does not
+error, it produces a strong result.** +0.75 would have been written up as "the
+model's uncertainty strongly predicts its error" — a better story than the true
+one, unfalsifiable by inspection, and wrong. D-030's own figures were right all
+along, because `scripts/15_ood_degradation.py` names
+`baseline_rf_{SPLITS_OF_RECORD.name}.joblib` explicitly.
+
+**It inverts I-2.** I-2 keeps v1 and says code using it "names it explicitly and
+says why". A default pointing at v1 means code gets v1 **by saying nothing** —
+the exact opposite of the rule. That is the defect, more than the file path.
+
+**Checked: nothing in the repository relies on it.** All 13 call sites across
+`scripts/` and `src/` pass a model. The exposure is ad-hoc analysis, which is
+where the project's numbers get checked and where a wrong one is least likely
+to be caught — a script at least gets read in review.
+
+**The default is NOT changed**, deliberately. Repointing it would silently alter
+any analysis someone has in flight and any notebook not in the repository, and
+the quiet change of a result is the thing this project most guards against.
+Instead:
+
+- `tests/test_default_model_hazard.py` asserts the default still is v1 (so the
+  test deletes itself if that is ever fixed properly), that **no caller omits
+  the model**, and that `predict.py` documents the trap.
+- `predict.py` carries the warning with both numbers above, where someone about
+  to copy a call will read it.
+
+**For whoever does fix it**, the clean version is a default that refuses:
+`model_path=None` raising rather than resolving, so the model of record is
+named at every call. That is a §6-adjacent change to a shared helper's
+behaviour, so it wants both leads and a sweep of the 13 call sites — worth
+doing, not worth doing quietly on 31 December.
+
+**Also fixed here, in the paper skeleton.** §4.5 as drafted on 31 Dec read
+*"Coverage degrades for unfamiliar chemistry. That is the finding, not a
+defect."* D-030 measured coverage **flat** along both distances. The skeleton
+asserted the opposite of the study it cited, in a section telling the writer
+what the finding was. Folded into §4.4 and corrected to what was measured: we
+looked for degradation at n = 183 and did not find it, which bounds the T-8
+claim rather than establishing it.
+
+---
+
 ## Template for new entries
 
 ```

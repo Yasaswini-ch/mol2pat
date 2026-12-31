@@ -163,14 +163,76 @@ applicability domain on it. Ensemble spread does (+0.31 CL, +0.43 VDss) and is
 what the normalised interval uses. RESULTS.md §3.2 once said the opposite and
 was corrected; do not reintroduce it.
 
-### 4.4 Endpoint vs propagation  → `studies/endpoint_vs_propagation/`
+### 4.4 Similarity does not predict this model's error — and it is the base
+paper's own applicability domain  **[P1]**  → `studies/ood_degradation/`
+
+*Added 31 Dec. This is a second contribution the project already owns and had
+not been reporting. The study is run, committed and needs nothing new.*
+
+The claim, in one sentence: **the standard way of deciding when to trust a QSAR
+prediction carries no information about when to trust this one.**
+
+Jia define an applicability domain by nearest-neighbour similarity to the
+training set — verbatim, *"A common method to define a QSAR model's AD involves
+predicting only compounds that meet a certain similarity threshold to their
+nearest neighbor (NN) in the training set"* — with Jaccard thresholds of 0.4
+and 0.5 on FCFP6 descriptors (§2.5; D-075 verified this at PMC11998014). They
+are not unusual in this; it is the common construction.
+
+We measured it on our data, over all 183 test compounds, as a Spearman
+correlation against realised absolute error — recomputed 31 Dec against the
+model of record:
+
+| Candidate predictor of absolute error | Spearman | |
+|---|---:|---|
+| nearest-neighbour Tanimoto to **train** | **−0.002** | the applicability domain |
+| nearest-neighbour Tanimoto to **calib** | −0.076 | the conformal assumption (T-8) |
+| the model's own **ensemble spread**, clearance | **+0.307** | p = 2.3×10⁻⁵ |
+| the model's own **ensemble spread**, VDss | **+0.434** | p = 8.4×10⁻¹⁰ |
+
+**Zero, not weak** — and not for want of range: similarity to train runs from
+0.09 to 0.90, an unrelated structure through to a close analogue, and the error
+does not move across it. Coverage is likewise flat along both distances, in
+quartiles, for fixed and normalised intervals alike.
+
+**Say what this is and what it is not.** It is a measurement on *our* data with
+*our* model and *our* fingerprint, on a scaffold split. It is **not** a
+refutation of Jia's results, and writing it as one would be both wrong and easy
+to attack. What it supports is the narrower, defensible claim: *on this task a
+similarity-based applicability domain would have selected compounds no better
+than chance, while the model's own disagreement with itself ranks its errors* —
+which is why §4.3's intervals are normalised by ensemble spread and not by
+similarity.
+
+**Why it is unsurprising, which is the part that makes it publishable rather
+than anomalous.** Clearance is set by metabolic enzymes and transporters, and
+those respond to features a structural fingerprint represents badly. One
+fluorine blocking a site of metabolism can shift clearance several-fold while
+barely moving a Morgan fingerprint; two unrelated scaffolds cleared by the same
+CYP behave alike. A fingerprint measures what a molecule *looks like*; clearance
+depends on what an enzyme *does to it*.
+
+Cite D-030 (the null result, with the caveat that it is one model on one split)
+and D-075 (the base paper's AD, verified at source).
+
+**The same study answers T-8, so report both from it.** Coverage does *not*
+measurably degrade with distance from the calibration set here — it is flat
+along that distance in quartiles, for fixed and normalised intervals alike.
+T-8 predicts degradation in principle and the honest report is that we looked
+for it at n = 183 and did not find it, which bounds the claim rather than
+making it. A small degradation could hide at this sample size; the Spearman
+correlations above are the stronger evidence because they use every compound
+and do not depend on bin edges.
+
+**One caution for whoever writes this up.** `predict_batch` defaults to the
+superseded v1 model, so the same four correlations computed without naming the
+model of record come out at **+0.746 and +0.768** — 2.4× and 1.8× inflated,
+because v2's test compounds sit in v1's training set. Pass the model explicitly;
+see D-076.
+
+### 4.5 Endpoint vs propagation  → `studies/endpoint_vs_propagation/`
 The ablation behind §3.4's table. This is the section that converts I-1 from an
 assertion into a measurement.
-
-### 4.5 Out-of-distribution coverage  → `studies/ood_degradation/`
-Coverage degrades for unfamiliar chemistry. **That is the finding, not a
-defect** (T-8): conformal assumes exchangeability and a scaffold split
-deliberately violates it.
 
 ### 4.6 Against measured human curves  → `results/fig2_profiles.png`
 - `studies/three_curves/` — the three curated curves, n = 3.
