@@ -3793,6 +3793,48 @@ log-space test must agree with the round trip, and `STUDY.md` must carry the
 I-7 sentence. Suite 310 passed, 7 skipped.
 ---
 
+## D-068 · D-060's "14 compounds" is a slip; the set was the same twelve
+**Date** 2026-12-31 · **Status** measured · **By** P1 · code at HEAD of this commit
+
+D-060 reads *"Measured on the same 14 compounds: it reaches none."* The count
+is wrong and the word "same" is right: the endpoint-oriented sweep covered
+**the same twelve compounds as D-059**, not fourteen. Raised by P4 on PR #16
+and confirmed here against the data rather than by re-reading the prose.
+
+**What settles it is the worklist, not the wording.**
+`data/profiles/CURATION_RANKED_IV.csv` holds exactly twelve rows with status
+`worked`, and every one of them reads `worked: no usable curve (D-059 and
+D-060)`. Both sweeps are recorded against one set of twelve, in the file that
+tracks what was tried:
+
+Zidovudine, Nifedipine, Daunorubicin, Nicardipine, Cannabidiol, Nitrendipine,
+Fosphenytoin, Felodipine, Tegafur, Nimodipine, Idarubicin, Sumatriptan.
+
+That is identical to the twelve D-059 names - nothing in either list is absent
+from the other - and no thirteenth or fourteenth compound anywhere in the
+repository carries a D-060 verdict.
+
+**Why this was worth settling rather than leaving.** The two readings are not
+equally harmless. If 14 were the real count, then "the same" would be the
+error instead, and two compounds would hold an endpoint-route result that no
+entry, no worklist row and no table records - a measurement with no
+provenance. The headline it feeds, **0 usable curves from 21 compounds and 81
+papers** (9 from D-058 plus 12 from D-059), is quoted in 14 places across 7
+files, D-066 and the published page among them. Those stay correct either
+way: 21 and 81 never depended on D-060's count, because D-060 re-screened an
+existing set and added no compounds. Its own funnel is unaffected - 79 + 17 +
+15 + 1 = 112 papers, 0 usable.
+
+**The original sentence stays as written.** DECISIONS.md is append-only, so
+the entry is not edited in place. This entry is the correction, and D-060 is
+read together with it.
+
+**Consequence.** An entry reporting a sweep names its compounds, as D-059 does
+and D-060 does not. A bare count cannot be reconciled against anything later,
+which is exactly how this one went unnoticed for six days.
+
+---
+
 ## Template for new entries
 
 ```
