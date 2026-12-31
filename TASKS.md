@@ -923,6 +923,23 @@ and plenty for one person.
       dose admits 1.700–1.792, ±2.6%, the same size as the fix. Quote it as
       1.75 mg/kg and the agreement as "a few percent", never two decimals.
 
+- [ ] **D-069 - D-010's AUC target is the superseded 60%; the endpoint
+      target is 43%** (found 31 Dec by P1 while ticking the handover
+      checklist's target-metrics box). D-010 reads "AUC roughly 60% within
+      2-fold". D-042 verified against the publisher PDF that Jia reports
+      **43% of AUC and 39% of Cmax within 2-fold, 80% and 82% within
+      5-fold**; the 64% and 62% behind D-010's figure are the CL and VDss
+      *parameter* accuracies, not the endpoint's. D-042 corrected CLAUDE.md
+      section 4 on 21 Dec and did not go back to D-010, so for ten days the
+      handbook and the decision setting the target have disagreed.
+      **Why it needs deciding rather than just fixing:** D-010 is the only
+      target entry minuted as *Decided by P1, P2*, so moving one of its
+      numbers is a change to a joint decision. **Why it matters:** 60%
+      sounds reachable and 43% is the ceiling, so anyone reporting against
+      D-010 would read the project as underperforming its headline endpoint
+      when it is at the published limit, and go looking for the
+      architecture fix section 4 exists to forbid. Divya: the figures are
+      not in question, only whether the target of record moves to them.
 - [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
       do not match the owner table. Cosmetic, but confusing (D-016)
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:

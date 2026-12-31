@@ -3840,6 +3840,62 @@ which is exactly how this one went unnoticed for six days.
 
 ---
 
+## D-069 · D-010's AUC target is the superseded figure; the endpoint target is 43%, not 60%
+**Date** 2026-12-31 · **Status** correction · **By** P1 · **awaiting P2 sign-off**
+
+D-010 sets the project's target accuracy and reads:
+
+> Clearance R² around 0.5, VDss around 0.6, **AUC roughly 60% within 2-fold.**
+
+**The clearance and VDss targets are right and stay.** Jia's Table 2, quoted
+verbatim in D-042, gives CL 0.48 and VDss 0.60, which is what D-010 rounds to.
+
+**The AUC target is wrong.** D-042 verified against the publisher PDF that
+Jia's endpoint accuracy is:
+
+> "mean simulations predicted 43% of the AUC and 39% of the Cmax within a
+> 2-fold error, and 80% of the AUC and 82% of the Cmax within a 5-fold error"
+
+So the target should read **AUC 43% within 2-fold and 80% within 5-fold, Cmax
+39% and 82%**. The 60-65% that D-010 rounds to 60% came from merging a
+parameter with an endpoint: 64% and 62% are the CL and VDss *parameter*
+within-2-fold accuracies from Table 2, not AUC's.
+
+**D-042 fixed the handbook and left the decision.** Its section 4 is titled "A
+correction to §4", and CLAUDE.md section 4 has carried the right figures since
+21 Dec, with the parameter-versus-endpoint trap spelled out. Nobody went back
+to D-010, which states the target the project is held to. For ten days the
+handbook and the decision that set the target have disagreed, and the decision
+is the one a reader treats as binding.
+
+**Why this one is worse than a stale number.** A 60% AUC target sounds
+reachable, and 43% is the published ceiling. Anyone planning against D-010 -
+or reporting against it at a review - would conclude the project is
+underperforming on its headline endpoint when it is in fact at the ceiling the
+literature reports, and would go looking for an architecture fix that section 4
+exists to forbid. The wrong number here does not just misinform; it points at
+the wrong work.
+
+Found while ticking the handover checklist's "target metrics agreed and written
+down" box, which is what sent a reader to D-010 in the first place. It is the
+same shape as the D-060 slip in D-068: an entry holding a figure corrected
+elsewhere, with nothing in it pointing at the correction.
+
+**D-010's text stays as written**, under the append-only rule. This entry is the
+correction and the two are read together.
+
+**This needs P2.** D-010 is minuted as *Decided by P1, P2* - the only target
+entry agreed by both leads. Restating one of its numbers is a change to a joint
+decision, so it is proposed here rather than applied, and the status line stays
+`awaiting P2 sign-off` until Divya has agreed it. The figures above are not in
+question; what needs agreeing is that the target of record moves to them.
+
+**Consequence.** When a verification entry corrects a document, it names every
+entry carrying the old figure, not only the handbook. D-042 corrected §4 and
+stopped, which is how this survived ten days and two reviews of the board.
+
+---
+
 ## Template for new entries
 
 ```
@@ -3879,7 +3935,8 @@ which is exactly how this one went unnoticed for six days.
       "AUC roughly 60% within 2-fold", which D-042 corrected to 43% after
       verifying Jia against the publisher PDF - 64% and 62% are the CL and
       VDss *parameter* accuracies, not the endpoint's. D-010 still carries
-      the superseded figure and points at no correction
+      the superseded figure; **D-069 is the correction**, and it awaits P2
+      sign-off because D-010 is minuted as a joint P1/P2 decision
 - [ ] Environment pinned and verified on a second machine
 - [x] Interface contracts in the handbook match the code — ticked 30 Dec
       2026 by P4 on `tests/test_contract_surface.py`, which parses section 6
