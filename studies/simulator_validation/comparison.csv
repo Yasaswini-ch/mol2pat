@@ -1,0 +1,4 @@
+name,n_points,t_last_h,cl_l_h_kg,vdss_l_kg,half_life_observed_h,half_life_parameters_h,auc_observed_last,auc_observed_inf,pct_extrapolated,t_first_h,pct_omitted_at_least,auc_predicted_inf,fold_vs_truncated,fold_vs_extrapolated
+Diclofenac,11,2.0,0.21,0.22,0.47,0.73,3730.8,3832.8,2.7,0.05,23.2,5289.5,1.42,1.38
+Doxorubicin,9,72.0,0.9,22.0,32.89,16.94,2099.2,2502.4,16.1,0.25,27.0,1940.0,0.92,0.78
+Midazolam,15,5.0,0.318,1.1,1.67,2.4,149.7,165.4,9.5,0.08,1.1,314.5,2.1,1.9

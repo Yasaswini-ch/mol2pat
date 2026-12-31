@@ -12,6 +12,7 @@ models, so their numbers agree by construction.
 
 | Study | Question | Paper use | Status |
 |---|---|---|---|
+| [`simulator_validation/`](simulator_validation/STUDY.md) | Does the one-compartment closed form reproduce a measured human curve, and is trap T-2 really what stands between them? | Results, as the simulator's own validation; the head-omission finding belongs in limitations | measured (D-071); 3 curves, Dose/CL within 0.78-1.90 fold |
 | [`split_degeneracy/`](split_degeneracy/STUDY.md) | A scaffold split can pass the usual no-shared-scaffold test and still break the calibration guarantee. How much does it cost? | Methods, or a supplement. It is a general point about scaffold splitting, not specific to this dataset | measured; the project has not adopted the fix (D-020 open) |
 
 ## Rules

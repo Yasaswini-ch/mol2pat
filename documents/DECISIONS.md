@@ -3958,6 +3958,82 @@ item, is deliberately left for P3 — it is the one that teaches the pipeline.
 
 ---
 
+## D-071 · The simulator checks out against measured curves, and the integration range was never the problem
+**Date** 2026-12-31 · **Status** measured · **By** P1 (Track D work, owner P3)
+
+The coded form of the phenacetin worked example, over every curated curve.
+`scripts/30_validate_simulator.py` writes `studies/simulator_validation/`.
+Both sides use the **frozen Lombardo parameters**, not predictions, so this
+tests the simulator and the one-compartment assumption, not the predictor.
+
+| Compound | t_first | t_last | obs t½ | param t½ | AUC(0→∞) | tail | head | fold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Diclofenac | 0.05 h | 2.0 h | 0.47 h | 0.73 h | 3,833 | 2.7% | ≥23.2% | **1.38** |
+| Doxorubicin | 0.25 h | 72 h | 32.9 h | 16.9 h | 2,502 | 16.1% | ≥27.0% | **0.78** |
+| Midazolam | 0.08 h | 5.0 h | 1.67 h | 2.40 h | 165 | 9.5% | ≥1.1% | **1.90** |
+
+**`AUC = Dose/CL` lands within 0.78 to 1.90 fold of what the curves show.** For a
+one-compartment closed form against real multi-exponential human data, that is
+the expected order and nothing here is broken.
+
+**Trap T-2 was not the dominant term, which is worth saying because we assumed
+it was.** Extrapolating the observed tail to infinity moves each fold error by
+at most 0.14, while the errors sit 0.22 to 0.90 from unity. The integration
+range is worth correcting because it is free and wrong otherwise, not because
+it rescues the comparison. `26_three_curves.py` already handled T-2 the other
+legitimate way - truncating the prediction with the model's own `k = CL/VDss` -
+and this entry adds the route that does not depend on the model being tested.
+
+**The bigger hole is at the front of the curve, and nobody had measured it.**
+The trapezoid begins at the first sample; an IV bolus peaks before anyone draws
+blood. **At least 23% of diclofenac's and 27% of doxorubicin's `AUC(0→∞)` is
+simply absent**, and those are floors - they assume concentration held flat back
+to t = 0, which a falling curve cannot do.
+
+**Both ways of filling it in are worse than leaving it out, measured:**
+
+- Back-extrapolating doxorubicin's first two points gives **C0 = 11,269 ng/mL**
+  against a first observation of 2,700. An early steep distribution phase
+  extrapolates explosively; it would add **70%** to that AUC.
+- `C0 = Dose/VDss` gives the same drug **79 ng/mL**, *below* its first
+  observation. That is **T-3 exactly**: VDss is the steady-state volume and the
+  initial concentration belongs to the smaller central one.
+
+So `auc_to_infinity` fits no C0 and reports `pct_omitted_at_least` instead. An
+omission you can bound is worth more than a correction you cannot trust.
+**Where a paper prints an AUC, prefer it** - `26_three_curves.py` already takes
+the reported value for diclofenac and doxorubicin and the trapezoid only for
+midazolam, whose omission is 1.1%, so that study is untouched by this.
+
+**A real bug, found by a test rather than by reading.** A tail that declines and
+then plateaus at the limit of quantification gives `polyfit` a slope of about
+`-1e-17` instead of exactly zero. That clears `terminal_half_life`'s
+`slope >= 0` guard, and the resulting half-life of ~1e16 h produced
+**`AUC(0→∞)` = 1.1e18** - finite, plausible-shaped, and the kind of number that
+survives review. `auc_to_infinity` now refuses any half-life longer than the
+window it was fitted in: you cannot measure a half-life you did not observe. All
+three real curves clear it comfortably (0.47 h in 1.95 h, 32.9 h in 71.75 h,
+1.67 h in 4.92 h).
+
+**A limitation left standing, deliberately.** `terminal_half_life` itself still
+accepts that noise slope; only `auc_to_infinity` guards against the
+consequence. Fixing the root needs a judgement about what counts as a usable
+lambda_z fit - a regression quality floor - which is a Track D design call and
+is left for P3 rather than decided here. It is not pinned by a test, because a
+test asserting the current behaviour would enshrine it.
+
+**On T-1.** NCA runs on measured curves only. `tests/test_simulator_validation.py`
+uses a synthetic monoexponential to check the *estimator* against its closed
+form, which is a different thing and is said so in the test: a synthetic curve
+testing the integrator is legitimate, a synthetic curve validating the model
+against itself is circular.
+
+**On ownership.** Track D is P3's and stays P3's, per the board's unstarted-owner
+rule. Both of its open items are now closed (this and D-070); the
+two-compartment extension stays open and is still "only if time allows" (D-002).
+
+---
+
 ## Template for new entries
 
 ```

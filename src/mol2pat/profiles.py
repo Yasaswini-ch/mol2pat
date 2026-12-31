@@ -151,6 +151,105 @@ def terminal_half_life(time_h, conc_ng_ml, n_points: int = TAIL_POINTS) -> float
     return float(np.log(2.0) / -slope)
 
 
+def auc_to_infinity(time_h, conc_ng_ml, n_points: int = TAIL_POINTS) -> dict | None:
+    """NCA on an OBSERVED curve, extrapolated to infinity from its own tail.
+
+    This is the coded form of the phenacetin worked example in
+    documents/PROFILES.md section 5, and the second of the two legitimate
+    answers to trap T-2. `scripts/26_three_curves.py` takes the first: it
+    TRUNCATES the analytic prediction to t_last using the model's own
+    `k = CL/VDss`. This takes the other: it extrapolates the OBSERVATION to
+    infinity using lambda_z read off the measured tail.
+
+    The difference matters. Truncating uses the model's elimination rate to
+    decide how much area to discard, so the comparison partly depends on the
+    thing being tested. The tail here comes from the data alone, so the
+    observation stands on its own and the fold error against `Dose/CL` is a
+    cleaner test of the prediction.
+
+    **T-1: this belongs on measured curves only.** Run it on our own simulated
+    curve and it returns `Dose/CL` by construction, which proves nothing about
+    the model - it only confirms the integrator.
+
+    Returns None when the tail does not decline (see `terminal_half_life`),
+    because an extrapolation off a flat tail is meaningless. Otherwise:
+
+        auc_last        AUC(0 -> t_last), linear trapezoid
+        auc_inf         AUC(0 -> infinity) = auc_last + C_last / lambda_z
+        pct_extrapolated  how much of auc_inf came from the tail, as a percent
+        half_life_h     the terminal half-life used
+        t_last, c_last  the last sampled point
+        t_first, c_first  the first sampled point
+        pct_omitted_at_least  a LOWER bound on the area before t_first, as a
+                        percent of auc_inf
+
+    **Read `pct_extrapolated` before using `auc_inf`.** Above about 20% the
+    extrapolation, not the measurement, is carrying the answer; NCA practice
+    treats that as unreliable and so should any number quoted from it.
+
+    **Read `pct_omitted_at_least` too, and it is the sharper warning.** The
+    trapezoid begins at the first SAMPLE, not at t = 0, and for an IV bolus the
+    concentration is highest in exactly the stretch no one sampled. The field
+    assumes concentration stayed flat at `c_first` back to t = 0, which it
+    cannot have - a bolus curve only falls - so the true omission is larger.
+
+    **This function deliberately does not back-extrapolate to C0, and the
+    measured reason is in D-071.** Both available estimates are bad on real
+    curves. Fitting the first two points and extending to t = 0 gave
+    doxorubicin a C0 of 11,269 ng/mL against a first observation of 2,700,
+    because an early steep distribution phase extrapolates explosively; it
+    would have added 70% to its AUC. Taking `C0 = Dose/VDss` gave the same drug
+    79 ng/mL, *below* its first observation, which is trap T-3 exactly - VDss is
+    the steady-state volume and the initial concentration belongs to the
+    smaller central one. An omission you can bound is worth more than a
+    correction you cannot trust, so the area is left out and reported.
+
+    Where the source paper prints an AUC, prefer it over this. The trapezoid on
+    a digitised curve that starts late is not a better number than the authors'
+    own; `scripts/26_three_curves.py` already takes the reported value wherever
+    there is one, which is why this limitation does not touch it.
+    """
+    t = np.asarray(time_h, dtype=float)
+    c = np.asarray(conc_ng_ml, dtype=float)
+    order = np.argsort(t)
+    t, c = t[order], c[order]
+    if len(t) < 2:
+        return None
+    half_life = terminal_half_life(t, c, n_points=n_points)
+    if half_life is None or half_life <= 0:
+        return None
+    # A half-life longer than the whole sampling window was not observed, it was
+    # invented by the fit. This is the limit-of-quantification plateau (trap
+    # T-E) arriving as a *number* rather than as a None: a tail that drops and
+    # then sits flat gives polyfit a slope of around -1e-17 instead of exactly
+    # zero, which clears terminal_half_life's `slope >= 0` guard and returns a
+    # half-life of ~1e16 h. Dividing c_last by that lambda_z produced an AUC of
+    # 1.1e18 - the shape of answer that passes review because it is finite.
+    window = float(t[-1] - t[0])
+    if window <= 0 or half_life > window:
+        return None
+    lambda_z = np.log(2.0) / half_life
+    auc_last = float(np.trapezoid(c, t))
+    tail = float(c[-1]) / lambda_z
+    auc_inf = auc_last + tail
+    if auc_inf <= 0:
+        return None
+    # A lower bound only: flat at c_first back to zero. A bolus curve falls, so
+    # the real omission is bigger. See the docstring on why no C0 is fitted.
+    omitted_min = float(c[0]) * float(t[0])
+    return {
+        "auc_last": auc_last,
+        "auc_inf": auc_inf,
+        "pct_extrapolated": 100.0 * tail / auc_inf,
+        "half_life_h": float(half_life),
+        "t_last": float(t[-1]),
+        "c_last": float(c[-1]),
+        "t_first": float(t[0]),
+        "c_first": float(c[0]),
+        "pct_omitted_at_least": 100.0 * omitted_min / auc_inf,
+    }
+
+
 def expected_c0_ng_per_ml(dose_mg_per_kg: float, vdss_log10: float) -> float:
     """Dose/VDss, in the project's reporting unit.
 

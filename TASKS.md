@@ -403,12 +403,32 @@ with P2 either way.
       figure the item offers as an option is NOT established and stays a
       stated limitation. `tests/test_population_cv.py`, 6 tests,
       recomputes it from endpoints.csv so it cannot drift
-- [ ] **Validate the simulator against a real curve**, once the first
+- [x] **Validate the simulator against a real curve**, once the first
       profile exists: non-compartmental analysis on the OBSERVED curve
       against the analytic prediction. Traps T-1 and T-2 — never run NCA on
       our own simulated curve, and say whether you truncated the prediction
       or extrapolated the observation. The phenacetin worked example in
       documents/PROFILES.md does this by hand; this is the coded version
+      **Done 31 Dec by P1 (D-071), taken under the unstarted-owner rule;
+      Track D stays P3's.** `scripts/30_validate_simulator.py` →
+      `studies/simulator_validation/`. `Dose/CL` lands 0.78–1.90 fold of
+      the curves, against frozen Lombardo parameters so the predictor is
+      not in the way. **T-2 was not the dominant term**: extrapolating the
+      tail moves each fold by ≤0.14 while the errors sit 0.22–0.90 from
+      unity. **The real hole is the head** — ≥23% of diclofenac's and ≥27%
+      of doxorubicin's AUC is missing before the first sample, and both
+      ways of filling it are worse than leaving it out (back-extrapolation
+      gave doxorubicin C0 = 11,269 vs 2,700 observed; Dose/VDss gave 79,
+      *below* observed, which is T-3). Prefer a paper's own AUC;
+      26_three_curves.py already does. Also fixed a real bug: a tail that
+      plateaus at LOQ gave polyfit slope ≈ -1e-17, clearing the
+      `slope >= 0` guard and returning AUC = 1.1e18. 8 tests.
+- [ ] **Left for P3 from D-071:** `terminal_half_life` still accepts that
+      noise slope; only `auc_to_infinity` guards the consequence. Fixing
+      the root needs a lambda_z regression-quality floor, which is a Track D
+      design call — deliberately not decided for you, and deliberately not
+      pinned by a test, since a test of the current behaviour would
+      enshrine it
 
       **The precondition is met as of 30 Dec - the profiles exist** (P4,
       D-066, n = 3 agreed and curated). `data/profiles/profiles.csv` holds
