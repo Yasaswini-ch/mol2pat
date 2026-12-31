@@ -4034,6 +4034,106 @@ two-compartment extension stays open and is still "only if time allows" (D-002).
 
 ---
 
+## D-072 · The week 6 fallback is reachable, but its trigger compares two differently-measured numbers
+**Date** 2026-12-31 · **Status** prepared, not run · **By** P1 · **awaiting P2 sign-off (D-025)**
+
+Taking the week 6 checkpoint. Clearance is 0.336 (forest) and 0.301 (ensemble),
+both under the 0.4 line, so §4's prepared fallback — multi-task with
+fraction-unbound and Caco-2 — is live. Three things came out of preparing it,
+and the second is a reason for the leads to look again before anyone trains
+anything.
+
+### 1. It is reachable, and it is cheap
+
+The blocker was thought to be PyTDC, dropped entirely in D-011. It is not:
+`pull_raw()` takes Dataverse datafile ids, and the two auxiliary sets have them.
+Both ids are taken from TDC's own `name2id` map and verified by our four
+existing ids appearing in that same dict with the values already in `data.py`:
+
+| Task | TDC name | datafile | compounds |
+|---|---|---:|---:|
+| Plasma protein binding | `ppbr_az` | 6413140 | 1,797 |
+| Caco-2 permeability | `caco2_wang` | 4259569 | 906 |
+
+Registered in `TDC_FILE_IDS` and `TDC_UNITS`. **Compute is not the constraint
+either** — D-MPNN trains at 3.97 s an epoch on this split and a five-member
+ensemble took 13.9 minutes on CPU, so a multi-task variant is tens of minutes,
+not days.
+
+**`fu` is not shipped and must be derived.** §4's fallback names
+fraction-unbound; TDC ships protein *binding* rate, so `fu = 1 - PPBR/100`. The
+conversion belongs where the auxiliary table is built; the raw file stays as
+downloaded (I-6).
+
+**The files are not yet downloaded.** Harvard Dataverse returned HTTP 429 to
+every attempt across four minutes of backoff — an IP-level throttle, not a bad
+id. Retrying later is all that is needed; nothing here depends on it.
+
+### 2. The 0.4 trigger was written before the comparison was checked
+
+`git log -S` puts the "stalls below 0.4" line in **`72e48e6`, the initial
+scaffold commit** — before a single number was measured. It reads as "a little
+under the published 0.48", which is an implicit claim that our R² and Jia's are
+the same measurement.
+
+**D-042 established that they are not.** Verified against the publisher PDF:
+`scaffold` appears zero times in Jia; their split is 88/12 with leakage
+controlled only by removing training compounds sharing identical descriptors,
+so **their test set shares scaffolds with their training set**. §4 already draws
+the conclusion in the opposite direction — *"this is why a lower R² here is not
+a worse model"* — and I-3's InChIKey removal is the stronger control.
+
+So the trigger measures our scaffold-split R² against a threshold derived from
+a non-scaffold-split number. **That is the same class of error as D-069**: two
+quantities measured differently, compared as if they were one. 0.336 being
+below 0.4 may say nothing except that a scaffold split is harder, which the
+project already knows and D-042 already proved.
+
+This does not say the fallback is wrong. It says the *reason* to start it cannot
+be "the trigger fired", because the trigger as written cannot distinguish a
+model that is underperforming from a split that is harder. A defensible trigger
+compares like with like — our scaffold-split R² against a scaffold-split
+baseline, or Jia's protocol reproduced on our data.
+
+### 3. Auxiliary tasks must be split-aware, or they quietly void I-3
+
+This is not written down anywhere and it would not announce itself.
+
+A multi-task model shares one encoder. Training on compound X's `fu` optimises
+that encoder on X's structure, and `fu` correlates with CL and VDss through
+protein binding. X's CL label is never seen, so this is not label leakage — but
+the representation has been fitted to a compound we then evaluate on, which is
+exactly what I-3 exists to prevent, one level down from where it currently
+looks.
+
+**The precise requirement, which is sharper than "deduplicate":**
+
+- Whatever is done, **calib and test must be treated identically**. Conformal
+  needs them exchangeable (I-4, T-7). Auxiliary rows covering calib but not
+  test, or the reverse, breaks that and **voids every coverage number** — the
+  one thing the project cannot ship.
+- Including both equally probably preserves exchangeability, so coverage could
+  survive — but R² becomes optimistic and stops being comparable to Jia, which
+  is the comparison the trigger in (2) rests on.
+- So for an honest headline: **remove every calib and test InChIKey from both
+  auxiliary tables**, and report how many rows that costs. On 1,797 and 906 rows
+  against 368 evaluation compounds drawn from overlapping ADME sources, the cost
+  could be large, and if it is, that is itself the answer about whether this
+  fallback can help.
+
+`tests/test_leakage.py` asserts I-3 on the three splits only. It would pass
+unchanged while an auxiliary table leaked the entire test set, so it needs
+extending in the same commit as any multi-task table.
+
+### What is being asked
+
+D-025 recorded that starting this fallback "is a decision for the leads rather
+than something to start unasked", and that stands. Preparation is done and
+costs nothing further. **What needs deciding, by both leads:** whether to fix
+the trigger before acting on it. The figures in (1) are not in question.
+
+---
+
 ## Template for new entries
 
 ```

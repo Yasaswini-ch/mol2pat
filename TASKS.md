@@ -232,6 +232,27 @@ clearance is success.**
       starting it is a decision for the leads (D-025)
 - [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
+      **Prepared 31 Dec by P1 (D-072), not run — and the trigger itself now
+      needs a leads decision.** Reachable and cheap: both auxiliary sets
+      have Dataverse ids (`ppbr_az` 6413140, 1,797 rows; `caco2_wang`
+      4259569, 906 rows), registered in `data.py`; D-MPNN runs 3.97 s an
+      epoch and a 5-member ensemble took 13.9 min, so this is tens of
+      minutes. `fu` is derived, `1 - PPBR/100` — TDC ships binding, not
+      unbound. Files not yet downloaded: Dataverse returned 429 through
+      four minutes of backoff; retry later, nothing depends on it.
+      **Two findings before anyone trains anything.** (a) `git log -S` puts
+      the 0.4 line in `72e48e6`, the scaffold commit, written before any
+      number was measured; it reads as 'just under Jia's 0.48', and D-042
+      verified Jia used NO scaffold split. So the trigger compares our
+      scaffold-split R² with a threshold from a non-scaffold one — the
+      D-069 error again, two differently-measured numbers compared as one.
+      0.336 under 0.4 may mean only that a scaffold split is harder, which
+      §4 itself argues. (b) Auxiliary tasks share one encoder, so training
+      on a calib or test compound's `fu` fits the representation to a
+      compound we then evaluate — I-3 one level below where it looks, and
+      `tests/test_leakage.py` would pass while a whole test set leaked.
+      Calib and test must be treated IDENTICALLY or exchangeability goes
+      and every coverage number with it.
 
 ## Divya (P2) · Track E · uncertainty and the agent
 

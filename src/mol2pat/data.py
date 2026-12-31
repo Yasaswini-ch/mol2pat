@@ -35,6 +35,11 @@ TDC_FILE_IDS = {
     "Clearance_Hepatocyte_AZ": 4266187,
     "Clearance_Microsome_AZ": 4266186,
     "Half_Life_Obach": 4266799,
+    # Week 6 fallback's auxiliary tasks (CLAUDE.md section 4, D-072). Ids taken
+    # from TDC's own name2id map, verified by the four above appearing in the
+    # same dict with the ids already recorded here.
+    "PPBR_AZ": 6413140,
+    "Caco2_Wang": 4259569,
 }
 
 # What each Y column actually is. Checked against the downloaded files, not
@@ -44,6 +49,12 @@ TDC_UNITS = {
     "Clearance_Hepatocyte_AZ": "uL/min/1e6 cells, IN VITRO hepatocyte CLint (AstraZeneca)",
     "Clearance_Microsome_AZ": "uL/min/mg, IN VITRO microsomal CLint (AstraZeneca)",
     "Half_Life_Obach": "hours, human in vivo terminal half-life (Obach 2008)",
+    # NOT fraction unbound. The paper's fallback names fu; TDC ships plasma
+    # protein BINDING rate, and fu = 1 - PPBR/100. The conversion happens where
+    # the auxiliary table is built, not here, and the raw file stays as
+    # downloaded (I-6).
+    "PPBR_AZ": "percent, human plasma protein binding rate (AstraZeneca)",
+    "Caco2_Wang": "log10(cm/s), Caco-2 apparent permeability (Wang 2016)",
 }
 
 # The CL and VDss training table: Lombardo, Berellini & Obach 2018, human
