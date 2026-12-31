@@ -903,6 +903,11 @@ Closes D-020. The reasoning, the options and the argument against are in
 `notes/D-020-NOTE.md`, written for both leads.
 
 `data/splits_scaffold_balanced/` becomes the split the project reports on.
+Built at seed 20261218 and frozen in commit `3bd6aaa`, "Build the v2
+scaffold-balanced split as a separate experiment". (Hash added 31 Dec 2026:
+the entry recorded the seed but not the commit, which the handover checklist
+asks for by name, and section 8's own rule is that a number without a hash is
+not a result. The split is unchanged - this records where it came from.)
 `data/splits/` stays in the repository, frozen and unmodified, and the
 numbers reported against it stay reported against it — adopting a different
 split is not permission to rewrite history. Both are listed in I-2; neither
@@ -3855,10 +3860,26 @@ which is exactly how this one went unnoticed for six days.
 
 ## Handover checklist · must all be true by 14 January 2027
 
-- [ ] Splits frozen, committed, seed and commit hash recorded here
-- [ ] Leakage protocol implemented and `tests/test_leakage.py` passing on real data
+- [x] Splits frozen, committed, seed and commit hash recorded here — ticked
+      31 Dec 2026 by P1. Both splits are frozen under I-2; the split of
+      record is seed 20261218, commit `3bd6aaa`, now recorded in D-026
+      above, and its three files are committed (853 / 184 / 184 rows)
+- [x] Leakage protocol implemented and `tests/test_leakage.py` passing on real
+      data — ticked 31 Dec 2026 by P1. Four tests: three on synthetic keys
+      covering the disjointness contract and both overlap cases, and
+      `test_real_splits_are_disjoint`, which reads the committed splits and
+      asserts I-3 over all 1,221 InChIKeys. That fourth test SKIPS if the
+      split files are absent, so this box is only true while they stay
+      committed; `pytest -rs` reporting no skip is the check, not a pass
 - [ ] D-001 understood by every team member, not just P4
-- [ ] Target metrics agreed and written down
+- [x] Target metrics agreed and written down — ticked 31 Dec 2026 by P1.
+      Agreed in D-010, which is minuted as decided by P1 and P2 together, and
+      written down in CLAUDE.md section 4 with a source against each figure.
+      **Section 4 is the authoritative table, not D-010's prose**: D-010 says
+      "AUC roughly 60% within 2-fold", which D-042 corrected to 43% after
+      verifying Jia against the publisher PDF - 64% and 62% are the CL and
+      VDss *parameter* accuracies, not the endpoint's. D-010 still carries
+      the superseded figure and points at no correction
 - [ ] Environment pinned and verified on a second machine
 - [x] Interface contracts in the handbook match the code — ticked 30 Dec
       2026 by P4 on `tests/test_contract_surface.py`, which parses section 6
