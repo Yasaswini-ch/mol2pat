@@ -248,6 +248,12 @@ this short; it is a demonstration, not a claim.
 
 ## 5. Limitations  **[P1]** — *write this section properly; it is the strongest one*
 
+> **Drafted in full: `reports/section_5_draft.md`** (31 Dec). Prose, not notes,
+> in seven subsections. Edit that rather than starting again. It adds three
+> limitations this outline omitted: the half-life disagreement (5.2), the
+> three levels that under-cover (5.5), and that the reported model is a forest
+> rather than the D-MPNN (5.7).
+
 A reviewer trusts a paper that states these before being asked.
 
 1. **n = 3 curated curves.** Not a shortfall of effort: **21 compounds and 81
