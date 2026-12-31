@@ -958,6 +958,21 @@ and plenty for one person.
 
 ---
 
+- [~] **The paper** — `reports/PAPER_SKELETON.md`, drafted 31 Dec by P1.
+      Sections, which result and figure goes in each, and the claim each one
+      supports, every number cited to the decision or study that produced
+      it. **No new experiments are needed for a first full draft and no new
+      figure either** — `table1_accuracy.csv`, `fig1_calibration` and
+      `fig2_profiles` already cover it.
+      **This was the largest missing deliverable**: `reports/` held nothing
+      but `.gitkeep` and the board had no item for it at all, with
+      submission on 1 Mar.
+      Sections marked **[P1]** need someone who knows why the numbers are
+      what they are — the novelty claim in its defensible form, the
+      three-way propagation distinction, why 0.336 is context rather than
+      apology, and the limitations. Those are drafted before 3 Feb; the rest
+      is assembly and can follow.
+
 ## Needs a decision from both leads — Yasaswini and Divya
 
 - [x] Who owns `conformal.py`, `simulate.py` and `evaluate.py` — settled as
