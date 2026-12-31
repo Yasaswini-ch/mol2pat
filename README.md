@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/tests-332%20passing%2C%207%20skipped-2ea043?style=flat-square" alt="332 tests passing, 7 skipped">
+  <img src="https://img.shields.io/badge/tests-355%20passing%2C%207%20skipped-2ea043?style=flat-square" alt="355 tests passing, 7 skipped">
   <img src="https://img.shields.io/badge/python-3.11%2B-257de0?style=flat-square" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/90%25%20band-91.8%25%20covered-257de0?style=flat-square" alt="90% interval covers 91.8%">
   <img src="https://img.shields.io/badge/decision%20records-64-666666?style=flat-square" alt="64 decision records">

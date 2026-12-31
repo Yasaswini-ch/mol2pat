@@ -281,18 +281,21 @@ falls apart when someone asks about it.
 | Module | What | Owner | Written by | State |
 |---|---|---|---|---|
 | `types.py` | shared types, frozen units | P1 | scaffold | 68 lines, scaffold content; one docs path updated 25 Dec |
-| `data.py` | dataset loading, frozen splits | P1 | **P1** | 51 → 412 lines |
+| `data.py` | dataset loading, frozen splits | P1 | **P1** | 51 → 423 lines |
 | `standardize.py` | InChIKey standardisation, leakage | P1 | **P1** | 59 → 226 lines |
-| `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 732 lines, baseline + Chemprop |
+| `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 736 lines, baseline + Chemprop |
 | `conformal.py` | split conformal at the endpoint | P2 | **P1** | 141 → 157 lines, per-compound widths (D-048, `01ca532`) |
-| `simulate.py` | one-compartment IV simulator | P3 | scaffold | 148 lines, scaffold content; one docs path updated 25 Dec |
-| `evaluate.py` | fold error, GMFE, coverage | P4 | **P4** | 78 → 138 lines; `coverage()` added 30 Dec, and `tests/test_evaluate.py` written the same day — the file had no tests at all |
+| `simulate.py` | one-compartment IV simulator | P3 | scaffold | **183 lines**; the SIMULATOR is still scaffold - D-070 added 37 lines of constants and docstrings on 31 Dec, no logic |
+| `evaluate.py` | fold error, GMFE, coverage | P4 | **P4** | 78 → 139 lines; `coverage()` added 30 Dec, and `tests/test_evaluate.py` written the same day — the file had no tests at all |
 | `profiles.py` | curated curves, trap checks | P4 | **P1** | written 19 Dec, D-034 |
 | `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
 | `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
 
-**Contribution to date, 28 Dec 2026.** Three people have committed, across
-101 commits excluding merges: P1 84, P4 11, P2 6. This used to read "62
+**Contribution to date. Recounted 31 Dec 2026: 179 commits excluding merges,
+P1 146, P4 24, P2 9** (`git log --no-merges --format=%an | sort | uniq -c`).
+This paragraph read "101 commits: P1 84, P4 11, P2 6" and was true on 28 Dec;
+three days of work had made it stale, which is why the command is recorded
+here rather than the number alone. An earlier figure still read "62
 commits: P1 45, P4 11, P2 6", which was counted from a history starting at
 `99679fc` — see the correction below. P4's 11 and P2's 6 were right either
 way; the 41 commits that paragraph could not see are all P1's. P2 is no
@@ -326,12 +329,12 @@ figures are that commit's line counts, exactly.
 | | scaffold | now |
 |---|---|---|
 | `types.py` | 68 | 68 |
-| `data.py` | 51 | 412 |
+| `data.py` | 51 | 423 |
 | `standardize.py` | 59 | 226 |
-| `predict.py` | 66 | 732 |
+| `predict.py` | 66 | 736 |
 | `conformal.py` | 141 | 157 |
-| `simulate.py` | 148 | 148 |
-| `evaluate.py` | 78 | 138 |
+| `simulate.py` | 148 | 183 |
+| `evaluate.py` | 78 | 139 |
 | `pipeline.py` | 61 | 98 |
 | `agent.py` | 42 | 194 |
 

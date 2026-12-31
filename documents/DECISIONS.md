@@ -4326,12 +4326,14 @@ frozen.
 - [x] Splits frozen, committed, seed and commit hash recorded here — ticked
       31 Dec 2026 by P1. Both splits are frozen under I-2; the split of
       record is seed 20261218, commit `3bd6aaa`, now recorded in D-026
-      above, and its three files are committed (853 / 184 / 184 rows)
+      above, and its three files are committed (852 / 183 / 183 rows,
+        1,218 in all; corrected 31 Dec by the fact check - the earlier
+        853/184/184 counted each header)
 - [x] Leakage protocol implemented and `tests/test_leakage.py` passing on real
       data — ticked 31 Dec 2026 by P1. Four tests: three on synthetic keys
       covering the disjointness contract and both overlap cases, and
       `test_real_splits_are_disjoint`, which reads the committed splits and
-      asserts I-3 over all 1,221 InChIKeys. That fourth test SKIPS if the
+      asserts I-3 over all 1,218 InChIKeys. That fourth test SKIPS if the
       split files are absent, so this box is only true while they stay
       committed; `pytest -rs` reporting no skip is the check, not a pass
 - [ ] D-001 understood by every team member, not just P4

@@ -59,7 +59,9 @@ and why that is fine.
 ## 3. Methods
 
 ### 3.1 Data  *(assemblable)*
-Lombardo, Berellini & Obach 2018 via the PKSmart redistribution; 1,352 drugs;
+Lombardo, Berellini & Obach 2018 via the PKSmart redistribution. **The paper
+covers 1,352 drugs; the redistribution we use holds 1,283** - cite the number
+for the file the methods describe, not the paper (DECISIONS.md:234).
 CL in mL/min/kg converted by **0.06** to L/h/kg (I-5, D-012). Explicitly: TDC's
 `Clearance_Hepatocyte_AZ` and `Clearance_Microsome_AZ` are **in vitro** assays
 in different units and are never a source (I-3).
