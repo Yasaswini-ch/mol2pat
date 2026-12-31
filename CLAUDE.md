@@ -238,6 +238,18 @@ there. If clearance stalls below 0.4, the prepared fallback is multi-task
 learning with fraction-unbound and Caco-2 permeability as auxiliary tasks,
 where far more data exists.
 
+**That trigger fired, and was NOT acted on. Read D-073 before you do.**
+Clearance is 0.336. The decision is to report it and not swap the
+predictor: the calibration layer is the contribution (section 1), a new
+predictor invalidates the 24 files and 8 studies measured against the
+current forest, and the 0.4 line itself was written in the scaffold commit
+before anything was measured - it reads as "just under Jia's 0.48", which
+D-042 verified was obtained with no scaffold split (D-072). Comparing our
+scaffold-split number with it is comparing two different measurements.
+**Rewriting this trigger needs both leads**; until then it stands as
+written with this note attached. The fallback stays prepared behind a
+go/no-go that needs no training - see D-073.
+
 Expect calibrated intervals to be wide — possibly 3–5 fold at 90%. That is the
 honest result and the point of the project. Never narrow an interval by
 weakening the guarantee.

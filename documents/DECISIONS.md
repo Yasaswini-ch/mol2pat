@@ -4134,6 +4134,94 @@ the trigger before acting on it. The figures in (1) are not in question.
 
 ---
 
+## D-073 · The week 6 fallback is not adopted. 0.336 is the headline, and the reason is the split
+**Date** 2026-12-31 · **Status** decided · **By** P1 · supersedes §4's trigger, see "what needs P2" below
+
+D-072 prepared the multi-task fallback and found its trigger unsound. The
+decision on it is: **do not run it against the reported pipeline.** Report
+clearance at **0.336** with the split argument attached, and keep the fallback
+as a supplementary experiment behind a cheap gate.
+
+### Why, strongest reason first
+
+**1. The predictor is not the contribution, and this project says so.** §1:
+*"The contribution is the calibration layer, not the predictor. Point
+predictions at our accuracy already exist in the literature."* D-042 sharpened
+the claim to its defensible form — **nobody states a coverage level and then
+measures whether the band achieves it.** Moving clearance from 0.336 to 0.37 or
+0.40 does not touch that sentence. It would make the intervals slightly
+narrower; it would not make the result novel, and the novelty is the paper.
+
+**2. Swapping the predictor invalidates every calibrated number we have, and
+the scale is measured, not guessed.** 24 files carry figures tied to the
+current forest, across **8 studies**, `results/` (both figures and
+`table1_accuracy.csv`), `documents/RESULTS.md`, `OVERVIEW.md`, `GLOSSARY.md`,
+the D-020 note, and the published bundle at `39099dc`. The conformal quantiles,
+the four-level coverage table (96.7 / 91.8 / 82.0 / 67.8%), D-048's
+per-compound widths, the three-curve study and the 183-compound case study are
+all measured against that model. Training the multi-task variant is tens of
+minutes; **re-deriving and re-verifying everything downstream of it is not.**
+
+**3. The timing makes that risk unacceptable.** P1 is unavailable from **3 Feb**
+and submission is **1 Mar**. Beginning a predictor migration now risks February
+ending with a half-migrated project and nobody free to finish it. The downside
+is no coherent submission; the upside is a few points of R² that bear on
+nothing we claim. That is not a trade worth making four weeks out.
+
+**4. The trigger that fired is not sound (D-072).** The 0.4 line was written in
+`72e48e6` before any number was measured, and reads as "just under Jia's 0.48" —
+a figure D-042 verified was obtained with **no scaffold split**. Acting on a
+threshold we have since shown compares two different measurements would be
+doing the D-069 mistake deliberately.
+
+**5. "Far more data exists" turns out to be optimistic.** PPBR 1,797 and Caco-2
+906 against a training split of 852 is 2.1x and 1.1x, not an order of
+magnitude — and D-072's leakage requirement will cut both by an unknown amount
+before training.
+
+### What we report instead
+
+Clearance **R² 0.336**, with the sentence §4 already supplies: Jia's 0.48 is
+measured on a test set that shares scaffolds with its training set, while ours
+does not and removes by InChIKey besides. **That is a strength stated plainly,
+not a shortfall apologised for** — a lower number on a strictly harder and more
+honestly controlled task. The report says that once, with D-042 as the
+citation, and does not hedge it.
+
+### The fallback stays prepared, behind a gate that costs nothing
+
+Both Dataverse ids are registered and the derivation of `fu` is recorded
+(D-072). Whoever picks this up runs the **go/no-go first, before any training**:
+
+1. Download both files (Dataverse was returning 429 on 31 Dec; this is the only
+   blocked step and it is transient).
+2. Standardise to InChIKey and **remove every calib and test compound from both
+   auxiliary tables**.
+3. Report how many rows survive.
+
+If little survives, the fallback cannot help and that is the answer, reached
+without fitting anything. If most survives, it is worth running **as a
+supplementary result against its own frozen copy of the pipeline** — never by
+replacing the reported predictor, which is what makes this safe to hand over.
+
+### What would change this decision
+
+Not a better R². Only one of these: the calibration claim fails review and the
+project needs a different contribution; or coverage itself degrades and a
+better predictor is the route to fixing it. Neither is true today — coverage is
+91.8% against a 90% promise.
+
+### What needs P2
+
+Not this decision: declining to start is the status quo, which D-025 left in
+P1's hands. What needs both leads is **rewriting §4's trigger**, since that is
+the project's stated plan. The replacement should compare like with like — our
+scaffold-split R² against a scaffold-split baseline, or Jia's protocol
+reproduced on our data — rather than against a number measured another way. §4
+is annotated to point here in the meantime.
+
+---
+
 ## Template for new entries
 
 ```

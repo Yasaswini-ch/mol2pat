@@ -227,9 +227,18 @@ clearance is success.**
       reading a caption, which is exactly what P2's reading below is for.
       The reading is narrower than it was. It is not optional.
 
-- [!] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
+- [x] **The week 6 trigger is LIVE.** Clearance is 0.336 (forest) and 0.301
       (ensemble), both below 0.4. The fallback below is the prepared plan;
       starting it is a decision for the leads (D-025)
+      **Decided 31 Dec by P1 (D-073): not adopted.** Report 0.336 with the
+      split argument. The calibration layer is the contribution, not the
+      predictor; swapping it invalidates 24 files across 8 studies,
+      `results/` and the published bundle; and with P1 away from 3 Feb and
+      submission on 1 Mar the migration risk is not worth a few points of
+      R² that bear on nothing we claim. The trigger was also unsound
+      (D-072). Fallback stays prepared behind a no-training go/no-go.
+      **Still needs both leads:** rewriting §4's trigger to compare like
+      with like.
 - [ ] **Week 6 checkpoint:** if clearance R² is still below 0.4, switch to
       multi-task with fraction-unbound and Caco-2 rather than tuning further
       **Prepared 31 Dec by P1 (D-072), not run — and the trigger itself now
