@@ -280,7 +280,7 @@ on a measured basis. Pair with §2's split argument so the 0.336 is read as
 context, not as apology.
 
 ## 7. Reproducibility  *(assemblable)*
-Pinned environment, frozen splits by seed and commit, **355 tests**, every
+Pinned environment, frozen splits by seed and commit, **358 tests**, every
 reported number committed with the hash of the code that produced it, and 73
 decision entries recording what was decided and why — including the corrections.
 Name the corrections (D-068, D-069) rather than hiding them: a project that
