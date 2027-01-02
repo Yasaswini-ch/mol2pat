@@ -69,3 +69,16 @@ def test_rejects_bad_inputs():
         simulate.simulate(CL, VDSS, DOSE, [-1.0])
     with pytest.raises(ValueError):
         simulate.auc_iv(0.0, DOSE)
+
+def test_population_band_widens_with_higher_cv():
+    """Higher between-patient CV must produce a wider spread of curves."""
+    t = np.array([0.5, 2.0, 8.0])
+    narrow = simulate.simulate_population(
+        CL, VDSS, DOSE, t, n=2000, cv_cl=0.10, cv_vdss=0.10, seed=42
+    )
+    wide = simulate.simulate_population(
+        CL, VDSS, DOSE, t, n=2000, cv_cl=0.50, cv_vdss=0.50, seed=42
+    )
+    narrow_iqr = np.percentile(narrow, 90, axis=0) - np.percentile(narrow, 10, axis=0)
+    wide_iqr = np.percentile(wide, 90, axis=0) - np.percentile(wide, 10, axis=0)
+    assert np.all(wide_iqr > narrow_iqr)       
