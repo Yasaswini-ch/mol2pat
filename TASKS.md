@@ -963,6 +963,20 @@ and plenty for one person.
 
 ---
 
+- [x] **Abstract review deck** — `reports/Abstract_Review_Mol2Pat.pptx`,
+      built 2 Jan by P1. 22 slides, following the department’s Sample Abstract
+      Review Format for its section order and nothing else. Every figure in it
+      is one of our committed ones from `results/` and `studies/` — no picture
+      was drawn for the deck, so all four regenerate.
+      Rebuild: `node scripts/31_build_review_deck.js` (needs `npm i pptxgenjs`);
+      check with `python scripts/_deck_qa.py <file>.pptx`, which tests slide
+      bounds, text fit and image aspect ratio.
+      **Two blanks to fill before presenting:** every member’s roll number, and
+      the college name. Neither is recorded anywhere in this repository, so they
+      are marked `________` and `[ COLLEGE NAME TO BE FILLED ]` on slide 1
+      rather than guessed.
+      Slide 22 shows the Li 2024 reference as incomplete, deliberately.
+
 - [~] **The paper** — now LaTeX: `paper/main.tex` + `paper/refs.bib`,
       compiling clean to a 15-page `paper/main.pdf` (committed, because only
       P1 has TeX installed). No TeX? Upload the two files to Overleaf; the
