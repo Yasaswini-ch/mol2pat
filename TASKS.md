@@ -398,7 +398,7 @@ The message is [documents/notes/D-048-D-056-NOTE.md](documents/notes/D-048-D-056
       series choices are right, and whether the stated errors are honest.
       The n=3 study and every curve figure depend on that answer.
 
-- [ ] **Find a BETTER difficulty estimate.** This line used to say D-030
+- [x] **Find a BETTER difficulty estimate.** Tested `tree_iqr`, `tree_mad`, `tan_dist`, and `pred_ext` against `tree_sd` on clearance (`documents/notes/P2-DIFFICULTY-ESTIMATE-NOTE.md`). None clearly dominates across both splits (`tree_iqr`: calib +0.215 / test +0.250 vs `tree_sd`: +0.122 / +0.307; `tan_dist` test +0.002). Keeping `tree_sd` unchanged. This line used to say D-030
       ruled out ensemble spread. It did not: D-030 ruled out
       nearest-neighbour Tanimoto (Spearman -0.00) and measured the spread
       at **+0.31** on clearance (+0.43 VDss), which D-029 already used.
