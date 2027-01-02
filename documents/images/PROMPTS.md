@@ -140,13 +140,39 @@ Title: "Proposed Solution"
 Subtitle: "From structure to a curve we can check"
 
 Top row: six equal white cards with blue outlines, joined left to right by small
-blue arrows. Each has a blue numbered pill on its top edge.
+blue arrows. Each has a blue numbered pill on its top edge, a small illustration,
+a bold heading, and exactly the three short lines given. Render those lines and
+no others.
+
 "01" "Structure"
+  "A SMILES string in"
+  "One molecule at a time"
+  "No 3D structure needed"
+
 "02" "Clean and Standardise"
+  "Strip salts, canonicalise"
+  "Drop anything above 900 Da"
+  "One InChIKey per compound"
+
 "03" "Predict CL and VDss"
+  "Morgan fingerprint, 2048 bits"
+  "Random forest, 500 trees"
+  "Descriptors for VDss only"
+
 "04" "Calibrate the Range"
+  "183 drugs held back, never trained on"
+  "Rank how wrong the model was on each"
+  "Take the 90.71st percentile as q"
+
 "05" "Simulate the Curve"
+  "One-compartment IV model"
+  "1,000 virtual patients at 30% CV"
+  "Band goes on the reported exposure"
+
 "06" "Check Against Truth"
+  "How often does the truth land inside?"
+  "91.8% against a 90% promise"
+  "Measured on 183 unseen drugs"
 
 Below: a full-width solid blue bar with white text "TWO RANGES, NEVER MERGED"
 
@@ -163,6 +189,10 @@ with white text:
 "Carries no guarantee"
 
 Keep a clear gap between the panels, with no arrow or overlap between them.
+
+DO NOT write "propagate", or any line about pushing CL and VDss ranges through
+the simulator. The band is calibrated on the reported exposure. Propagating
+parameter ranges is the route this project exists to reject.
 ```
 
 ## 4. How it works, in plain language · `How Molecule to Patient Works.png`
@@ -198,40 +228,45 @@ Illustration: ten dots in a row, nine teal and one coral.
 
 ```text
 Title, centred: "Molecule to Patient: Complete System Architecture"
+Subtitle: "Four stages, from a structure to a checked human curve"
 
 Dense but orderly layered diagram. Each layer is a full-width panel with a
 coloured header strip and an icon, holding equal white cards. Each card has an
-icon, a bold name and one short slate line. Thin arrows connect the layers
-downward.
+icon, a bold name and exactly the one slate line given. Thin arrows connect the
+layers downward.
 
 Layer 1, orange header "Data"
-"Lombardo 2018": "Human IV clearance and volume"
-"Standardise": "Salt strip, MolVS, InChIKey"
-"Frozen splits": "852 train, 183 calib, 183 test"
-"Curated curves": "3 measured human curves"
+"Lombardo 2018": "1,283 human IV records of clearance and volume"
+"Standardise": "Salt strip, MolVS, InChIKey, drop above 900 Da"
+"Frozen splits": "852 train / 183 calibrate / 183 test, split by scaffold"
+"Curated curves": "3 measured human curves, read from published papers"
 
 Layer 2, blue header "Stage 1: Predict"
-"Morgan fingerprint": "2048 bits, radius 2"
-"RDKit descriptors": "Used for VDss only"
-"Random forests": "One per target, 500 trees"
+"Morgan fingerprint": "2048 bits, radius 2, chirality kept"
+"RDKit descriptors": "Added for VDss only. Measured, not assumed"
+"Random forests": "500 trees per target. This is the model of record"
 
-Arrow label: "CL and VDss"
+Arrow label: "CL and VDss, both on a log10 scale"
 
 Layer 3, two panels side by side with a clear gap:
 Left panel, teal header "Stage 2: Calibrate"
-"Split conformal": "Range from held-out errors"
-"AUC interval": "Guaranteed on average"
+"Split conformal": "Errors measured on the 183 calibration drugs"
+"AUC interval": "90.71st percentile gives q = 0.94, a factor of 8.7"
 Right panel, blue header "Stage 3: Simulate"
-"One-compartment IV": "Curve from two numbers"
-"Virtual patients": "Assumes 30% variation"
+"One-compartment IV": "A full curve from those two numbers alone"
+"Virtual patients": "1,000 draws at 30% CV, always reported separately"
 
 Layer 4, navy header "Stage 4: Evaluate"
-"Coverage": "Did the range hold?"
-"Fold error": "How many times off?"
-"Physical checks": "Catches unit slips"
+"Coverage": "91.8% of truths inside a 90% band, on 183 unseen drugs"
+"Fold error": "GMFE 2.48 on clearance, 2.22 on volume"
+"Physical checks": "Catches unit slips and impossible curves"
 
 Bottom strip, pale blue, heading "Outputs", with three small pills:
 "Results tables", "Interactive web page", "Compound ranking"
+
+DO NOT add Chemprop, GNN, D-MPNN or deep learning anywhere. The reported
+numbers come from random forests. DO NOT add an LLM or AI agent layer, or put
+"AI" in any header. No code calls an LLM.
 ```
 
 ## 6. Technology stack · `Technology Stack diagram.png`
@@ -242,11 +277,12 @@ Subtitle: "Built entirely on open tools"
 
 One large white rounded panel with eight rows, alternating white and very pale
 blue. Bold navy label on the left, small white pills with icons on the right.
-Use simple generic icons, not invented brand logos.
+Use simple generic icons, not invented brand logos. Render exactly these eight
+rows, in this order, and no others.
 
 "Language": "Python 3.11+"
 "Chemistry": "RDKit", "MolVS"
-"Models": "scikit-learn", "Chemprop"
+"Models": "scikit-learn - random forest, the model of record", "Chemprop - tested, not adopted"
 "Numerics": "NumPy", "SciPy", "pandas"
 "Charts": "Matplotlib"
 "Frontend": "HTML", "CSS", "JavaScript"
@@ -257,6 +293,10 @@ Right of the panel, three small stacked white cards:
 "359 tests"
 "Pinned versions"
 "Checksummed data"
+
+DO NOT add a deep learning, GNN or D-MPNN row, and do not put Chemprop ahead of
+scikit-learn. DO NOT add an "AI orchestration" or "LLM agent" row. DO NOT list
+an editor or IDE such as VS Code: it is not a dependency.
 ```
 
 ## 7. Conformal calibration · `Conformal Calibration diagram.png`
@@ -606,6 +646,13 @@ section below, and the sequence diagram broke it.
 
 ## Keep these right when you edit a prompt
 
+- **Leave no gap for the generator to fill.** Every slip found so far landed in
+  a place the prompt left open: a card with a heading and no body, a row with a
+  label and no content. The generator fills those with something plausible and
+  wrong - Streamlit, a `split` column, an LLM agent. Write every line you want,
+  and write a DO NOT line for the wrong thing it is most likely to reach for.
+  The prompts should also be detailed enough that the finished image explains
+  itself on a projector without anyone narrating it.
 - **Do not show Chemprop as the main model.** The reported numbers come from
   random forests. Chemprop was tested and kept, but not adopted (D-025).
 - **Do not show a working LLM agent.** The ranking and decline logic is built;
