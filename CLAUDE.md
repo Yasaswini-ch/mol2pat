@@ -292,7 +292,7 @@ falls apart when someone asks about it.
 | `types.py` | shared types, frozen units | P1 | scaffold | 68 lines, scaffold content; one docs path updated 25 Dec |
 | `data.py` | dataset loading, frozen splits | P1 | **P1** | 51 → 423 lines |
 | `standardize.py` | InChIKey standardisation, leakage | P1 | **P1** | 59 → 226 lines |
-| `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 736 lines, baseline + Chemprop |
+| `predict.py` | structure → CL, VDss | P1 | **P1** | 66 → 743 lines, baseline + Chemprop |
 | `conformal.py` | split conformal at the endpoint | P2 | **P1** | 141 → 157 lines, per-compound widths (D-048, `01ca532`) |
 | `simulate.py` | one-compartment IV simulator | P3 | scaffold | **183 lines**; the SIMULATOR is still scaffold - D-070 added 37 lines of constants and docstrings on 31 Dec, no logic |
 | `evaluate.py` | fold error, GMFE, coverage | P4 | **P4** | 78 → 139 lines; `coverage()` added 30 Dec, and `tests/test_evaluate.py` written the same day — the file had no tests at all |
@@ -300,23 +300,38 @@ falls apart when someone asks about it.
 | `pipeline.py` | end-to-end integration | all | **P1** | 61 → 98 lines |
 | `agent.py` | tool-calling agent | P2 | **P2**, then P1 | 42 → 194 lines; Track E by P2 (`c61603a`), D-048 by P1 |
 
-**Contribution to date. Recounted 31 Dec 2026: 179 commits excluding merges,
-P1 146, P4 24, P2 9** (`git log --no-merges --format=%an | sort | uniq -c`).
-This paragraph read "101 commits: P1 84, P4 11, P2 6" and was true on 28 Dec;
-three days of work had made it stale, which is why the command is recorded
-here rather than the number alone. An earlier figure still read "62
-commits: P1 45, P4 11, P2 6", which was counted from a history starting at
-`99679fc` — see the correction below. P4's 11 and P2's 6 were right either
-way; the 41 commits that paragraph could not see are all P1's. P2 is no
-longer absent from the history —
-`c61603a` (22 Dec) is P2's own Track E work in `agent.py`, and both
-sign-off commits are P2's. **Track D still has no commits from its
-owner**: `simulate.py` (P3) holds scaffold content, so the scaffold is doing that work, not a team
-member. That distinction is the reason this table exists — four names
-against DONE would read as four people's work and is not. **Track B left
-that position on 30 Dec**: P4 implemented the `coverage()` this section's
-own module row names, and wrote the module's first tests. This paragraph
-read "Tracks B and D" until then.
+**Contribution to date. Recounted 2 Jan 2027: 198 commits excluding merges,
+P1 159, P4 25, P2 12, P3 2** (`git log --no-merges --format=%an | sort | uniq -c`).
+This paragraph read "179 commits: P1 146, P4 24, P2 9" and was true on
+31 Dec; before that "101 commits: P1 84, P4 11, P2 6" (28 Dec), and before
+that "62 commits: P1 45, P4 11, P2 6", counted from a history starting at
+`99679fc` — see the correction below. Each figure is restated rather than
+quietly replaced, because the staleness is the point: the command is
+recorded here so the number can always be rechecked rather than believed.
+
+**Track D has commits from its owner as of 2 Jan 2027.** This paragraph
+said "Track D still has no commits from its owner" until today. P3's two
+are `e6cc535`, a test that the virtual-patient band widens with higher CV,
+and `44bc004`, the five diagnostic IV curves of PR #22 — the evidence
+behind D-077. **Neither touches `simulate.py`**, which still holds scaffold
+content: `git diff 72e48e6 HEAD -- src/mol2pat/simulate.py` is 37
+insertions and 2 deletions, all D-070's constants and docstrings, no logic.
+So the distinction this table exists to draw still holds, in a narrower
+form — **Track D's owner has started, at the track's edges rather than its
+core.** A test of the simulator and data to diagnose it are real work and
+are P3's own; the simulator itself is still the scaffold's. Four names
+against DONE would read as four people's work and is not, which is why the
+Written by column is here.
+
+**Track B left that position on 30 Dec**: P4 implemented the `coverage()`
+this section's own module row names, and wrote the module's first tests.
+This paragraph read "Tracks B and D" until then.
+
+**P2 is no longer absent from the history.** `c61603a` (22 Dec) is P2's own
+Track E work in `agent.py`, both sign-off commits are P2's, and three more
+landed on 2 Jan: `181c466` (five calibration and results diagrams),
+`0bead68` (the Track E difficulty-estimate note) and `8a9db6e`, which fixed
+this handbook's own §6 track owner labels and closed D-016.
 
 Git author names do not match the names below, which makes a sign-off hard
 to audit. The mapping:
@@ -326,6 +341,7 @@ to audit. The mapping:
 | `Yasaswini-ch` | P1, Yasaswini |
 | `Sridurga` (`sridurgacsm.genai@gmail.com`) | P2, Divya — same person, two names |
 | `maddusirivalli-cloud` | works P4's track; identity not confirmed here |
+| `SRAVANILAGUDU` (`sravanilagudu2005@gmail.com`) | P3, Sravani — first commits 2 Jan 2027 |
 
 **The scaffold commit is in this repository, and this section's numbers
 come from it.** `72e48e6`, 18 Dec, "Initial scaffold: simulator, conformal
@@ -463,7 +479,7 @@ is no third time.
 ## 7. Commands
 
 ```bash
-make test      # 358 tests, no data required. Must be green on main at all
+make test      # 359 tests, no data required. Must be green on main at all
                # times. 7 skip until a model is fitted.
 make data      # pull, standardise, split  (P1, implemented)
 make pipeline  # end-to-end demo; runs today against mock predictions
