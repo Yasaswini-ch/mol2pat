@@ -1059,8 +1059,9 @@ and plenty for one person.
       D-042 - `By P1` alone - already put 43% into the handbook on 21 Dec.
       D-010 was the last place reading 60%, and it corrects a *figure*, not
       the decision. D-010 now carries the pointer D-042 omitted.
-- [ ] Section 6 of CLAUDE.md still labels contracts with track letters that
-      do not match the owner table. Cosmetic, but confusing (D-016)
+- [x] Section 6 of CLAUDE.md still labels contracts with track letters that
+      do not match the owner table. Cosmetic, but confusing (D-016) — fixed
+      to match owner table (Track C=P1, Track E=P2, Track D=P3, Track B=P4).
 - [x] **D-020: rebuild the splits, or keep and document?** Closed 19 Dec:
       the balanced split is adopted, v1 kept frozen (D-026). Decided by P1;
       P2 signed off on 22 Dec (`aa234c2`)

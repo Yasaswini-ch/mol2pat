@@ -397,12 +397,14 @@ the option.
 ## 6. Interface contracts — do not change without both leads agreeing
 
 ```python
-# Track C (P2) provides
+# Track C (P1) provides
 predict_params(smiles: list[str]) -> dict[str, ParamPrediction]
     # keys "cl" and "vdss"; .point and .ensemble, both log10
 
-# Track D (P3/P4) provides
+# Track E (P2) provides
 conformal_quantile(cal_residuals, alpha) -> float
+
+# Track D (P3) provides
 simulate(cl, vdss, dose_mg_per_kg, times_h, infusion_min=0.0) -> np.ndarray
 auc_iv(cl, dose_mg_per_kg) -> float
 cmax_iv(vdss, dose_mg_per_kg, cl=None, infusion_min=0.0) -> float
