@@ -15,3 +15,16 @@ data/interim/*
 !data/interim/discards.csv
 !data/interim/compound_names.csv
 !data/interim/pkdb_timecourse_shortlist.csv
+
+# Secrets. Never commit these - the repository is public.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+
+# OS and editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
