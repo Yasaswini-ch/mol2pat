@@ -4440,6 +4440,77 @@ what the finding was. Folded into §4.4 and corrected to what was measured: we
 looked for degradation at n = 183 and did not find it, which bounds the T-8
 claim rather than establishing it.
 
+## D-077 · One compartment fails four of five curated IV curves — and P3's 5/5 does not reproduce
+**Date** 2027-01-02 · **Status** ACCEPTED, diagnostic only · **Decided by** P1
+· First measured evidence bearing on D-002, from P3's PR #22
+
+P3 curated 58 visual-read IV points for five test-split drugs
+(`data/profiles/sravani_check_5drugs.csv`, merged in `c00a079`) and reported
+**5/5 multi-exponential, worst-point fold error 1.65x-9.85x**, concluding that
+a one-compartment model is not sufficient. **The direction reproduces. The
+count does not: an independent recheck gets 4/5.**
+
+**Why.** P1 refitted all five curves without reading P3's script. Method, so
+it can be re-derived: ordinary least squares of log10 C on t over **all**
+points (that is the one-compartment IV bolus model C(t) = C0·exp(-k·t));
+worst-point fold error = max over points of max(pred/obs, obs/pred); k_terminal
+from OLS on the **last three** points only. A true one-compartment curve has
+k_all = k_terminal.
+
+| drug | n | k_all | k_term | k_all/k_term | worst fold | < 1.5x? |
+|---|---:|---:|---:|---:|---:|:--|
+| Amlodipine | 14 | 0.029 | 0.017 | 1.71 | **9.88x** | NO |
+| Diazepam | 9 | 1.841 | 1.577 | 1.17 | 1.77x | NO |
+| Diclofenac | 11 | 2.228 | 1.207 | 1.85 | 1.92x | NO |
+| Midazolam | 11 | 0.507 | 0.136 | **3.72** | 2.04x | NO |
+| Sildenafil | 13 | 0.397 | 0.297 | 1.34 | **1.39x** | **yes** |
+
+**What reproduces.** `k_all > k_terminal` on **all five** — the early decline is
+steeper than the terminal decline in every curve, which is a distribution phase
+and is the substantive claim. The top of the range matches closely: 9.88x here
+against P3's 9.85x, both Amlodipine.
+
+**What does not.** P3 reports a floor of 1.65x and therefore 5/5; this fit puts
+Sildenafil at **1.39x**, under the 1.5x threshold, giving 4/5. The gap is at the
+one drug that decides the headline. It is almost certainly method, not data —
+fitting untransformed concentrations, a different terminal-point count or a
+different fold definition would all move it — but **it cannot be checked**:
+`check_one_compartment.py` is untracked, by P3's note "per team workflow".
+
+**A diagnostic whose script is not in the repository cannot be audited.** That is
+the D-076 failure in a different costume: a number that nobody can re-derive
+gets written up, and the one that is easiest to state is the one that travels.
+**Action: P3 tracks `check_one_compartment.py`.** Until then this entry's 4/5,
+not PR #22's 5/5, is the figure of record.
+
+**Read the per-drug verdicts with care — the observation window confounds them.**
+Three of the five windows cannot support the verdict they produce:
+
+- **Sildenafil** starts at **0.833 h**. Its distribution phase is not sampled at
+  all, so reading it as one-compartment is an artifact of when sampling began,
+  **not** evidence that sildenafil is one-compartment.
+- **Diazepam** spans **0.05-1.0 h** against a drug whose half-life is tens of
+  hours. k_all = 1.84/h implies t1/2 = 0.38 h, so that window sees the
+  distribution phase and nothing else; it almost cannot fail to look
+  multi-exponential, and says nothing about the terminal phase.
+- **Diclofenac** spans **0-2 h**, the same problem in milder form.
+
+The one curve that carries real weight is **Amlodipine**: 14 points over
+**144 hours**, a well-sampled window at both ends, failing by nearly **10-fold**.
+
+**Consequence.** This does **not** change the simulator. `simulate.py` stays
+one-compartment IV bolus, and every coverage number in the project stands
+untouched — conformal calibrates the reported endpoint (D-001), so simulator
+misspecification is absorbed into the residuals it calibrates on rather than
+invalidating them. What this entry establishes is narrower and worth having:
+**the one-compartment assumption is now measured rather than assumed**, and
+T-9's early-peak concern is confirmed on real human curves. D-002's
+two-compartment extension keeps its "only if time allows" status; if it is ever
+taken up, Amlodipine is the test case.
+
+**Rejected.** Writing up "5/5 multi-exponential" as the finding. It is the
+better headline and it did not reproduce.
+
 ---
 
 ## Template for new entries

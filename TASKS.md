@@ -493,7 +493,18 @@ with P2 either way.
       Three curves also cannot measure a coverage rate - 3/3 inside is a
       29-100% binomial interval, which catches gross failure and nothing
       finer (I-7, T-7).
-- [ ] Two-compartment extension, **only if time allows** (D-002)
+- [ ] **Track `check_one_compartment.py` (D-077).** PR #22's diagnostic is
+      the first measured evidence bearing on D-002, and the direction holds:
+      `k_all > k_terminal` on all five curves. But the script is untracked,
+      so the **5/5** headline cannot be re-derived. P1's independent refit
+      gets **4/5** at the same 1.5x threshold — Sildenafil lands at 1.39x,
+      under it, and that is the drug the headline turns on. Commit the
+      script and the gap can be settled; until then D-077's 4/5 stands as
+      the figure of record
+- [ ] Two-compartment extension, **only if time allows** (D-002). **D-077
+      gives this a test case**: Amlodipine, 14 points over 144 h, failing a
+      one-compartment fit by 9.9-fold — the one curve in PR #22 whose
+      sampling window is long enough at both ends to carry the verdict
 
 Split conformal and normalised conformal moved to Track E on 21 Dec
 (D-037). They are `conformal.py`, which CLAUDE.md §5 has always owned by P2
