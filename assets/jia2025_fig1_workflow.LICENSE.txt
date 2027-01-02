@@ -1,0 +1,38 @@
+assets/jia2025_fig1_workflow.png
+================================
+
+WHAT IT IS
+  Figure 1, "Workflow of the study", from:
+
+    Y. Jia et al., "Machine Learning and Hybrid Modeling Approaches for
+    Predicting Human Pharmacokinetics", Journal of Medicinal Chemistry,
+    2025, 68(7), 7737-7750.  doi: 10.1021/acs.jmedchem.5c00340
+    Open access at PMC11998014.
+
+  This is NOT our work. It is reproduced here because it is the clearest
+  published statement of how human PK prediction is done today, and our
+  review deck uses it as the "existing system".
+
+LICENCE
+  The article is published under CC-BY-NC-ND 4.0.
+    BY  - attribution required. The citation above must travel with the
+          figure wherever it is shown.
+    NC  - non-commercial use only. A college project and its review
+          presentation qualify.
+    ND  - NO DERIVATIVES. The figure may be shared as published. It may
+          NOT be redrawn, restyled, recoloured, cropped internally, or
+          annotated on top of. Any comment we make about it goes in text
+          BESIDE the figure, never drawn onto it.
+
+  The file here is the whole figure exactly as published, separated from
+  the journal page. Nothing inside it has been altered.
+
+THIRD-PARTY CONTENT INSIDE THE FIGURE
+  The paper's own caption states: "PBPK sketch was adapted with
+  permission from ref. 4 (c) 2023 Mavroudis, Teutonico, Abos and Pillai."
+  That permission was granted to the authors of the paper, not to us, so
+  the PBPK sketch must never be cropped out and used on its own.
+
+WHERE IT CAME FROM
+  Extracted from the publisher PDF (jm5c00340.pdf) at 300 dpi. The PDF
+  itself is deliberately NOT committed to this repository.
